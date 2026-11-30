@@ -1543,6 +1543,10 @@ Ingo 30.11. „ja mache alles“. Zweig `shopfloor-paket-2611` (Worktree `C:/TMP
 - Tests 1'952/1'952 im Release-Worktree. Deploy 14:09 „Commit c15ce9d4“, bitgleich, zehn Routen 200, Alarm nur `-wal`/`-shm` (auch
   `shopfloor.db`), alle wieder da. Seiten mit dem ausgelieferten `app.js` und Produktivdaten in Node durchgespielt
   (`Tools/ShopfloorPruefung/`), ohne Fehler; **im Browser noch nicht angesehen**.
-- **Offen:** Anhang der Mail 30.11. 13:18 lesen (Ingo speichert ihn), Mail an Fabio (Text im Chat), Board im Arbeits-Chrome ansehen,
-  Antwort Fabio zu TRCZ/CZ.
+- **Offen:** Mail an Fabio (Text im Chat), Antwort Fabio zu TRCZ/CZ. *(Anhang und Browser erledigt 14:25, siehe unten.)*
+- *Nachtrag 30.11. 14:25:* **Anhang der Mail 30.11. 13:18 im Arbeits-Chrome aus Outlook geladen: bytegleich mit dem Paket vom 27.11.**
+  (SHA256 gleich, 4'653 Bytes; die 8'444 Bytes in Outlook sind die kodierte Groesse). Gebaut wurde also genau nach Fabios Paket; die
+  Aussage oben „groesserer Anhang, nicht gelesen“ ist damit ueberholt. **Board im Arbeits-Chrome angesehen** (Startseite, ZD05 mit
+  Kachel, Grafik, KW-Tabelle und Radar, Verkauf mit Go-for-it an allen Tagen, TX mit Kasten offene Pendenzen, Gaeste, Aenderungen):
+  alles wie gebaut; nichts gespeichert, keine Ampel geklickt. Fabio testet schon (Status TX 14:13).
 - *Nachtrag 30.11. 14:45:* Zieltermin-Mail zaehlte nur erledigt/verfallen/bestellt als abgeschlossen; korrigiert auf alle `closed_status` (storniert, abgesagt), Commit `7e259970` im Zweig, **nicht deployed** (Versand ist aus), geht mit dem naechsten Deploy. Ersten Lauf produktiv geprueft: keine Mail mit Grund `ueberfaellig` im Postausgang.

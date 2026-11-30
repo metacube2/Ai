@@ -6,7 +6,7 @@
   aus Status (orange/rot oeffnet den Dialog, eine offene Pendenz je Seite, Kasten offene Pendenzen unter dem Status, Pflicht beim Anlegen,
   Mail bei ueberschrittenem Zieltermin vorbereitet). Handbuch Kapitel 10 live. Tests 1'952, bitgleich, Node-Durchlauf ohne Fehler.
 - Werkzeug `Tools/ShopfloorPruefung/` (Cache-Version setzen, Board in Node mit Produktivdaten durchspielen). LEARNINGS 30.11.
-- Offen: Anhang der Mail 30.11., Mail an Fabio, Blick im Browser, TRCZ/CZ.
+- Offen: Mail an Fabio, TRCZ/CZ. Nachtrag 14:25: Anhang 30.11. bytegleich mit dem 27.11., Board im Arbeits-Chrome angesehen, alles wie gebaut.
 
 ## 2026-11-30 14:00: Shopfloor Mail Fabio 27.11., Welle A und B deployed (`2016d4a0`, `3e899154`)
 
