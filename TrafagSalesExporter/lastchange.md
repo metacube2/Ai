@@ -1,5 +1,13 @@
 # Last Change
 
+## 2026-11-30 14:00: Shopfloor Mail Fabio 27.11., Welle A und B deployed (`2016d4a0`, `3e899154`)
+
+- Anlass: Fabio 30.11. „Pakete vom Freitag nicht drauf“ (am 27.11. war nur Punkt 12 gebaut). Auftrag Ingo „ja mache alles“.
+- Welle A 13:35: Ablauf ohne Vorziehen (16), Radar-Ziel < 0,6 % (20), Go-for-it-Monatswert an jedem Tag, Status oben und
+  Zeilen „Status Bereich“ gegenseitig nachgefuehrt (14). Welle B 13:46: Materialverfuegbarkeit statt Bewertungskennzahl (19),
+  Seite „Aenderungen“ (15). Tests 1'937 und 1'947, bitgleich, im Browser noch nicht angesehen (Node-Durchlauf ohne Fehler).
+- Offen: Welle C (17 Gaeste, 18 Pendenz aus Status), Anhang der Mail 30.11., Mail an Fabio. `docs/SHOPFLOOR_2026-10-07.md` 30.
+
 ## 2026-11-27 16:15: Doku ZD05 Punkt 12 nachgefuehrt (Handbuch, rag ARCHITECTURE, Router SAP, Analyse, baum)
 
 - Handbuch Kapitel 10 ZD05: Disponenten 001–006, jede Unterdeckung, FA als Zugang, Abweichung zum Report, Bruch ab 27.11.

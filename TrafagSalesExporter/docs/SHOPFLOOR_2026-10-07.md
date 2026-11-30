@@ -1,4 +1,4 @@
-# Operations (Shopfloor), Grundstand 2026-10-07, nachgefuehrt bis 2026-11-27 16:00 (Abschnitt 29: ZD05 Disponenten 001–006 und FA als Zugang produktiv, deployed `76615393`); davor 2026-11-27 (Abschnitt 8: `ShopZd05Set` ist nicht die Logik von ZD05, Befund `saptasks/shopfloor_sap/ZD05_ANALYSE_2026-11-27.md`); davor bis 2026-11-26 (Abschnitt 28.10: Mail Fabio 26.11., TV MTS entfernt, Meeting-Modus nur Abweichungen, Mailversand mit Schalter aus, Welle 2 und Punkt 9 in T76 in Arbeit); davor bis 2026-11-25 12:30 (Abschnitt 28.9: Antwort Fabio 25.11. mit Entscheiden E1 bis E3 und Freigabe Meeting-Modus; davor 06:50, Abschnitt 28: Paket Fabio 24.11., Welle 1 deployed `d8e74d2`: Kommunikation Einkauf und Offene K-Auf entfernt, Materialverfuegbarkeit je KW, Radar Verzug Einkauf/GFS); davor bis 2026-11-20 12:55 (27.6: Patch 10 Forecast Suche/Filter deployed `e3248a4`); davor bis 2026-11-19 10:12 (Abschnitt 27: Paket Fabio 19.11., deployed `591c96c`; 27.5 Fabios Antwort und Entscheide); davor bis 2026-11-17 abends (Abschnitt 26: Entscheide Fabio 17.11., AE TX = SAP, Rueckstandslisten Excel gegen Board gemessen, Plan Paket B/C; Abschnitt 25: Ergaenzung Fabio 17.11., Schnittstellen-Seite, TX-Mengen aus dem MES, Rueckstandslisten geprueft; Abschnitt 24: CO-PA und Arbeitsplatzfilter M* ein; Abschnitt 23: Layoutfilter eingeschaltet; Abschnitt 22: Paket Fabio 13.11.)
+# Operations (Shopfloor), Grundstand 2026-10-07, nachgefuehrt bis 2026-11-30 14:00 (Abschnitt 30: Punkte 14, 15, 16, 19 und 20 aus der Mail Fabio 27.11. deployed, `2016d4a0` und `3e899154`; 17 und 18 in Arbeit); davor 2026-11-27 16:00 (Abschnitt 29: ZD05 Disponenten 001–006 und FA als Zugang produktiv, deployed `76615393`); davor 2026-11-27 (Abschnitt 8: `ShopZd05Set` ist nicht die Logik von ZD05, Befund `saptasks/shopfloor_sap/ZD05_ANALYSE_2026-11-27.md`); davor bis 2026-11-26 (Abschnitt 28.10: Mail Fabio 26.11., TV MTS entfernt, Meeting-Modus nur Abweichungen, Mailversand mit Schalter aus, Welle 2 und Punkt 9 in T76 in Arbeit); davor bis 2026-11-25 12:30 (Abschnitt 28.9: Antwort Fabio 25.11. mit Entscheiden E1 bis E3 und Freigabe Meeting-Modus; davor 06:50, Abschnitt 28: Paket Fabio 24.11., Welle 1 deployed `d8e74d2`: Kommunikation Einkauf und Offene K-Auf entfernt, Materialverfuegbarkeit je KW, Radar Verzug Einkauf/GFS); davor bis 2026-11-20 12:55 (27.6: Patch 10 Forecast Suche/Filter deployed `e3248a4`); davor bis 2026-11-19 10:12 (Abschnitt 27: Paket Fabio 19.11., deployed `591c96c`; 27.5 Fabios Antwort und Entscheide); davor bis 2026-11-17 abends (Abschnitt 26: Entscheide Fabio 17.11., AE TX = SAP, Rueckstandslisten Excel gegen Board gemessen, Plan Paket B/C; Abschnitt 25: Ergaenzung Fabio 17.11., Schnittstellen-Seite, TX-Mengen aus dem MES, Rueckstandslisten geprueft; Abschnitt 24: CO-PA und Arbeitsplatzfilter M* ein; Abschnitt 23: Layoutfilter eingeschaltet; Abschnitt 22: Paket Fabio 13.11.)
 
 *Titel am 2026-11-12 (Doku-Pruefung) ergaenzt; bis dahin „Operations (Shopfloor), Stand 2026-10-07“. Die Stand-Zeilen unten
 stehen nicht in zeitlicher Folge; die juengste ist die vom 2026-11-17.*
@@ -1488,3 +1488,34 @@ Entscheid Fabio/Marco 27.11. (Paket `Shopfloor_Paket_Ingo_2026-11-27.zip`, Plan 
 - Wirknachweis produktiv: Startlauf nach dem Deploy 15:48 (Nachholung des 12:45-Slots), `api/sap/status` ok, keine `zd05_fehler`, 25 ZD05-Positionen (26.11.: 25), 5 neu, 5 erledigt. Von Marcos neun fehlenden Positionen (Punkt 12) jetzt da: H90313 (Disponent 004), B66364, D64231, D65038, QE11155. Weiter nicht da: E11229 (002), B66360 und C24254 (Eigenfertigung; in T76 durch die FA-Regel draussen, in P76 nicht einzeln geprueft), C37815 (Uhrzeit). Neu erledigt: E11155 (laut Fabio richtig), C17525, C33181, C35538, E17029 (Ursache nicht geprueft, moeglich FA-Regel). Gateway-Zaehlung je Disponent nicht moeglich (Chrome erreicht travp762:8000 seit dem VPN-Abbruch nicht).
 - Folgen: mehr Disponenten und FA-Regel aendern die ZD05-Reihe ab 27.11. (Bruch fuer die Code-2-Reihe, Punkt 19). Laufzeit je Abgleich
   laenger (sechs statt zwei Aufrufe). Mail an Fabio/Marco zu Punkt 12 steht im Chat, nicht gesendet.
+
+## 30. Mail Fabio 27.11. 11:36, Punkte 14 bis 20 (Stand 2026-11-30 14:00)
+
+Anlass: Teams Fabio 30.11. mittags: „Die Pakete vom Freitag sind nicht drauf“. Richtig: Am 27.11. war nur Punkt 12 gebaut, 14 bis 20 standen
+nur im Plan `docs/shopfloor_paket_2026-11-27/PLAN.md`. Fabio schickte die Mail 30.11. 13:18 erneut mit einem groesseren Anhang (8'444 statt
+4'653 Bytes), der ueber die Mail-Schnittstelle nicht herunterladbar ist; **Stand 14:00 nicht gelesen**, gebaut wurde nach dem Mailtext. Auftrag
+Ingo 30.11. „ja mache alles“. Zweig `shopfloor-paket-2611` (Worktree `C:/TMP/Ai_sf2611`), Tests `ShopfloorPaket2711Tests`.
+
+- **Punkt 16 Ablauf (deployed 13:35, `2016d4a0`):** `meeting_modus.zuerst` leer (Schluessel bleibt, sonst Server-Standard). Agenda-Punkte mit
+  `"ablauf": false` (Highlights, Zustaendigkeiten, EA, alle Unterseiten 3.1–7.5) bleiben in Navigation und Startseite (heller), werden mit
+  „Shop-Floor starten“ uebersprungen. Ablauf: Pendenzen, SEH, TR5, TX, DW, PPD, Logistik, Unterhalt, Einkauf ZD05, Verkauf.
+- **Punkt 20 Radar (deployed 13:35):** neuer Konfigurationsblock `ziele` (`radar_verzug_pct` 0,6, `materialverfuegbarkeit_pct` 99,6),
+  `ShopfloorZiele.cs`. `api/radar` liefert `ziel_pct` und je Zeile `im_ziel` (unter 0,6 gruen, ab 0,6 rot, ohne Produktion leer). Ueberschrift
+  „Ziel < 0,6 %“, Zelle % eingefaerbt.
+- **Punkt 14 Go-for-it (deployed 13:35):** Der Monatswert bleibt EIN Eintrag (juengster Tag mit `goforit` im Berichtsmonat; nicht auf alle
+  Tage kopiert). Die Tabelle «Kennzahlen» zeigt ihn an jedem Tag, auch Wochenende und kuenftige Tage; eine Eingabe in einem Tag oder oben
+  ueberschreibt den Monatswert. Berichtsmonat wie seit 14.10.: Tag D gehoert zum Monat von D-1 (der 1. zum Vormonat). Produktiv stehen
+  Go-for-it-Werte schon auf vielen Tagen (von Hand, `fpa`), es gilt der juengste. **Status Bereich:** auf allen acht Tagesseiten gleich
+  (Test); neu wird die Tabelle nach dem Speichern oben sofort nachgefuehrt und die Statuskarte nach einer Aenderung in der Tabelle.
+- **Punkt 19 Materialverfuegbarkeit (deployed 13:46, `3e899154`):** `api/zd05/history` liefert `mv_ziel`, je KW `mv_im_ziel` (berechnet,
+  sonst frueherer Handwert), `mv_ytd.im_ziel` und `mv_kachel`: laufende KW nur mit SAP-Nenner der laufenden KW, sonst Vorwoche mit
+  Kennzeichnung (heute immer Vorwoche, `SapNennerEnabled` aus, SAP-Nenner nur fuer abgeschlossene KW). Gruen ab 99,6 % einschliesslich.
+  ZD05-Seite: Kachel mit Wert, Vorwoche, YTD und Verlauf (12 KW, Ziellinie), Grafik „Materialverfuegbarkeit pro KW“ statt Kennzahl pro Tag,
+  Farben in „Kennzahlen pro KW“ und YTD. Startseite: Pill und Seitenkarte Materialverfuegbarkeit. Die Bewertungskennzahl wird weiter
+  gerechnet und gespeichert, aber nirgends im Board angezeigt. Produktiv 30.11.: KW 48 99,62 % (Vorwoche, gruen), YTD 99,68 % gruen.
+- **Punkt 15 Aenderungen (deployed 13:46):** `GET api/history/all` (`ShopfloorAenderungen.cs`, Zeitraum Vorgabe seit gestern, Seite,
+  Benutzer, Quelle, `limit` bis 500, `offset`; Index `history(ts)`). Seite `#/aenderungen` (Menue links, Knopf auf jeder Tagesseite), eine
+  Zeile je Feld mit Link, geloeschte Eintraege rot. Neu im Verlauf: KW-Werte der ZD05 (`zd05_week`). Nicht im Verlauf: ZD05-Import und ABC.
+- Tests 1'937 (A) und 1'947 (B) im Release-Worktree. Seiten mit dem ausgelieferten `app.js` und Produktivdaten in Node durchgespielt
+  (nur GET), ohne Fehler; **im Browser noch nicht angesehen**.
+- **Offen:** 17 „Freitag: Gaeste“ und 18 „Pendenz aus Status“ (Welle C), Anhang der Mail 30.11. lesen, Mail an Fabio (Text im Chat).
