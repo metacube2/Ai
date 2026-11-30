@@ -308,6 +308,8 @@ public class ShopfloorPaket2711Tests
             Pendenz(con, "SFP-26-001", "2026-11-20", "offen");      // schon ueberfaellig beim ersten Lauf: nur gemerkt
             Pendenz(con, "SFP-26-002", "2026-12-05", "offen");
             Pendenz(con, "SFP-26-003", "2026-11-20", "erledigt");   // abgeschlossen: nie
+            Pendenz(con, "SFP-26-004", "2026-12-01", "storniert");  // abgeschlossen nach closed_status: nie
+            Pendenz(con, "SFP-26-005", "2026-12-01", "Abgesagt");
             return true;
         });
         Assert.Equal(0, env.Write(con => ShopfloorMail.Ueberfaellig(con, cfg, "", new DateTime(2026, 11, 30))));

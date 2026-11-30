@@ -314,7 +314,10 @@ public static class ShopfloorMail
                 var d = SfJson.ParseObject(r.Str("data"));
                 var due = SfJson.PyStr(SfJson.Get(d, mod.DueField!));
                 if (due.Length < 10 || string.CompareOrdinal(due[..10], tag) >= 0) continue;
-                if (!string.IsNullOrEmpty(mod.StatusField) && ClosedForMail(SfJson.Str(SfJson.Get(d, mod.StatusField!)), mod)) continue;
+                // abgeschlossen wie im Board: erledigt/verfallen/bestellt und die globalen closed_status (storniert, abgesagt)
+                var st = SfJson.Str(SfJson.Get(d, mod.StatusField ?? string.Empty)).Trim();
+                if (!string.IsNullOrEmpty(mod.StatusField)
+                    && (ClosedForMail(st, mod) || cfg.ClosedStatus.Contains(st.ToLowerInvariant(), StringComparer.Ordinal))) continue;
                 var nr = r.Str("nr") ?? string.Empty;
                 var key = $"ueberfaellig|{mod.Key}|{nr}|{due[..10]}";
                 if (ShopfloorDb.QueryOne(con, "SELECT v FROM mail_state WHERE k=?", key) is not null) continue;
