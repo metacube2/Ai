@@ -517,7 +517,7 @@ public sealed class ShopfloorStore
     public JsonNode GetZd05History()
     {
         using var con = Db.Open();
-        return ShopfloorZd05.History(con);
+        return ShopfloorZd05.History(con, ziele: ShopfloorZiele.Lesen(Config.RawJson));
     }
 
     /// <summary>Radar Verzug Einkauf / GFS je Sparte (Paket Fabio 24.11.2026); ohne Stichtag = heute.</summary>

@@ -82,6 +82,74 @@ public class ShopfloorPaket2711Tests
         Assert.Null(Row("tx")["im_ziel"]);                // ohne Produktion keine Farbe
     }
 
+    // ---------------------------------------------------------------- Punkt 19: Materialverfuegbarkeit statt Bewertungskennzahl
+
+    private static void Zd05Tag(Microsoft.Data.Sqlite.SqliteConnection con, string day, int code2)
+        => ShopfloorDb.Exec(con, "INSERT INTO zd05_days(day,kpi) VALUES(?,?)", day, $$"""{"code2":{{code2}},"kennzahl":1.4}""");
+
+    [Theory]
+    [InlineData(99.6, true)]      // „Ist 99,60 gruen?“ ja: Ziel ≥ 99,6
+    [InlineData(99.59, false)]
+    [InlineData(99.68, true)]     // YTD laut Fabio 27.11.: gruen
+    public void Punkt19_Gruen_Ab_Ziel(double mv, bool imZiel)
+        => Assert.Equal(imZiel, ShopfloorZiele.MatVerfImZiel(mv, ShopfloorZiele.Standard));
+
+    [Fact]
+    public void Punkt19_Kachel_Zeigt_Vorwoche_Solange_Laufende_Kw_Keinen_Sap_Nenner_Hat()
+    {
+        using var env = new ShopfloorTestEnv();
+        env.Write(con =>
+        {
+            Zd05Tag(con, "2026-11-24", 6);   // KW 48: 6 / 1582 -> 99,62 %
+            Zd05Tag(con, "2026-11-30", 6);   // KW 49 laufend, ohne Nenner
+            ShopfloorZd05.SaveWeek(con, "2026-W48", new JsonObject { ["nenner"] = 1582 }, "koi");
+            ShopfloorZd05.SaveWeek(con, "2026-W49", new JsonObject { ["nenner"] = 900 }, "koi");   // Handwert: zaehlt fuer die Kachel nicht
+            Zd05Tag(con, "2026-10-13", 8);   // KW 42: 8 / 1465 -> 99,45 % rot
+            ShopfloorZd05.SaveWeek(con, "2026-W42", new JsonObject { ["nenner"] = 1465 }, "koi");
+            return true;
+        });
+        var h = env.Write(con => ShopfloorZd05.History(con, ziele: ShopfloorZiele.Standard, heute: new DateTime(2026, 11, 30)));
+        var k = h["mv_kachel"]!.AsObject();
+        Assert.Equal("vorwoche", (string)k["quelle"]!);
+        Assert.Equal("2026-W48", (string)k["kw"]!);
+        Assert.Equal(99.62, (double)k["mv"]!, 2);
+        Assert.True((bool)k["im_ziel"]!);
+        Assert.Equal(99.6, (double)h["mv_ziel"]!);
+        Assert.Equal(new[] { "2026-W42", "2026-W48" }, k["verlauf"]!.AsArray().Select(x => (string)x!["kw"]!).ToArray());
+        var weeks = h["weeks"]!.AsArray().Select(w => w!.AsObject()).ToDictionary(w => (string)w["kw"]!);
+        Assert.True((bool)weeks["2026-W48"]["mv_im_ziel"]!);
+        Assert.False((bool)weeks["2026-W42"]["mv_im_ziel"]!);
+        Assert.NotNull(h["mv_ytd"]!["im_ziel"]);
+    }
+
+    [Fact]
+    public void Punkt19_Kachel_Rechnet_Laufende_Kw_Mit_Sap_Nenner()
+    {
+        using var env = new ShopfloorTestEnv();
+        env.Write(con =>
+        {
+            Zd05Tag(con, "2026-12-01", 2);
+            Zd05Tag(con, "2026-12-02", 4);   // hoechster Tageswert bisher
+            ShopfloorZd05.SaveWeekSap(con, "2026-W49", 1000);
+            return true;
+        });
+        var k = env.Write(con => ShopfloorZd05.History(con, heute: new DateTime(2026, 12, 2)))["mv_kachel"]!.AsObject();
+        Assert.Equal("laufend", (string)k["quelle"]!);
+        Assert.Equal("2026-W49", (string)k["kw"]!);
+        Assert.Equal(99.6, (double)k["mv"]!, 2);
+        Assert.True((bool)k["im_ziel"]!);
+    }
+
+    [Fact]
+    public void Punkt19_Seite_Zeigt_Die_Bewertungskennzahl_Nicht_Mehr()
+    {
+        var js = File.ReadAllText(Path.Combine(ShopfloorTestEnv.ProjectRoot, "wwwroot", "shopfloor", "app.js"));
+        Assert.DoesNotContain("Bewertungskennzahl ·", js);
+        Assert.DoesNotContain(">Kennzahl ${f2(", js);
+        Assert.DoesNotContain("zdTrendSvg", js);
+        Assert.Contains("Materialverfügbarkeit", js);
+    }
+
     // ---------------------------------------------------------------- Punkt 14: Status Bereich auf allen Tagesseiten
 
     [Fact]

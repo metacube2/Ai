@@ -300,6 +300,8 @@ table.grid{min-width:880px;table-layout:fixed}
 .gx-ln.ok{stroke:var(--ok)}
 .gx-target{stroke:var(--alarm);stroke-dasharray:5 4;stroke-width:1.5}
 .gx-dot-bad{fill:var(--alarm)}
+.gx-dot-ok{fill:var(--ok)}
+.mv-ok{color:var(--ok)} .mv-bad{color:var(--alarm)}
 .gx-ok-t{fill:var(--ok)}
 .gx-in-t{fill:var(--ink)}
 

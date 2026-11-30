@@ -287,8 +287,16 @@ public static class ShopfloorZd05
         return d;
     }
 
-    public static JsonObject History(SqliteConnection con, int limit = 260)
+    /// <summary>
+    /// Verlauf der ZD05-Tage und KW-Werte. Seit Fabio 27.11.2026 Punkt 19 ist die Materialverfuegbarkeit die Kennzahl der ZD05
+    /// (Ziel <c>ziele.materialverfuegbarkeit_pct</c>, Standard 99,6, gruen ab dem Ziel): je KW <c>mv_im_ziel</c>, YTD mit
+    /// <c>im_ziel</c>, dazu <c>mv_kachel</c> (siehe <see cref="Kachel"/>). Die Bewertungskennzahl wird weiter gerechnet und
+    /// gespeichert, aber nicht mehr angezeigt.
+    /// </summary>
+    public static JsonObject History(SqliteConnection con, int limit = 260, ShopfloorZiele.Werte? ziele = null, DateTime? heute = null)
     {
+        ziele ??= ShopfloorZiele.Standard;
+        var tag = (heute ?? DateTime.Today).Date;
         var days = new List<JsonObject>();
         foreach (var r in ShopfloorDb.Query(con, "SELECT day,kpi FROM zd05_days ORDER BY day DESC LIMIT ?", limit))
             days.Add(new JsonObject
@@ -323,15 +331,58 @@ public static class ShopfloorZd05
             w["nenner_quelle"] = hand is not null ? (sap is not null ? "hand_ueber_sap" : "hand") : sap is not null ? "sap" : null;
             var mv = Materialverfuegbarkeit(SfJson.AsDouble(w["c2_max"]), nenner);
             if (mv is not null) w["mv"] = mv;
+            // Farbe je KW: berechneter Wert, sonst der fruehere Handwert mat_verf (so zeigt ihn auch die Tabelle)
+            var eff = MvEff(w);
+            if (eff is not null) w["mv_im_ziel"] = ShopfloorZiele.MatVerfImZiel(eff, ziele);
         }
         var weeks = new JsonArray();
         foreach (var w in byKw.Values) weeks.Add(w);
         var arr = new JsonArray();
         foreach (var d in days) arr.Add(d);
+        var ytd = MvYtd(byKw.Values, tag.Year);
+        ytd["im_ziel"] = ShopfloorZiele.MatVerfImZiel(SfJson.AsDouble(ytd["mv"]), ziele);
         return new JsonObject
         {
             ["days"] = arr, ["weeks"] = weeks, ["target"] = Target,
-            ["mv_ytd"] = MvYtd(byKw.Values, DateTime.Today.Year)
+            ["mv_ziel"] = ziele.MaterialverfuegbarkeitPct,
+            ["mv_ytd"] = ytd,
+            ["mv_kachel"] = Kachel(byKw, tag, ziele, ytd)
+        };
+    }
+
+    /// <summary>Materialverfuegbarkeit einer KW wie in der Tabelle: berechnet (<c>mv</c>), sonst der fruehere Handwert <c>mat_verf</c>.</summary>
+    public static double? MvEff(JsonObject w) => SfJson.AsDouble(w["mv"]) ?? SfJson.AsDouble(w["mat_verf"]);
+
+    /// <summary>
+    /// Kachel Materialverfuegbarkeit (Fabio 27.11.2026 Punkt 19): laufende KW = hoechster Tageswert Code 2 bisher ÷ Materialien
+    /// bezogen bisher. Solange der Nenner der laufenden KW nicht aus SAP kommt (heute: SAP-Nenner nur fuer abgeschlossene KW, Schalter
+    /// <c>SapNennerEnabled</c>), zeigt die Kachel den Wert der Vorwoche und kennzeichnet das (<c>quelle</c> = „vorwoche“).
+    /// Dazu Vorwoche, Durchschnitt YTD und der Verlauf der letzten 12 KW bis zur gezeigten Woche.
+    /// </summary>
+    public static JsonObject Kachel(IDictionary<string, JsonObject> byKw, DateTime heute, ShopfloorZiele.Werte ziele, JsonObject ytd)
+    {
+        var kwLauf = KwKey(heute);
+        var kwVor = KwKey(heute.AddDays(-7));
+        byKw.TryGetValue(kwLauf, out var lauf);
+        byKw.TryGetValue(kwVor, out var vor);
+        var laufend = lauf is not null && SfJson.AsDouble(lauf["nenner_sap"]) is not null && SfJson.AsDouble(lauf["mv"]) is not null;
+        var zeigeKw = laufend ? kwLauf : kwVor;
+        var wert = laufend ? SfJson.AsDouble(lauf!["mv"]) : vor is null ? null : MvEff(vor);
+        var verlauf = new JsonArray();
+        foreach (var w in byKw.Where(kv => string.CompareOrdinal(kv.Key, zeigeKw) <= 0).OrderBy(kv => kv.Key, StringComparer.Ordinal).TakeLast(12))
+            verlauf.Add(new JsonObject { ["kw"] = w.Key, ["mv"] = MvEff(w.Value) });
+        return new JsonObject
+        {
+            ["kw"] = zeigeKw,
+            ["quelle"] = laufend ? "laufend" : "vorwoche",
+            ["laufende_kw"] = kwLauf,
+            ["mv"] = wert,
+            ["im_ziel"] = ShopfloorZiele.MatVerfImZiel(wert, ziele),
+            ["vorwoche_kw"] = kwVor,
+            ["vorwoche_mv"] = vor is null ? null : MvEff(vor),
+            ["ytd_mv"] = SfJson.Clone(ytd["mv"]),
+            ["ziel"] = ziele.MaterialverfuegbarkeitPct,
+            ["verlauf"] = verlauf
         };
     }
 

@@ -369,8 +369,9 @@ async function viewHome(silent) {
     } else if (it.module === "zd05") {
       const z = s || {};
       if (z.imported) {
-        const k = z.kpi || {}; const bad = k.kennzahl != null && k.kennzahl > 1.2;
-        stat = `<span class="pill ${bad ? "bad" : "ok"}">Kennzahl ${f2(k.kennzahl)}</span>${k.code2 ? `<span class="pill warn">${k.code2} × Code 2</span>` : ""}${k.ohne_code ? `<span class="pill warn">${k.ohne_code} ohne Code</span>` : ""}<span class="who">${esc(z.by || "")} ${z.at ? z.at.slice(11, 16) : ""}</span>`;
+        // Materialverfügbarkeit statt Bewertungskennzahl (Fabio 27.11. Punkt 19)
+        const k = z.kpi || {}; const mk = zh && zh.mv_kachel; const mc = mk ? mvCls(mk.mv, mk.ziel) : "";
+        stat = `${mk && mk.mv != null ? `<span class="pill ${mc === "bad" ? "bad" : "ok"}" title="Materialverfügbarkeit ${mk.quelle === "vorwoche" ? "Vorwoche" : "laufende KW"} (KW ${Number(mk.kw.slice(6))}), Ziel ≥ ${fmtNum(mk.ziel, 1)} %">Materialverfügbarkeit ${fmtNum(mk.mv, 2)} %</span>` : ""}${k.code2 ? `<span class="pill warn">${k.code2} × Code 2</span>` : ""}${k.ohne_code ? `<span class="pill warn">${k.ohne_code} ohne Code</span>` : ""}<span class="who">${esc(z.by || "")} ${z.at ? z.at.slice(11, 16) : ""}</span>`;
       } else { if (it.must) { must++; mustDots.push({ lab: m.short, done: false }); } stat = `<span class="pill ${it.must ? "bad" : ""}">ZD05 noch nicht importiert</span>`; }
       if (z.imported && it.must) { must++; mustDone++; mustDots.push({ lab: m.short, done: true }); }
     } else stat = `<span class="muted">Übersicht</span>`;
@@ -387,9 +388,7 @@ async function viewHome(silent) {
   const rsDepts = [["rs_seh", "SEH"], ["rs_tr5", "TR5"], ["rs_tx", "TX"], ["rs_dw", "DW"]].map(([k, l]) => ({ lab: l, val: (st[k] || {}).open || 0, od: (st[k] || {}).overdue || 0, title: `${l}: ${(st[k] || {}).open || 0} offen, ${(st[k] || {}).overdue || 0} überfällig` }));
   const odList = Object.entries(st).filter(([k, x]) => x && x.overdue && S.mods[k]).sort((a, b) => b[1].overdue - a[1].overdue).slice(0, 4)
     .map(([k, x]) => ({ lab: S.mods[k].short, val: x.overdue, od: x.overdue, title: `${S.mods[k].title}: ${x.overdue} überfällig` }));
-  const zk = zh ? (zh.days || []).filter(x => x.kpi && x.kpi.kennzahl != null).slice(-30) : [];
-  const zTarget = (zh && zh.target) || 1.2;
-  const zLast = zk.length ? zk[zk.length - 1].kpi.kennzahl : null;
+  const zm = zh && zh.mv_kachel ? mvKachelHtml(zh, true) : null;   // Materialverfügbarkeit je KW (Punkt 19)
   const html = `
   <div class="hero">
     <div class="dayline"><span class="kw">KW ${isoWeek(d)} · ${d.getFullYear()}</span><h1>${WD_LONG[d.getDay()]}, ${d.getDate()}. ${MONTHS[d.getMonth()]}</h1></div>
@@ -423,10 +422,11 @@ async function viewHome(silent) {
         ${S.meeting ? '<button class="btn big-start" id="stopMeeting">Shop-Floor beenden</button>'
                     : '<button class="btn signal big-start" id="startMeeting">Shop-Floor starten</button>'}
       </div>
-      ${zk.length > 1 ? `<a class="side-card" href="#/m/zd05" style="display:block;text-decoration:none;color:inherit">
-        <h3>Einkauf ZD05: Bewertungskennzahl</h3>
-        <div class="zdspark"><div class="tl"><span>letzte ${zk.length} Importtage</span><span>aktuell <b>${f2(zLast)}</b> · Ziel ≤ ${f2(zTarget)}</span></div>
-        ${gxSpark(zk.map(x => x.kpi.kennzahl), { ref: zTarget, cls: zLast > zTarget ? "bad" : "ok", h: 54, label: "Verlauf Bewertungskennzahl" })}</div></a>` : ""}
+      ${zm ? `<a class="side-card" href="#/m/zd05" style="display:block;text-decoration:none;color:inherit">
+        <h3>Einkauf ZD05: Materialverfügbarkeit</h3>
+        <div class="zdspark"><div class="tl"><span>letzte ${(zm.k.verlauf || []).length} KW</span><span><b class="${zm.cls === "bad" ? "mv-bad" : "mv-ok"}">${zm.k.mv != null ? fmtNum(zm.k.mv, 2) + " %" : "–"}</b> · Ziel ≥ ${fmtNum(zm.ziel, 1)} %</span></div>
+        <div style="margin:4px 0">${zm.note}</div>
+        ${zm.spark}</div></a>` : ""}
       <div class="side-card">
         <h3>Teilnehmerkreis ${isFri ? "· erweitert (Freitag)" : "· Standard (Mo–Do)"}</h3>
         <p>${esc(isFri ? S.cfg.participants.friday : S.cfg.participants.standard)}</p>
@@ -1428,8 +1428,7 @@ function zdKpi() { const d = ZD.data; return d.kpi_fixed ? d.kpi : (d.kpi_live |
 function renderZd05() {
   const d = ZD.data; const k = zdKpi();
   const idx = d.days.indexOf(d.day);
-  const target = d.target || 1.2;
-  const bad = k.kennzahl != null && k.kennzahl > target;
+  // Bewertungskennzahl wird seit Fabio 27.11. Punkt 19 nicht mehr angezeigt (weiter gerechnet und gespeichert)
   $("#view").innerHTML = `
   <div class="head"><div class="grow"><h1>Einkauf – Fehlteile ZD05</h1>
     <p class="lede">${d.day ? `Stand ${fmtDate(d.day)} · importiert ${esc(fmtDate(d.imported_at))} ${esc((d.imported_at || "").slice(11, 16))} von ${esc(d.imported_by || "")}` : "Noch kein ZD05-Export importiert."}</p></div>
@@ -1444,10 +1443,8 @@ function renderZd05() {
       <button class="btn small" id="zdNext" ${idx <= 0 ? "disabled" : ""}>Folgetag ›</button></div>
   </div>
   <div class="kpis">
-    <div class="kpi ${bad ? "alarm" : ""}"><div class="v">${f2(k.kennzahl)}</div><div class="l">Bewertungskennzahl · Ziel ≤ ${f2(target)}${d.kpi_fixed ? " · Wert aus Excel" : ""}</div>
-      <div class="bar"><i style="width:${Math.min(100, (k.kennzahl || 0) / 2 * 100)}%;background:${bad ? "var(--alarm)" : "var(--ok)"}"></i></div>
-      ${gxSpark((ZD.hist.days || []).filter(x => x.kpi && x.kpi.kennzahl != null).slice(-20).map(x => x.kpi.kennzahl), { ref: target, cls: bad ? "bad" : "ok", h: 34, label: "Verlauf Kennzahl" })}</div>
-    <div class="kpi"><div class="kpi-top"><div><div class="v">${k.anzahl ?? "–"}</div><div class="l">Positionen bewertet${k.horizon ? ` (Unterdeckung bis ${fmtDate(k.horizon)})` : ""} · Summe ${k.summe ?? "–"} Pt.</div></div>
+    ${zdMvKachel()}
+    <div class="kpi"><div class="kpi-top"><div><div class="v">${k.anzahl ?? "–"}</div><div class="l">Positionen im Horizont${k.horizon ? ` (Unterdeckung bis ${fmtDate(k.horizon)})` : ""}</div></div>
       ${k.anzahl != null && d.rows.length ? gxRing(k.anzahl / d.rows.length * 100, Math.round(k.anzahl / d.rows.length * 100) + " %") : ""}</div>
       ${k.anzahl != null && d.rows.length ? `<div class="muted" style="font-size:11.5px">${k.anzahl} von ${d.rows.length} Positionen im Horizont</div>` : ""}</div>
     <div class="kpi ${k.code2 ? "alarm" : ""}"><div><div class="v">${k.code2 ?? 0}</div><div class="l">Fehlmaterial Kundenauftrag (Code 2) im Horizont</div></div></div>
@@ -1455,7 +1452,7 @@ function renderZd05() {
       ${gxStack([{ cls: "s-new", n: d.rows.filter(r => r.neu).length, lab: "neu" }, { cls: "s-open", n: d.rows.filter(r => !r.neu).length, lab: "unverändert" }, { cls: "s-done", n: d.resolved.length, lab: "erledigt" }])}</div>
   </div>
   <div class="charts2">
-    <div class="chart"><h3>Bewertungskennzahl pro Tag</h3><div class="legend"><span><i style="background:var(--brand)"></i>Kennzahl</span><span><i style="background:var(--alarm)"></i>Ziel ${f2(target)}</span></div>${zdTrendSvg()}</div>
+    <div class="chart"><h3>Materialverfügbarkeit pro KW</h3><div class="legend"><span><i style="background:var(--ok)"></i>im Ziel</span><span><i style="background:var(--alarm)"></i>unter Ziel · Ziel ≥ ${fmtNum(zdMvZiel(), 1)} %</span></div>${zdMvSvg()}</div>
     <div class="chart"><h3>Pro KW: Materialverfügbarkeit und offene Bestellungen</h3><div class="legend">${(ZD.hist.weeks || []).some(w => zdMv(w) != null) ? '<span><i style="background:var(--ok)"></i>Materialverfügbarkeit %</span>' : ""}<span><i style="background:var(--ink);opacity:.25"></i>offene Bestellungen</span></div>${zdWeekSvg()}</div>
   </div>
   <div class="toolbar">
@@ -1472,7 +1469,7 @@ function renderZd05() {
   ${d.resolved.length ? `<h2>Seit ${fmtDate(d.prev_day)} nicht mehr auf der Liste (${d.resolved.length})</h2><div class="chips">${d.resolved.map(r => `<span class="chip" title="${esc(r.bemerkung || "")}"><b>${esc(r.material)}</b> ${esc((r.text || "").slice(0, 30))}</span>`).join("")}</div>` : ""}
   <h2>Kennzahlen pro KW</h2>
   <div class="tbl-wrap" style="max-width:880px"><table class="zdw"><thead><tr><th>KW</th><th class="r">Code 2 im Horizont (höchster Tag)</th><th class="r">Materialien bezogen (201/261)</th><th class="r">Materialverfügbarkeit %</th><th class="r">offene Bestellungen</th></tr></thead><tbody>${zdWeekRows()}</tbody></table></div>
-  <p class="muted" style="font-size:12.5px">Materialverfügbarkeit = 1 − höchster Tageswert Code 2 der KW (Mo–Sa, Horizont heute + ${d.horizon_days || 3} Arbeitstage nach Fabrikkalender) ÷ Anzahl verschiedener Materialien mit Warenausgang 201/261 in Werk 1100 (Mo–Sa, Stornos mitgezählt). Ohne Nenner bleibt der frühere Handwert stehen.</p>
+  <p class="muted" style="font-size:12.5px">Materialverfügbarkeit = 1 − höchster Tageswert Code 2 der KW (Mo–Sa, Horizont heute + ${d.horizon_days || 3} Arbeitstage nach Fabrikkalender) ÷ Anzahl verschiedener Materialien mit Warenausgang 201/261 in Werk 1100 (Mo–Sa, Stornos mitgezählt). Ohne Nenner bleibt der frühere Handwert stehen. Grün ab ${fmtNum(zdMvZiel(), 1)} % (Ziel), rot darunter.</p>
   ${zdRadar()}
   <p class="muted" style="font-size:13px;margin-top:18px">ABC/XYZ-Klassifizierung: <label class="link-like">Liste aktualisieren (Excel/CSV mit Spalten Material, ABC-Kennzeichen, XYZ-Kennzeichen)<input type="file" id="abcFile" accept=".xlsx,.csv,.txt" hidden></label></p>
   ` : ""}`;
@@ -1565,18 +1562,40 @@ async function zdSave(material, changes, tr) {
   } catch (e) { toast("Nicht gespeichert: " + e.message, true); }
 }
 function zdUpdateKpi() { const y = window.scrollY; renderZd05(); window.scrollTo(0, y); }
-function zdTrendSvg() {
-  const days = (ZD.hist.days || []).filter(x => x.kpi && x.kpi.kennzahl != null).slice(-80);
-  if (!days.length) return '<p class="muted">Noch keine Daten.</p>';
-  const W = 560, H = 210, pl = 40, pb = 22, pt = 8; const tg = ZD.hist.target || 1.2;
-  const vals = days.map(x => x.kpi.kennzahl); const max = Math.max(1.6, ...vals) * 1.05, min = Math.min(0.6, ...vals) * 0.95;
-  const y = v => pt + (H - pt - pb) * (1 - (v - min) / (max - min)); const x = i => pl + (W - pl - 8) * i / Math.max(1, days.length - 1);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf Bewertungskennzahl">`;
+/* Materialverfügbarkeit statt Bewertungskennzahl (Fabio 27.11.2026 Punkt 19): Ziel ≥ 99,6 % (ziele.materialverfuegbarkeit_pct),
+   grün ab dem Ziel, rot darunter. Kachel = laufende KW, solange der Nenner der laufenden KW nicht aus SAP kommt die Vorwoche
+   (gekennzeichnet); darunter Vorwoche und Durchschnitt YTD, Verlauf der letzten KW mit gestrichelter Ziellinie. */
+function zdMvZiel() { const h = (typeof ZD !== "undefined" && ZD.hist) || {}; return h.mv_ziel != null ? h.mv_ziel : 99.6; }
+function mvCls(v, ziel) { return v == null ? "" : Math.round(v * 100) / 100 >= ziel ? "ok" : "bad"; }
+function mvKachelHtml(h, compact) {
+  const k = (h && h.mv_kachel) || null; if (!k) return "";
+  const ziel = k.ziel != null ? k.ziel : 99.6; const cls = mvCls(k.mv, ziel);
+  const kwLab = kw => kw ? "KW " + Number(kw.slice(6)) : "";
+  const note = k.quelle === "vorwoche"
+    ? `<span class="pill warn" title="Materialien bezogen der laufenden ${kwLab(k.laufende_kw)} kommen noch nicht aus SAP; mit der Übernahme aus SAP (MATDOC) wird die laufende KW täglich gerechnet">Wert der Vorwoche (${kwLab(k.kw)})</span>`
+    : `<span class="pill info">laufende ${kwLab(k.kw)}</span>`;
+  const vals = (k.verlauf || []).map(x => x.mv);
+  const spark = gxSpark(vals, { ref: ziel, cls: cls === "bad" ? "bad" : "ok", h: compact ? 54 : 40, label: "Verlauf Materialverfügbarkeit je KW" });
+  if (compact) return { cls, ziel, note, spark, k };
+  return `<div class="kpi ${cls === "bad" ? "alarm" : ""}"><div class="v" style="color:${cls === "bad" ? "var(--alarm)" : cls === "ok" ? "var(--ok)" : "inherit"}">${k.mv != null ? fmtNum(k.mv, 2) + " %" : "–"}</div>
+    <div class="l">Materialverfügbarkeit · Ziel ≥ ${fmtNum(ziel, 1)} % ${note}</div>
+    <div class="muted" style="font-size:12px">Vorwoche ${k.vorwoche_mv != null ? `<b class="${mvCls(k.vorwoche_mv, ziel) === "bad" ? "mv-bad" : "mv-ok"}">${fmtNum(k.vorwoche_mv, 2)} %</b>` : "–"} · Durchschnitt YTD ${k.ytd_mv != null ? `<b class="${mvCls(k.ytd_mv, ziel) === "bad" ? "mv-bad" : "mv-ok"}">${fmtNum(k.ytd_mv, 2)} %</b>` : "–"}</div>
+    ${spark}</div>`;
+}
+function zdMvKachel() { return mvKachelHtml(ZD.hist, false); }
+function zdMvSvg() {
+  const w = (ZD.hist.weeks || []).map(x => ({ kw: x.kw, v: zdMv(x) })).filter(x => x.v != null).slice(-30);
+  if (!w.length) return '<p class="muted">Noch keine Wochenwerte.</p>';
+  const tg = zdMvZiel();
+  const W = 560, H = 210, pl = 44, pb = 22, pt = 8;
+  const vals = w.map(x => x.v); const min = Math.min(tg - 0.4, ...vals) - 0.05, max = 100;
+  const y = v => pt + (H - pt - pb) * (1 - (v - min) / (max - min)); const x = i => pl + (W - pl - 8) * i / Math.max(1, w.length - 1);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf Materialverfügbarkeit je KW">`;
   [min, (min + max) / 2, max].forEach(v => s += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="gx-grid"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" class="gx-ax">${fmtNum(v, 1)}</text>`);
-  s += `<line x1="${pl}" x2="${W}" y1="${y(tg)}" y2="${y(tg)}" class="gx-target"/><text x="${W - 4}" y="${y(tg) - 5}" text-anchor="end" font-size="11" class="gx-ax" style="fill:var(--alarm)">Ziel ${fmtNum(tg, 2)}</text>`;
-  days.forEach((dd, i) => { if (parseIso(dd.day).getDay() === 1 && i % 2 === 0) s += `<text x="${x(i)}" y="${H - 6}" font-size="11" class="gx-ax" text-anchor="middle">KW${isoWeek(parseIso(dd.day))}</text>`; });
-  s += `<polyline points="${days.map((dd, i) => `${x(i)},${y(dd.kpi.kennzahl)}`).join(" ")}" class="gx-ln brand"/>`;
-  days.forEach((dd, i) => { if (dd.kpi.kennzahl > tg) s += `<circle cx="${x(i)}" cy="${y(dd.kpi.kennzahl)}" r="2.6" class="gx-dot-bad"><title>${fmtDate(dd.day)}: ${fmtNum(dd.kpi.kennzahl, 2)}</title></circle>`; });
+  s += `<line x1="${pl}" x2="${W}" y1="${y(tg)}" y2="${y(tg)}" class="gx-target"/><text x="${W - 4}" y="${y(tg) - 5}" text-anchor="end" font-size="11" class="gx-ax" style="fill:var(--alarm)">Ziel ${fmtNum(tg, 1)} %</text>`;
+  w.forEach((ww, i) => { if (w.length <= 12 || i % 3 === 0) s += `<text x="${x(i)}" y="${H - 6}" font-size="11" class="gx-ax" text-anchor="middle">KW${Number(ww.kw.slice(6))}</text>`; });
+  s += `<polyline points="${w.map((ww, i) => `${x(i)},${y(ww.v)}`).join(" ")}" class="gx-ln brand"/>`;
+  w.forEach((ww, i) => { s += `<circle cx="${x(i)}" cy="${y(ww.v)}" r="3" class="${mvCls(ww.v, tg) === "bad" ? "gx-dot-bad" : "gx-dot-ok"}"><title>KW ${Number(ww.kw.slice(6))}: ${fmtNum(ww.v, 2)} %</title></circle>`; });
   return s + "</svg>";
 }
 function zdWeekSvg() {
@@ -1611,11 +1630,11 @@ function zdWeekRows() {
     out.push(`<tr><td><b>KW ${isoWeek(kwDate)}</b> <span class="muted">${fmtDate(iso(kwDate)).slice(0, 6)}</span></td>
       <td class="n" title="${w.c2_tage ? w.c2_tage + " Tage mit ZD05" : ""}">${c2}</td>
       <td class="n">${inp(kw, "nenner", w.nenner != null ? w.nenner : w.nenner_sap, 0)}${w.nenner_quelle === "hand_ueber_sap" ? ` <span class="pill warn" title="Von Hand überschrieben, SAP: ${fmtNum(w.nenner_sap, 0)} (Feld leeren = SAP-Wert)">Hand</span>` : w.nenner_quelle === "sap" ? ' <span class="src sap" title="Aus SAP (ShopMatBezugSet)">SAP</span>' : ""}</td>
-      <td class="n">${mv}</td>
+      <td class="n ${w.mv_im_ziel === true ? "zv-ok" : w.mv_im_ziel === false ? "zv-bad" : ""}" title="Ziel ≥ ${fmtNum(zdMvZiel(), 1)} %">${mv}</td>
       <td class="n">${inp(kw, "off_best", w.off_best, 0)}</td></tr>`);
   }
   const y = ZD.hist.mv_ytd;
-  if (y && y.mv != null) out.push(`<tr><td colspan="3"><b>Durchschnitt ${y.jahr} (YTD)</b> <span class="muted">${y.wochen} KW mit Wert</span></td><td class="n"><b>${fmtNum(y.mv, 2)}</b></td><td></td></tr>`);
+  if (y && y.mv != null) out.push(`<tr><td colspan="3"><b>Durchschnitt ${y.jahr} (YTD)</b> <span class="muted">${y.wochen} KW mit Wert</span></td><td class="n ${y.im_ziel === true ? "zv-ok" : y.im_ziel === false ? "zv-bad" : ""}" title="Ziel ≥ ${fmtNum(zdMvZiel(), 1)} %"><b>${fmtNum(y.mv, 2)}</b></td><td></td></tr>`);
   return out.join("");
 }
 /* Radar Kundenverfuegbarkeit: Verzug Einkauf und GFS je Sparte (Paket Fabio 24.11.2026) */
