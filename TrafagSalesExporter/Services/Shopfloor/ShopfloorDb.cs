@@ -57,6 +57,7 @@ public sealed class ShopfloorDb
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             module TEXT, ref TEXT, ts TEXT, user TEXT, source TEXT, changes TEXT);
         CREATE INDEX IF NOT EXISTS idx_hist ON history(module, ref);
+        CREATE INDEX IF NOT EXISTS idx_hist_ts ON history(ts);
         CREATE TABLE IF NOT EXISTS zd05_rows (day TEXT, material TEXT, data TEXT, updated_at TEXT, updated_by TEXT,
             PRIMARY KEY(day, material));
         CREATE TABLE IF NOT EXISTS zd05_days (day TEXT PRIMARY KEY, imported_at TEXT, imported_by TEXT, source TEXT,

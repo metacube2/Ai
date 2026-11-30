@@ -150,6 +150,83 @@ public class ShopfloorPaket2711Tests
         Assert.Contains("Materialverfügbarkeit", js);
     }
 
+    // ---------------------------------------------------------------- Punkt 15: Seite „Aenderungen“
+
+    private static void Hist(Microsoft.Data.Sqlite.SqliteConnection con, string module, string refKey, string ts, string user, string source, string changes)
+        => ShopfloorDb.Exec(con, "INSERT INTO history(module,ref,ts,user,source,changes) VALUES(?,?,?,?,?,?)", module, refKey, ts, user, source, changes);
+
+    [Fact]
+    public void Punkt15_Vorgabe_Seit_Gestern_Neueste_Zuerst_Mit_Filterlisten()
+    {
+        using var env = new ShopfloorTestEnv();
+        env.Write(con =>
+        {
+            Hist(con, "tr5", "2026-11-27", "2026-11-28 08:00:00", "alt", "manuell", """{"prod":[1,2]}""");            // vor gestern
+            Hist(con, "tr5", "2026-11-29", "2026-11-29 07:00:00", "koi", "manuell", """{"prod":[null,800]}""");
+            Hist(con, "pendenzen", "P-1", "2026-11-30 09:00:00", "wid", "manuell", """{"_geloescht":[false,true]}""");
+            Hist(con, "zd05", "2026-11-30/B66360", "2026-11-30 10:00:00", "wid", "manuell", """{"code":[null,"2"]}""");
+            Hist(con, "seh", "2026-11-30", "2026-11-30 04:00:00", "SAP", "SAP", """{"prod":[null,3000]}""");
+            return true;
+        });
+        var r = env.Write(con => ShopfloorAenderungen.Query(con, null, null, null, null, null, heute: new DateTime(2026, 11, 30)));
+        Assert.Equal("2026-11-29", (string)r["von"]!);
+        Assert.Equal(4, (long)r["total"]!);
+        var rows = r["rows"]!.AsArray().Select(x => x!.AsObject()).ToList();
+        Assert.Equal("zd05", (string)rows[0]["module"]!);
+        Assert.True((bool)rows.Single(x => (string)x["module"]! == "pendenzen")["geloescht"]!);
+        Assert.Equal(new[] { "SAP", "manuell" }, r["sources"]!.AsArray().Select(x => (string)x!).ToArray());
+        Assert.DoesNotContain("alt", r["users"]!.AsArray().Select(x => (string)x!));
+    }
+
+    [Fact]
+    public void Punkt15_Filter_Seite_Benutzer_Quelle_Und_Seiten()
+    {
+        using var env = new ShopfloorTestEnv();
+        env.Write(con =>
+        {
+            for (var i = 0; i < 7; i++)
+                Hist(con, "tr5", "2026-11-30", $"2026-11-30 08:0{i}:00", i % 2 == 0 ? "koi" : "wid", i < 5 ? "manuell" : "Excel-Import", """{"ziel":[1,2]}""");
+            Hist(con, "tx", "2026-11-30", "2026-11-30 09:00:00", "koi", "manuell", """{"ziel":[1,2]}""");
+            return true;
+        });
+        var heute = new DateTime(2026, 11, 30);
+        Assert.Equal(7, (long)env.Write(con => ShopfloorAenderungen.Query(con, "2026-11-30", "2026-11-30", "tr5", null, null, heute: heute))["total"]!);
+        Assert.Equal(5, (long)env.Write(con => ShopfloorAenderungen.Query(con, null, null, null, "koi", null, heute: heute))["total"]!);
+        Assert.Equal(2, (long)env.Write(con => ShopfloorAenderungen.Query(con, null, null, null, null, "Excel-Import", heute: heute))["total"]!);
+        var seite2 = env.Write(con => ShopfloorAenderungen.Query(con, null, null, null, null, null, limit: 3, offset: 6, heute: heute));
+        Assert.Equal(8, (long)seite2["total"]!);
+        Assert.Equal(2, seite2["rows"]!.AsArray().Count);
+        // Zeitraum: bis einschliesslich, vertauschte Grenzen werden getauscht
+        Assert.Equal(8, (long)env.Write(con => ShopfloorAenderungen.Query(con, "2026-11-30", "2026-11-01", null, null, null, heute: heute))["total"]!);
+    }
+
+    [Fact]
+    public void Punkt15_Kw_Werte_Der_Zd05_Stehen_Im_Verlauf()
+    {
+        using var env = new ShopfloorTestEnv();
+        env.Write(con =>
+        {
+            ShopfloorZd05.SaveWeek(con, "2026-W48", new JsonObject { ["nenner"] = 1582 }, "wid");
+            ShopfloorZd05.SaveWeek(con, "2026-W48", new JsonObject { ["nenner"] = 1582 }, "wid");    // unveraendert: kein Eintrag
+            ShopfloorZd05.SaveWeek(con, "2026-W48", new JsonObject { ["off_best"] = "12" }, "wid");
+            return true;
+        });
+        var h = env.Write(con => ShopfloorDb.Query(con, "SELECT changes FROM history WHERE module='zd05_week' AND ref='2026-W48' ORDER BY id")
+            .Select(x => x.Str("changes")).ToList());
+        Assert.Equal(2, h.Count);
+        Assert.Contains("\"nenner\":[null,1582]", h[0]!);
+        Assert.Contains("\"off_best\":[null,12]", h[1]!);
+    }
+
+    [Fact]
+    public void Punkt15_Seite_Und_Route_Im_Board()
+    {
+        var js = File.ReadAllText(Path.Combine(ShopfloorTestEnv.ProjectRoot, "wwwroot", "shopfloor", "app.js"));
+        Assert.Contains("href=\"#/aenderungen\"", js);
+        Assert.Contains("parts[0] === \"aenderungen\") await viewAenderungen()", js);
+        Assert.Contains("api/history/all?", js);
+    }
+
     // ---------------------------------------------------------------- Punkt 14: Status Bereich auf allen Tagesseiten
 
     [Fact]

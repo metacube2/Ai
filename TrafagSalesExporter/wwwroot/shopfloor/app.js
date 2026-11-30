@@ -235,7 +235,7 @@ function buildNav() {
   const a = S.cfg.agenda;
   let h = a.map(it => `<a href="#/m/${it.module}" data-m="${it.module}" class="${it.sub ? "sub" : ""}">
       <span class="dot ${it.must ? "must" : ""}"></span><span>${esc(navLabel(it))}${it.friday ? ' <span class="muted">(Fr)</span>' : ""}</span><span class="cnt" data-cnt="${it.module}"></span></a>`).join("");
-  $("#nav").innerHTML = `<a href="#/" data-m="home"><span class="dot must"></span><span><b>Shop-Floor heute</b></span></a><a href="#/lz" data-m="lz"><span class="dot"></span><span>Lieferzeiten</span></a><div class="sep">Ablauf</div>` + h;
+  $("#nav").innerHTML = `<a href="#/" data-m="home"><span class="dot must"></span><span><b>Shop-Floor heute</b></span></a><a href="#/lz" data-m="lz"><span class="dot"></span><span>Lieferzeiten</span></a><a href="#/aenderungen" data-m="aenderungen"><span class="dot"></span><span>Änderungen</span></a><div class="sep">Ablauf</div>` + h;
   updateNavCounts();
 }
 async function updateNavCounts() {
@@ -259,7 +259,7 @@ async function route() {
   const parts = h.split("/").filter(Boolean);
   S.route = parts;
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active",
-    (parts[0] === "m" && a.dataset.m === parts[1]) || (!parts.length && a.dataset.m === "home") || (parts[0] === "lz" && a.dataset.m === "lz")));
+    (parts[0] === "m" && a.dataset.m === parts[1]) || (!parts.length && a.dataset.m === "home") || (parts[0] === "lz" && a.dataset.m === "lz") || (parts[0] === "aenderungen" && a.dataset.m === "aenderungen")));
   const v = $("#view"); v.innerHTML = '<div class="empty">Lade…</div>'; window.scrollTo(0, 0);
   try {
     if (!parts.length) await viewHome();
@@ -272,6 +272,7 @@ async function route() {
       else if (m.key === "forecast") await viewForecast();
     }
     else if (parts[0] === "lz") await viewLz();
+    else if (parts[0] === "aenderungen") await viewAenderungen();
     else if (parts[0] === "schnittstelle") await viewSchema();
     else if (parts[0] === "mail") await viewMail();
     else v.innerHTML = '<div class="empty">Seite nicht gefunden.</div>';
@@ -857,6 +858,7 @@ async function viewDaily(m) {
   $("#view").innerHTML = `
     <div class="head"><div class="grow"><h1>${esc(m.title)}</h1>
       <p class="lede">Werte direkt in die Tabelle eintragen – gespeichert wird beim Verlassen des Feldes. Enter springt zum nächsten Feld.</p></div>
+      <a class="btn" href="#/aenderungen?module=${m.key}" title="Alle Änderungen an den Tageswerten dieser Seite">Änderungen</a>
       <button class="btn" data-export="${m.key}">Export (CSV)</button></div>
     ${(m.fields || []).some(f => f.key === "ampel") ? '<div id="ampelBox"></div>' : ""}
     ${m.key === "verkauf" ? '<div id="goalBox"></div>' : ""}
@@ -996,6 +998,90 @@ function ampelDot(a) {
   const v = AMPEL[a.ampel];
   return `<span class="ampel-dot ${v.cls}" title="Status ${esc(v.lab)}${a.ampel_pct != null ? " · " + a.ampel_pct + " %" : ""}${a.ampel_text ? " · " + esc(a.ampel_text) : ""} (${esc(fmtDate(a.day))})"></span>${a.ampel_pct != null ? `<span class="ampel-pctx">${fmtNum(a.ampel_pct)} %</span>` : ""}`;
 }
+
+/* ---------------------------------------------------------------- Änderungen über alle Seiten (Fabio 27.11.2026 Punkt 15)
+   Quelle api/history/all (Tabelle history): Listen inkl. gelöschter Einträge, Tageswerte, ZD05-Zeilen (Code, Bemerkung,
+   Liefertermin), KW-Werte ZD05, Forecast. Filter Zeitraum (Vorgabe seit gestern), Seite, Benutzer, Quelle; eine Zeile je Feld. */
+const AE = { f: null, rows: [], total: 0 };
+const AE_EXTRA = {
+  zd05: { title: "Einkauf ZD05", fields: { code: "Code", bemerkung: "Bemerkung Einkauf", liefertermin: "Liefertermin" } },
+  zd05_week: { title: "Einkauf ZD05 · Kennzahlen pro KW", fields: { mat_verf: "Materialverfügbarkeit % (Hand)", off_best: "offene Bestellungen", nenner: "Materialien bezogen (201/261)" } },
+  forecast: { title: "Forecast", fields: {} }
+};
+function aeModTitle(k) { return (S.mods[k] && S.mods[k].title) || (AE_EXTRA[k] && AE_EXTRA[k].title) || k; }
+function aeFieldLabel(mod, k) {
+  if (k === "_geloescht") return "Eintrag";
+  const m = S.mods[mod]; const f = m && (m.fields || []).find(x => x.key === k);
+  return f ? f.label : ((AE_EXTRA[mod] && AE_EXTRA[mod].fields[k]) || k);
+}
+function aeLink(mod, ref) {
+  const m = S.mods[mod]; ref = ref || "";
+  if (m && m.kind === "list") return `#/m/${mod}/${encodeURIComponent(ref)}`;
+  if (m && m.kind === "daily") return `#/m/${mod}?day=${ref}`;
+  if (mod === "zd05") return `#/m/zd05?day=${ref.split("/")[0]}`;
+  if (mod === "zd05_week") return "#/m/zd05";
+  if (mod === "forecast") { const d = ref.split("/")[1]; return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `#/m/forecast?monday=${iso(monday(parseIso(d)))}` : "#/m/forecast"; }
+  return "#/";
+}
+function aeRefText(mod, ref) {
+  const m = S.mods[mod]; ref = ref || "";
+  if (m && m.kind === "daily" && /^\d{4}-\d{2}-\d{2}$/.test(ref)) return `${WD[parseIso(ref).getDay()]} ${fmtDate(ref)}`;
+  if (mod === "zd05") { const [d, mat] = ref.split("/"); return `${mat || ""} · ${fmtDate(d)}`; }
+  if (mod === "zd05_week") return "KW " + Number(ref.slice(6)) + " " + ref.slice(0, 4);
+  if (mod === "forecast") { const [dept, d] = ref.split("/"); return `${dept || ""} · ${fmtDate(d)}`; }
+  return ref;
+}
+function aeShow(v) {
+  if (Array.isArray(v)) return v.join(", ");
+  if (v == null || v === "") return "–";
+  if (typeof v === "boolean") return v ? "ja" : "nein";
+  if (typeof v === "number") return fmtNum(v, Number.isInteger(v) ? 0 : 2);
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) return fmtDate(v);
+  return String(v);
+}
+async function viewAenderungen(mode) {   // mode: leer = neu, "keep" = Filter behalten, "more" = weitere anhängen
+  const q = new URLSearchParams(location.hash.split("?")[1] || "");
+  if (!AE.f || !mode) AE.f = { von: q.get("von") || iso(addDaysD(new Date(), -1)), bis: q.get("bis") || todayIso(), module: q.get("module") || "", user: "", source: "", offset: 0 };
+  const f = AE.f;
+  const p = new URLSearchParams({ von: f.von, bis: f.bis, module: f.module, user: f.user, source: f.source, limit: 200, offset: f.offset });
+  const r = await api("GET", "api/history/all?" + p.toString());
+  AE.rows = mode === "more" ? AE.rows.concat(r.rows) : r.rows; AE.total = r.total;
+  const sel = (id, cur, vals, lab) => `<select class="field-in" id="${id}" style="width:auto"><option value="">alle</option>${[...new Set([...(vals || []), ...(cur ? [cur] : [])])].map(v => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(lab ? lab(v) : v)}</option>`).join("")}</select>`;
+  const lines = [];
+  AE.rows.forEach(x => {
+    const link = aeLink(x.module, x.ref);
+    const base = `<td class="nowrap">${esc(fmtDate(x.ts))} ${esc((x.ts || "").slice(11, 16))}</td><td>${esc(x.user || "")}</td><td>${esc(aeModTitle(x.module))}</td><td><a href="${link}">${esc(aeRefText(x.module, x.ref))}</a></td>`;
+    const src = `<td><span class="muted">${esc(x.source || "")}</span></td>`;
+    if (x.geloescht) { lines.push(`<tr class="ae-del">${base}<td>Eintrag</td><td><span class="pill bad">gelöscht</span></td>${src}</tr>`); return; }
+    const ch = Object.entries(x.changes || {}).filter(([k]) => k !== "_geloescht");
+    if (!ch.length) { lines.push(`<tr>${base}<td colspan="2" class="muted">–</td>${src}</tr>`); return; }
+    ch.forEach(([k, pair]) => {
+      const [a, b] = Array.isArray(pair) ? pair : [null, pair];
+      lines.push(`<tr>${base}<td>${esc(aeFieldLabel(x.module, k))}</td><td><span class="muted">${esc(aeShow(a))}</span> → <b>${esc(aeShow(b))}</b></td>${src}</tr>`);
+    });
+  });
+  $("#view").innerHTML = `<div class="head"><div class="grow"><h1>Änderungen</h1>
+    <p class="lede">Jede Änderung im Board über alle Seiten: Zeit, Benutzer, Seite, Eintrag bzw. Tag, Feld, alter und neuer Wert. Auch gelöschte Einträge und Änderungen an ZD05-Zeilen. Klick auf den Eintrag öffnet ihn.</p></div></div>
+    <div class="toolbar">
+      <label>von <input type="date" class="field-in" id="aeVon" value="${esc(f.von)}" style="width:auto"></label>
+      <label>bis <input type="date" class="field-in" id="aeBis" value="${esc(f.bis)}" style="width:auto"></label>
+      <label>Seite ${sel("aeMod", f.module, r.modules, aeModTitle)}</label>
+      <label>Benutzer ${sel("aeUser", f.user, r.users)}</label>
+      <label>Quelle ${sel("aeSrc", f.source, r.sources)}</label>
+      <span class="muted">${AE.total} Änderung${AE.total === 1 ? "" : "en"}</span>
+    </div>
+    <div class="tbl-wrap"><table class="ae"><thead><tr><th>Zeit</th><th>Benutzer</th><th>Seite</th><th>Eintrag / Tag</th><th>Feld</th><th>alt → neu</th><th>Quelle</th></tr></thead>
+    <tbody>${lines.join("") || '<tr><td colspan="7" class="empty">Keine Änderungen im gewählten Zeitraum.</td></tr>'}</tbody></table></div>
+    ${AE.rows.length < AE.total ? `<p><button class="btn" id="aeMore">Weitere ${Math.min(200, AE.total - AE.rows.length)} laden</button> <span class="muted">${AE.rows.length} von ${AE.total} geladen</span></p>` : ""}`;
+  $("#aeVon").onchange = e => { f.von = e.target.value || f.von; f.offset = 0; aeReload(); };
+  $("#aeBis").onchange = e => { f.bis = e.target.value || f.bis; f.offset = 0; aeReload(); };
+  $("#aeMod").onchange = e => { f.module = e.target.value; f.offset = 0; aeReload(); };
+  $("#aeUser").onchange = e => { f.user = e.target.value; f.offset = 0; aeReload(); };
+  $("#aeSrc").onchange = e => { f.source = e.target.value; f.offset = 0; aeReload(); };
+  const mb = $("#aeMore"); if (mb) mb.onclick = () => { f.offset = AE.rows.length; viewAenderungen("more"); };
+}
+/* Filter behalten (AE.f), Ergebnis neu laden */
+function aeReload() { return viewAenderungen("keep"); }
 
 /* ---------------------------------------------------------------- Lieferzeiten-Übersicht (2026-10-15)
    Alle Felder lz_* der Abteilungen: aktueller Wert, Zielwert (Feldattribut «ziel» in shopfloor_config.json),

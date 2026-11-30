@@ -429,6 +429,7 @@ public static class ShopfloorZd05
     {
         var r = ShopfloorDb.QueryOne(con, "SELECT data FROM zd05_week WHERE kw=?", kw);
         var d = SfJson.ParseObject(r?.Str("data"));
+        var alt = SfJson.CloneObject(d);
         foreach (var kv in changes)
         {
             if (kv.Key is not ("mat_verf" or "off_best" or "nenner")) continue;
@@ -448,8 +449,17 @@ public static class ShopfloorZd05
             }
             d[kv.Key] = num;
         }
+        var ts = Now();
         ShopfloorDb.Exec(con, "INSERT OR REPLACE INTO zd05_week(kw,data,updated_at,updated_by) VALUES(?,?,?,?)",
-            kw, SfJson.Dump(d), Now(), user);
+            kw, SfJson.Dump(d), ts, user);
+        // Seit 30.11.2026 im Verlauf (Seite „Aenderungen“, Fabio 27.11. Punkt 15): nur Felder, die sich wirklich geaendert haben
+        var ch = new JsonObject();
+        foreach (var k in new[] { "mat_verf", "off_best", "nenner" })
+            if (!JsonNode.DeepEquals(alt[k], d[k]))
+                ch[k] = SfJson.Pair(alt[k], d[k]);
+        if (ch.Count > 0)
+            ShopfloorDb.Exec(con, "INSERT INTO history(module,ref,ts,user,source,changes) VALUES(?,?,?,?,?,?)",
+                "zd05_week", kw, ts, user, "manuell", SfJson.Dump(ch));
         d["kw"] = kw;
         return d;
     }

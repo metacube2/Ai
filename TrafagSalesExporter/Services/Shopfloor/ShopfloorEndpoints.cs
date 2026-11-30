@@ -518,6 +518,13 @@ public static class ShopfloorEndpoints
             return J(c, Store(c).AgendaStatus(string.IsNullOrEmpty(day) ? Today() : day));
         });
         g.MapGet("/history", (HttpContext c) => J(c, Store(c).GetHistory(c.Request.Query["module"], c.Request.Query["ref"])));
+        // Uebersicht „Aenderungen“ ueber alle Seiten (Fabio 27.11.2026 Punkt 15)
+        g.MapGet("/history/all", (HttpContext c) =>
+        {
+            var q = c.Request.Query;
+            int Int(string k, int d) => int.TryParse(q[k].ToString(), out var v) ? v : d;
+            return J(c, Store(c).GetHistoryAll(q["von"], q["bis"], q["module"], q["user"], q["source"], Int("limit", 200), Int("offset", 0)));
+        });
         g.MapGet("/export.csv", (HttpContext c) =>
         {
             var module = c.Request.Query["module"].ToString();

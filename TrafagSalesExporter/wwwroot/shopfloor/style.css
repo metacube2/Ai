@@ -549,3 +549,6 @@ td.locked .out::after{content:" \1F512";font-size:10px;opacity:.55}
 .grid td.mtg-rot{box-shadow:inset 0 0 0 2px var(--alarm);background:var(--alarm-soft)}
 .grid td.mtg-gelb{box-shadow:inset 0 0 0 2px var(--warn);background:var(--warn-soft)}
 .grid td.mtg-hinweis{box-shadow:inset 0 0 0 2px var(--info);background:var(--info-soft)}
+/* Seite Aenderungen (Fabio 27.11.2026 Punkt 15) */
+table.ae td{vertical-align:top} table.ae td.nowrap{white-space:nowrap}
+table.ae tr.ae-del td{background:var(--alarm-soft)}

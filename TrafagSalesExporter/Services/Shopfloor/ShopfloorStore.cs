@@ -274,6 +274,13 @@ public sealed class ShopfloorStore
         return result;
     }
 
+    /// <summary>Uebersicht „Aenderungen“ (Fabio 27.11.2026 Punkt 15), siehe <see cref="ShopfloorAenderungen"/>.</summary>
+    public JsonObject GetHistoryAll(string? von, string? bis, string? module, string? user, string? source, int limit, int offset)
+    {
+        using var con = Db.Open();
+        return ShopfloorAenderungen.Query(con, von, bis, module, user, source, limit, offset);
+    }
+
     public JsonArray GetHistory(string? module, string? refKey)
     {
         using var con = Db.Open();
