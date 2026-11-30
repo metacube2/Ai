@@ -1545,3 +1545,4 @@ Ingo 30.11. „ja mache alles“. Zweig `shopfloor-paket-2611` (Worktree `C:/TMP
   (`Tools/ShopfloorPruefung/`), ohne Fehler; **im Browser noch nicht angesehen**.
 - **Offen:** Anhang der Mail 30.11. 13:18 lesen (Ingo speichert ihn), Mail an Fabio (Text im Chat), Board im Arbeits-Chrome ansehen,
   Antwort Fabio zu TRCZ/CZ.
+- *Nachtrag 30.11. 14:45:* Zieltermin-Mail zaehlte nur erledigt/verfallen/bestellt als abgeschlossen; korrigiert auf alle `closed_status` (storniert, abgesagt), Commit `7e259970` im Zweig, **nicht deployed** (Versand ist aus), geht mit dem naechsten Deploy. Ersten Lauf produktiv geprueft: keine Mail mit Grund `ueberfaellig` im Postausgang.
