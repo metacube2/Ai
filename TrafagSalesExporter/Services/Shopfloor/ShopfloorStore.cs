@@ -531,8 +531,18 @@ public sealed class ShopfloorStore
     public JsonNode GetRadar(string? day)
     {
         using var con = Db.Open();
-        return ShopfloorRadar.Compute(con, string.IsNullOrWhiteSpace(day) ? Today() : day.Trim(), ShopfloorZiele.Lesen(Config.RawJson));
+        var r = ShopfloorRadar.Compute(con, string.IsNullOrWhiteSpace(day) ? Today() : day.Trim(), ShopfloorZiele.Lesen(Config.RawJson));
+        r["verlauf"] = ShopfloorRadar.Verlauf(con);   // festgehaltene Stichtage (Fabio/Marco 27.11.2026 Punkt 13)
+        return r;
     }
+
+    /// <summary>Radar fuer heute von Hand festhalten (Knopf), ersetzt einen Stand von heute.</summary>
+    public JsonNode RadarFesthalten(string user)
+        => Db.Write(con => ShopfloorRadar.Festhalten(con, Today(), user, "manuell", ShopfloorZiele.Lesen(Config.RawJson), ueberschreiben: true)!);
+
+    /// <summary>Automatischer Monatsabschluss des Radars (aus dem Hintergrund, stuendlich).</summary>
+    public List<string> RadarMonatsende(DateTime jetzt)
+        => Db.Write(con => ShopfloorRadar.MonatsendeFaellig(con, jetzt, ShopfloorZiele.Lesen(Config.RawJson)));
 
     /// <summary>Meeting-Modus „nur Abweichungen“ (Paket Fabio 24.11.2026 Punkt 6); ohne Stichtag = heute, bewertet wird der Vortag.</summary>
     public JsonNode GetMeeting(string? day)

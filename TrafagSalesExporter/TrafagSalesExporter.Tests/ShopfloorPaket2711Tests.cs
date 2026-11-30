@@ -337,6 +337,64 @@ public class ShopfloorPaket2711Tests
         Assert.Contains("<div id=\"spBox\"></div>", js);
     }
 
+    // ---------------------------------------------------------------- Punkt 13 (Mail 27.11. 08:22): Radar je Stichtag festhalten
+
+    private static void RadarDaten(Microsoft.Data.Sqlite.SqliteConnection con)
+    {
+        Prod(con, "tr5", "2026-03-02", 10000);
+        Rs(con, "rs_tr5", "A", """{"datum":"2026-11-10","menge_rs":50,"verursacher":["Einkauf"]}""");
+    }
+
+    [Fact]
+    public void Punkt13_Monatsletzter_Ab_18_Uhr_Wird_Festgehalten_Und_Bleibt_Bei_Spaeteren_Aenderungen()
+    {
+        using var env = new ShopfloorTestEnv();
+        env.Write(con => { RadarDaten(con); return true; });
+        Assert.Empty(env.Write(con => ShopfloorRadar.MonatsendeFaellig(con, new DateTime(2026, 11, 30, 17, 59, 0))));   // vor 18 Uhr nicht
+        Assert.Equal(new[] { "2026-11-30" }, env.Write(con => ShopfloorRadar.MonatsendeFaellig(con, new DateTime(2026, 11, 30, 18, 0, 0))));
+        Assert.Empty(env.Write(con => ShopfloorRadar.MonatsendeFaellig(con, new DateTime(2026, 11, 30, 22, 0, 0))));   // nur einmal
+        // RS-Zeile nachtraeglich umgeteilt: live aendert sich der Wert, der festgehaltene nicht
+        env.Write(con => ShopfloorDb.Exec(con, "UPDATE records SET data=replace(data,'\"Einkauf\"','\"Dispo\"') WHERE module='rs_tr5'"));
+        var r = env.Store.GetRadar("2026-12-01");
+        double Pct(JsonNode x, string k) => (double)x["rows"]!.AsArray().Single(z => (string)z!["key"]! == k)!["prozent"]!;
+        Assert.Equal(0.0, Pct(r, "tr5"));
+        var v = r["verlauf"]!.AsArray();
+        Assert.Single(v);
+        Assert.Equal("2026-11-30", (string)v[0]!["stichtag"]!);
+        Assert.Equal("monatsende", (string)v[0]!["art"]!);
+        Assert.Equal(0.5, Pct(v[0]!, "tr5"));
+    }
+
+    [Fact]
+    public void Punkt13_Fehlender_Vormonat_Wird_Nachgeholt_Aber_Nicht_Vor_Dem_Ersten_Stand()
+    {
+        using var env = new ShopfloorTestEnv();
+        env.Write(con => { RadarDaten(con); return true; });
+        // ohne bisherigen Stand: am 2.12. nichts erfinden
+        Assert.Empty(env.Write(con => ShopfloorRadar.MonatsendeFaellig(con, new DateTime(2026, 12, 2, 9, 0, 0))));
+        env.Write(con => ShopfloorRadar.Festhalten(con, "2026-10-31", "koi", "manuell"));
+        Assert.Equal(new[] { "2026-11-30" }, env.Write(con => ShopfloorRadar.MonatsendeFaellig(con, new DateTime(2026, 12, 2, 9, 0, 0))));
+        var v = env.Write(con => ShopfloorRadar.Verlauf(con));
+        Assert.Equal(new[] { "2026-10-31", "2026-11-30" }, v.Select(x => (string)x!["stichtag"]!).ToArray());
+        Assert.Equal("nachgeholt", (string)v[1]!["art"]!);
+    }
+
+    [Fact]
+    public void Punkt13_Knopf_Ersetzt_Den_Stand_Von_Heute_Automatik_Nie()
+    {
+        using var env = new ShopfloorTestEnv();
+        env.Write(con => { RadarDaten(con); return true; });
+        Assert.NotNull(env.Write(con => ShopfloorRadar.Festhalten(con, "2026-11-30", "koi", "manuell")));
+        Assert.Null(env.Write(con => ShopfloorRadar.Festhalten(con, "2026-11-30", "Shop-Floor", "monatsende")));
+        Assert.NotNull(env.Write(con => ShopfloorRadar.Festhalten(con, "2026-11-30", "wid", "manuell", ueberschreiben: true)));
+        var v = env.Write(con => ShopfloorRadar.Verlauf(con));
+        Assert.Single(v);
+        Assert.Equal("wid", (string)v[0]!["festgehalten_von"]!);
+        var js = File.ReadAllText(Path.Combine(ShopfloorTestEnv.ProjectRoot, "wwwroot", "shopfloor", "app.js"));
+        Assert.Contains("api/radar/stichtag", js);
+        Assert.Contains("function zdRadarVerlauf(r, ziel, pct)", js);
+    }
+
     // ---------------------------------------------------------------- Punkt 14: Status Bereich auf allen Tagesseiten
 
     [Fact]

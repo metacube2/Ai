@@ -73,6 +73,69 @@ public static class ShopfloorRadar
         };
     }
 
+    // ------------------------------------------------------------ Radar je Stichtag festhalten (Fabio/Marco 27.11.2026 Punkt 13)
+    // Werden RS-Zeilen nachtraeglich umgeteilt, korrigiert oder geloescht, aendern sich die YTD-Zahlen rueckwirkend. Darum wird der
+    // Radar je Stichtag als Ganzes gespeichert (Tabelle radar_stichtag) und der Verlauf aus diesen Werten gezeigt; „heute“ rechnet live.
+
+    /// <summary>Stunde, ab der am Monatsletzten automatisch festgehalten wird (Ortszeit Server).</summary>
+    public const int MonatsendeAbStunde = 18;
+
+    /// <summary>
+    /// Radar fuer <paramref name="stichtag"/> rechnen und speichern. Ein bestehender Stand desselben Stichtags wird nur ersetzt, wenn
+    /// <paramref name="ueberschreiben"/> gesetzt ist (Knopf); der automatische Monatsabschluss ueberschreibt nie.
+    /// <c>art</c>: „monatsende“ (automatisch am Tag), „nachgeholt“ (automatisch spaeter, z. B. Server war aus) oder „manuell“.
+    /// </summary>
+    public static JsonObject? Festhalten(SqliteConnection con, string stichtag, string user, string art, ShopfloorZiele.Werte? ziele = null,
+        bool ueberschreiben = false)
+    {
+        var vorhanden = ShopfloorDb.QueryOne(con, "SELECT stichtag FROM radar_stichtag WHERE stichtag=?", stichtag) is not null;
+        if (vorhanden && !ueberschreiben) return null;
+        var r = Compute(con, stichtag, ziele);
+        ShopfloorDb.Exec(con, "INSERT OR REPLACE INTO radar_stichtag(stichtag,data,created_at,created_by,art) VALUES(?,?,?,?,?)",
+            stichtag, SfJson.Dump(r), ShopfloorDb.Now(), user, art);
+        return r;
+    }
+
+    /// <summary>Monatsletzter des Monats von <paramref name="d"/>.</summary>
+    public static DateTime Monatsletzter(DateTime d) => new DateTime(d.Year, d.Month, 1).AddMonths(1).AddDays(-1);
+
+    /// <summary>
+    /// Automatischer Monatsabschluss: am Monatsletzten ab <see cref="MonatsendeAbStunde"/> Uhr den Stand dieses Tages festhalten; fehlt der
+    /// Stand des Vormonats (Server war aus), wird er beim naechsten Mal nachgeholt (art „nachgeholt“, Zahlen dann Stand Nachholzeitpunkt).
+    /// Liefert die neu festgehaltenen Stichtage.
+    /// </summary>
+    public static List<string> MonatsendeFaellig(SqliteConnection con, DateTime jetzt, ShopfloorZiele.Werte? ziele = null)
+    {
+        var neu = new List<string>();
+        var heute = jetzt.Date;
+        var vormonat = Monatsletzter(heute.AddDays(-heute.Day));   // letzter Tag des Vormonats
+        // nur nachholen, wenn die Reihe schon VOR dem Vormonat begonnen hat (keine kuenstliche Vergangenheit mit heutigen Zahlen)
+        var gibtStaende = ShopfloorDb.QueryOne(con, "SELECT count(*) n FROM radar_stichtag WHERE stichtag < ?", Tag(vormonat))?.Long("n") > 0;
+        if (gibtStaende && Festhalten(con, Tag(vormonat), "Shop-Floor", "nachgeholt", ziele) is not null)
+            neu.Add(Tag(vormonat));
+        if (heute == Monatsletzter(heute) && jetzt.Hour >= MonatsendeAbStunde
+            && Festhalten(con, Tag(heute), "Shop-Floor", "monatsende", ziele) is not null)
+            neu.Add(Tag(heute));
+        return neu;
+    }
+
+    /// <summary>Gespeicherte Staende, aeltester zuerst (Kopf und Zeilen wie <see cref="Compute"/>, dazu Zeitpunkt, Benutzer, Art).</summary>
+    public static JsonArray Verlauf(SqliteConnection con)
+    {
+        var arr = new JsonArray();
+        foreach (var r in ShopfloorDb.Query(con, "SELECT * FROM radar_stichtag ORDER BY stichtag"))
+        {
+            var d = SfJson.ParseObject(r.Str("data"));
+            d["festgehalten_am"] = r.Str("created_at");
+            d["festgehalten_von"] = r.Str("created_by");
+            d["art"] = r.Str("art");
+            arr.Add(d);
+        }
+        return arr;
+    }
+
+    private static string Tag(DateTime d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
     /// <summary>Summen der RS-Zeilen mit Eintragsdatum <paramref name="von"/> bis <paramref name="bis"/> (je einschliesslich).</summary>
     public static (double Einkauf, double Gfs, double Verzug, int Zeilen, int Beide) Verzug(IEnumerable<JsonObject> records, string von, string bis)
     {

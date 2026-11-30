@@ -1675,6 +1675,7 @@ function renderZd05() {
   document.querySelectorAll("[data-zf]").forEach(b => b.onclick = () => { ZD.filter.only = b.dataset.zf; document.querySelectorAll("[data-zf]").forEach(x => x.setAttribute("aria-pressed", x === b)); zdRenderBody(); });
   document.querySelectorAll(".zdw input").forEach(inp => inp.onchange = () => zdSaveWeek(inp));
   $("#abcFile").onchange = e => e.target.files[0] && zdImportAbc(e.target.files[0]);
+  const rf = $("#radarFest"); if (rf) rf.onclick = zdRadarFesthalten;   // Punkt 13
   $("#zdLtDate").onchange = e => { ZD.filter.ltDate = e.target.value; ZD.filter.lt = e.target.value ? "date" : ""; zdRenderBody(); };
   $("#zdLtReset").onclick = () => { ZD.filter.lt = ""; ZD.filter.ltDate = ""; $("#zdLtDate").value = ""; zdRenderBody(); };
   zdRenderBody();
@@ -1834,7 +1835,29 @@ function zdRadar() {
   return `<h2>Radar: Verzug Einkauf und GFS (YTD) <span class="muted" style="font-weight:400">· Ziel &lt; ${fmtNum(ziel, 1)} %</span></h2>
   <div class="tbl-wrap" style="max-width:820px"><table class="zdw"><thead><tr><th>Sparte</th><th class="r">Prod. Menge YTD</th><th class="r">Verzug Einkauf YTD</th><th class="r">Verzug GFS YTD</th><th class="r">%</th></tr></thead>
   <tbody>${r.rows.map(x => `<tr${x.key === "total" ? ' style="font-weight:600"' : ""}><td>${esc(x.label)}</td><td class="n">${fmtNum(x.prod_ytd)}</td><td class="n">${fmtNum(x.verzug_einkauf)}</td><td class="n">${fmtNum(x.verzug_gfs)}</td><td class="n ${zcls(x)}" title="Ziel < ${fmtNum(ziel, 1)} %"><b>${pct(x.prozent)}</b></td></tr>`).join("")}</tbody></table></div>
-  <p class="muted" style="font-size:12.5px">Produktion vom 01.01. bis ${esc(fmtDate(r.prod_bis))} (Tageswerte im Board). Verzug = „Menge im Rückstand“ der Rückstandslisten mit Eintrag im Jahr und Ursache „Einkauf“ bzw. „GFS DE“, abgeschlossene mitgezählt; eine Zeile mit beiden Ursachen zählt im % nur einmal. Rückstandslisten zuletzt geändert ${esc(fmtDate(r.rs_stand) || "–")}.</p>`;
+  <p class="muted" style="font-size:12.5px">Produktion vom 01.01. bis ${esc(fmtDate(r.prod_bis))} (Tageswerte im Board). Verzug = „Menge im Rückstand“ der Rückstandslisten mit Eintrag im Jahr und Ursache „Einkauf“ bzw. „GFS DE“, abgeschlossene mitgezählt; eine Zeile mit beiden Ursachen zählt im % nur einmal. Rückstandslisten zuletzt geändert ${esc(fmtDate(r.rs_stand) || "–")}.</p>
+  ${zdRadarVerlauf(r, ziel, pct)}`;
+}
+/* Radar je Stichtag (Fabio/Marco 27.11.2026 Punkt 13): Werte werden am Monatsletzten ab 18 Uhr automatisch festgehalten (fehlender
+   Vormonat wird nachgeholt) oder per Knopf für heute. Der Verlauf zeigt die festgehaltenen Zahlen; nachträgliche Änderungen an den
+   Rückstandslisten ändern sie nicht mehr. Die erste Zeile rechnet live. */
+function zdRadarVerlauf(r, ziel, pct) {
+  const ks = ["seh", "tr5", "tx", "dw", "total"];
+  const row = x => { const by = {}; (x.rows || []).forEach(z => by[z.key] = z); return by; };
+  const cell = z => z ? `<td class="n ${z.im_ziel === true ? "zv-ok" : z.im_ziel === false ? "zv-bad" : ""}"><b>${pct(z.prozent)}</b></td>` : "<td></td>";
+  const ART = { monatsende: "Monatsende", nachgeholt: "nachgeholt", manuell: "von Hand" };
+  const v = (r.verlauf || []).slice().reverse();
+  const live = row(r);
+  const lines = [`<tr><td><b>heute (live)</b></td>${ks.map(k => cell(live[k])).join("")}<td class="muted">rechnet laufend</td></tr>`]
+    .concat(v.map(x => { const by = row(x); return `<tr><td>${esc(fmtDate(x.stichtag))}</td>${ks.map(k => cell(by[k])).join("")}<td class="muted" title="festgehalten ${esc(fmtDate(x.festgehalten_am))} ${esc((x.festgehalten_am || "").slice(11, 16))} von ${esc(x.festgehalten_von || "")}">${esc(ART[x.art] || x.art || "")}</td></tr>`; }));
+  return `<h3 style="margin-top:14px">Radar je Stichtag (festgehalten)</h3>
+  <div class="tbl-wrap" style="max-width:820px"><table class="zdw"><thead><tr><th>Stichtag</th><th class="r">SEH</th><th class="r">TR5</th><th class="r">TX</th><th class="r">DW</th><th class="r">Total</th><th>Art</th></tr></thead>
+  <tbody>${lines.join("")}</tbody></table></div>
+  <p class="muted" style="font-size:12.5px">Am Monatsletzten ab 18 Uhr hält das Board den Radar fest; spätere Änderungen an den Rückstandslisten ändern diese Zahlen nicht mehr. ${v.length ? "" : "Noch kein Stand festgehalten. "}<button class="btn small" id="radarFest">Stand heute festhalten</button></p>`;
+}
+async function zdRadarFesthalten() {
+  try { await api("POST", "api/radar/stichtag", {}); ZD.radar = await api("GET", "api/radar"); zdUpdateKpi(); toast("Radar-Stand von heute festgehalten"); }
+  catch (e) { toast("Nicht festgehalten: " + e.message, true); }
 }
 async function zdSaveWeek(inp) {
   try { await api("POST", "api/zd05/week", { kw: inp.dataset.kw, changes: { [inp.dataset.k]: inp.value } }); ZD.hist = await api("GET", "api/zd05/history"); zdUpdateKpi(); toast("Wochenwert gespeichert"); }

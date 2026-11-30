@@ -161,6 +161,7 @@ public sealed class ShopfloorMailSender : BackgroundService
     {
         await Task.Delay(TimeSpan.FromSeconds(45), stoppingToken).ConfigureAwait(false);
         var letztePruefung = DateTime.MinValue;
+        var letzterRadar = DateTime.MinValue;
         while (!stoppingToken.IsCancellationRequested)
         {
             var o = _options.CurrentValue.Mail;
@@ -180,6 +181,20 @@ public sealed class ShopfloorMailSender : BackgroundService
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Shopfloor: Pruefung ueberschrittener Zieltermine fehlgeschlagen.");
+            }
+            try
+            {
+                // Radar je Stichtag (Fabio/Marco 27.11.2026 Punkt 13): Monatsletzter ab 18 Uhr festhalten, fehlenden Vormonat nachholen
+                if (DateTime.Now - letzterRadar >= TimeSpan.FromMinutes(15))
+                {
+                    letzterRadar = DateTime.Now;
+                    foreach (var t in _provider.Store.RadarMonatsende(DateTime.Now))
+                        _logger.LogInformation("Shopfloor-Radar: Stand {Stichtag} festgehalten.", t);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Shopfloor: Radar-Monatsabschluss fehlgeschlagen.");
             }
             try
             {
