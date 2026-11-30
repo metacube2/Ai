@@ -1,6 +1,6 @@
 # TMVFU Werk 1200: Vorschlag Verfuegbarkeitspruefung Z2 auf 02 (Anfrage Fabio, 26.11.2026)
 
-Stand: 2026-11-27 12:45 (Abschnitt 7: in T76/100 umgestellt und getestet, `T76K912962` nicht freigegeben); davor 2026-11-27 mittags (Abschnitt 6: Antwort Fabio, Testlauf abgebrochen ohne Aenderung); davor 2026-11-26 (Phase 1, nur gelesen in T76/100, Agent sap-t76, von der Hauptsitzung an den Rohdaten nachgeprueft; **nichts
+Stand: 2026-11-30 nachmittags (Abschnitt 8: neue Mail Fabio 30.11. mit Punkt Beschaffungsart X, Befund `BESKZ_BEFUND_2026-11-30.md`, nur T76/100 gelesen); davor 2026-11-27 12:45 (Abschnitt 7: in T76/100 umgestellt und getestet, `T76K912962` nicht freigegeben); davor 2026-11-27 mittags (Abschnitt 6: Antwort Fabio, Testlauf abgebrochen ohne Aenderung); davor 2026-11-26 (Phase 1, nur gelesen in T76/100, Agent sap-t76, von der Hauptsitzung an den Rohdaten nachgeprueft; **nichts
 geaendert, kein Auftrag**). Entscheid Ingo 26.11.: **erst Fabio fragen**, geaendert wird erst nach seiner Antwort. Rueckfrage an Fabio
 als Text im Chat (von Ingo zu senden).
 
@@ -124,3 +124,23 @@ Vorarbeit, belegt (Rohdaten im Scratchpad der Sitzung, `tmvfu1200\`):
   `tmvfu_vorher.csv` (Scratchpad) zuruecklesen.
 - **Fuer P76 (Variante A):** Pflege in T76/090 durch Ingo (OVZ3 und OMIG) in eigenem Auftrag Ziel P76, erst nach Fabios Klaerung mit
   trimaster zu `T76K912186`.
+
+## 8. Mail Fabio 30.11.2026: Beschaffungsart X beim Erweitern (Befund `BESKZ_BEFUND_2026-11-30.md`)
+
+Fabio wiederholt Punkte 1, 3 (Dispogruppe 0002) und 4 (EKGRP 120, QM Z003) vom 26.11. und meldet neu: Beim Erweitern auf 1200 kommt
+BESKZ **X** statt F, auch mit Vorlage (P76: 67718, Vorlage 65329 mit F/02 in 1200, gemeldet von Sarah). Ohne F legt der taegliche Lauf
+keinen Infosatz 70953 an. Frage, ob eine kleine Erweiterung F und 02 fuer 1200 setzen kann. Agent sap-t76 30.11., **nur T76/100 gelesen**
+(MM01 zweimal bis Dispo 3 ohne Sichern, MARC danach unveraendert), Hauptsitzung T134 an den Rohdaten nachgeprueft.
+
+- **Belegt:** Der BESKZ-Vorschlag kommt aus der Materialart (T134 `BSEXT`/`BSINT`, OMS2), nicht aus dem Werk: FERT 1/2, HALB 1/2,
+  HAWA 2/2, LEER 2/1, VERP 2/1 ergeben X, NGRP 0/0 keinen. Die Vorlage geht vor (T130F `KZREF` X fuer BESKZ, MTVFP, DISGR, EKGRP, SSQSS,
+  PLIFZ, SOBSL; `LMREFU01` uebernimmt sie), **aber nur mit eingetragenem Vorlagewerk** und gleicher Materialart: Lauf mit Vorlagewerk
+  E/KP/0022 aus der Vorlage, ohne Vorlagewerk X/02/0002 aus Materialart, TMVFU und TMW00.
+- **Kein Vorschlag je Werk** im Standard. F ueber die Materialart (BSINT 0) gilt fuer alle Werke und sperrt dann auch E in 1100 (E142),
+  fuer FERT/HALB ungeeignet. Wege: Vorlage mit Vorlagewerk, Dispositionsprofil MMD1 (ohne Werk, ungetestet), BAdI `BADI_MATERIAL_REF`
+  (keine Implementierung in T76, Aufruf nach der Vorlage belegt; ob beim Erweitern: Vermutung).
+- **Vermutung fuer 67718:** Vorlagewerk im Dialog „Organisationsebenen“ leer. In T76 hat 65329 in 1200 BESKZ leer, MTVFP Z2 (Kopie
+  aelter als Fabios Pflege, Vermutung); 67718 fehlt in T76.
+- **Rueckfragen an Fabio:** Mussten Dispomerkmal, Disponent und Losgroesse von Hand eingetragen werden? Stand unter „Kopieren von“
+  Werk 1200? Materialart von 67718? 1200 in einem Schritt oder zuerst andere Sichten angelegt?
+- P76 nicht gelesen (Freigabe Ingo offen).

@@ -1,5 +1,12 @@
 # Last Change
 
+## 2026-11-30 15:00: Shopfloor Mailversand vorbereitet (`3120c8ea`), Befund Beschaffungsart Werk 1200
+
+- Mail Alex (ICT): Absender `shopfloor_CH@trafag.com`, Exchange Online 587 mit Anmeldung. Werte ohne Passwort deployed, Modus aus;
+  Passwort setzt Ingo auf dem Server, dann Testmail. Zieltermin-Mail zaehlt storniert/abgesagt als abgeschlossen.
+- Werk 1200 (Mail Fabio 30.11.): Beschaffungsart X kommt aus der Materialart (T134), Vorlage greift nur mit Vorlagewerk; nur T76 gelesen,
+  `saptasks/tmvfu_werk1200/BESKZ_BEFUND_2026-11-30.md`, NOTES 8, Wochen_Todo 179.
+
 ## 2026-11-30 14:30: Shopfloor Welle C deployed (`c15ce9d4`), Mail Fabio 27.11. komplett
 
 - Punkt 17 Seite „Freitag: Gaeste“ (GFS, TRCZ, IT, Masterdata, freitags am Schluss, Pendenz mit Abteilung = Gast), Punkt 18 Pendenz
