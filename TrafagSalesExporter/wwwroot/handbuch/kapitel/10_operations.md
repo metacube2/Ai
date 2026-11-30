@@ -21,7 +21,7 @@ Diese Seite zeigt auf einen Blick, wie Operations zusammenhängt: woher die Zahl
 | PPD | Menge in Verzug, Terminverschiebungen, Prio-Liste | von Hand (Verzug aus SAP geplant, Terminverschiebungen wahlweise aus den Rückstandslisten) | Disposition | Wird der Verzug kleiner? |
 | Rückstandslisten | Kundenpositionen mit Ursache und neuem Termin | von Hand (SAP geplant) | Disposition | Welche Kunden warten, und warum? |
 | Logistik | verpackte Menge gegen Tagesmenge | SAP (ZC27) | automatisch, Personal von Hand | Stauen sich fertige Geräte vor dem Versand? |
-| Einkauf ZD05 | Fehlteile mit Code und Termin, Bewertungskennzahl | SAP | Einkauf | Ist die Versorgung im Griff? |
+| Einkauf ZD05 | Fehlteile mit Code und Termin, Materialverfügbarkeit, Radar Verzug Einkauf und GFS | SAP | Einkauf | Ist die Versorgung im Griff? |
 | Verkauf | Auftragseingang, Umsatz, Go-for-it, Book to Bill | erwarteter Umsatz und Gutschriften aus SAP (Fiori), Auftragseingang und Umsatz aus SAP CO-PA (seit 17.11.2026) | Verkauf | Kommt genug Arbeit herein? |
 | Forecast und PPA-Grafik | Menge gegen Kapazität je Tag, Vorrat über 26 Wochen | SAP und Board | PPD | Reicht das Personal nächste Woche? |
 | Listen | Pendenzen, TVAV, Angebote, CZ ↔ CH, Einkauf ↔ Produktion | von Hand | alle | Wer macht was bis wann? |
@@ -53,7 +53,7 @@ Das Shop-Floor-Meeting ist der tägliche Steuerungskreis der Produktion. In 10 b
 
 ### Was man sieht
 
-Der Prozess folgt der Tagesordnung auf der Startseite. Zuerst kommen Highlights und Zuständigkeiten, dann die Pendenzen, danach die Produktionsabteilungen SEH, TR5, TX und DW mit ihren Rückstandslisten. Es folgen die Planung (PPD) mit Auslastung, Terminanfragen, Angeboten, CZ-Anfragen und Forecast, dann Logistik, Unterhalt, Einkauf mit den Fehlteilen und zuletzt der Verkauf. Am Freitag kommen CZ und MTF dazu, und der Teilnehmerkreis ist grösser (GFS, CZ, Masterdata, Qualität, Teilefertigung, Gebäudeunterhalt, Prozesstechnik, IT).
+Der Prozess folgt dem Ablauf „Shop-Floor starten“ (seit dem 30.11.2026, Entscheid Fabio Palma vom 27.11.2026): Pendenzen, die Produktionsabteilungen SEH, TR5, TX und DW, die Planung (PPD), Logistik, Unterhalt, Einkauf mit den Fehlteilen und zuletzt der Verkauf; am Freitag folgt die Seite „Freitag: Gäste“. Highlights, Zuständigkeiten, Entwicklungsaufträge und alle Unterseiten (Rückstandslisten, PPA-Grafik, Terminanfragen, Angebote, CZ-Anfragen, Forecast) bleiben in der Navigation, werden im Ablauf aber übersprungen. *Bis zum 30.11.2026 wurden ZD05 und die Rückstandslisten vorgezogen.* Am Freitag kommen CZ und MTF dazu, und der Teilnehmerkreis ist grösser (GFS, CZ, Masterdata, Qualität, Teilefertigung, Gebäudeunterhalt, Prozesstechnik, IT).
 
 ### Wie gerechnet wird
 
@@ -130,11 +130,11 @@ Die Startseite führt durch das tägliche Shop-Floor-Meeting. Sie zeigt die Tage
 
 ### Was man sieht
 
-- Den **Ablauf** in der Reihenfolge der Tagesordnung: Highlights, Zuständigkeiten, 1. Pendenzen, 2. Entwicklungsaufträge, 3. bis 6. die Abteilungen SEH, TR5, TX und DW mit ihren Rückstandslisten, 7. PPD mit PPA-Grafik, Terminverbesserungsanfragen, Angeboten, CZ-Anfragen und Forecast, 8. Logistik, 9. Unterhalt, 10. Einkauf mit Fehlteilen und Kommunikation, 11. Verkauf, am Freitag F1. CZ und F2. MTF, dazu die Sensorbestände.
+- Den **Ablauf** in der Reihenfolge der Tagesordnung: Highlights, Zuständigkeiten, 1. Pendenzen, 2. Entwicklungsaufträge, 3. bis 6. die Abteilungen SEH, TR5, TX und DW mit ihren Rückstandslisten, 7. PPD mit PPA-Grafik, Terminverbesserungsanfragen, Angeboten, CZ-Anfragen und Forecast, 8. Logistik, 9. Unterhalt, 10. Einkauf mit Fehlteilen, 11. Verkauf, am Freitag 12. Gäste. Punkte, die „Shop-Floor starten“ überspringt (Highlights, Zuständigkeiten, EA und die Unterseiten), sind heller geschrieben.
 - Pflichtpunkte sind orange markiert; neben jedem Punkt steht, ob er für heute erfasst ist und von wem.
 - Ein farbiger **Ampelpunkt** je Bereich mit dem letzten Status (Grün, Orange, Rot) und der Erfüllung in Prozent.
 - Eine Zeitanzeige für das Meeting mit dem Ziel 10 bis 20 Minuten.
-- Kacheln mit dem Fortschritt der Pflichtpunkte, den offenen und überfälligen Pendenzen, den Rückständen je Abteilung und der Fehlteile-Kennzahl ZD05 mit ihrem Verlauf.
+- Kacheln mit dem Fortschritt der Pflichtpunkte, den offenen und überfälligen Pendenzen, den Rückständen je Abteilung und der Materialverfügbarkeit ZD05 je KW mit ihrem Verlauf (seit dem 30.11.2026 statt der Bewertungskennzahl).
 - Am Freitag die erweiterte Teilnehmerliste.
 
 ### Wie gerechnet wird
@@ -179,7 +179,7 @@ Die Namenslisten sind fest eingestellt; neue Personen trägt die Plattform-Betre
 
 ### Was man sieht
 
-Jede Liste zeigt Einträge mit Nummer, Termin, Zuständigkeit und Status, dazu ein Statusband „im Termin, überfällig, erledigt“. Eine Pendenz hat Abteilung, Produkt, Material, Beschreibung, Massnahme, Verantwortlichen, Zieltermin und Status. Ein Entwicklungsauftrag hat einen Teil, den die Entwicklung ausfüllt (Wunschtermin, Priorität, Baugruppe, Menge, Auftrag, Grund der Dringlichkeit, Ansprechpartner), und einen Teil für die Disposition (Zieltermin, Abteilung, Bemerkung, Status).
+Jede Liste zeigt Einträge mit Nummer, Termin, Zuständigkeit und Status, dazu ein Statusband „im Termin, überfällig, erledigt“. Eine Pendenz hat Abteilung, Produkt, Material, Beschreibung, Sofortmassnahme (kurzfristig), nachhaltige Lösung (langfristig), Verantwortlichen, Zieltermin und Status; Verantwortlicher und Zieltermin sind beim Anlegen Pflicht (seit dem 30.11.2026; ältere Pendenzen ohne diese Angaben bleiben bearbeitbar). Ein Entwicklungsauftrag hat einen Teil, den die Entwicklung ausfüllt (Wunschtermin, Priorität, Baugruppe, Menge, Auftrag, Grund der Dringlichkeit, Ansprechpartner), und einen Teil für die Disposition (Zieltermin, Abteilung, Bemerkung, Status).
 
 ### Wie gerechnet wird
 
@@ -191,7 +191,7 @@ Neue Einträge bekommen eine fortlaufende Nummer (SFP für Pendenzen, SFEA für 
 
 ### Grenzen und Fallstricke
 
-Bei Zuständigkeitswechseln legt das System eine Mail an die Zuständigen in den Postausgang; versendet wird sie nicht automatisch, sondern über „In Outlook öffnen“. Eine Pendenz ohne Termin wird nie überfällig und fällt deshalb nicht auf.
+Bei Zuständigkeitswechseln legt das System eine Mail an die Zuständigen in den Postausgang, bei Pendenzen seit dem 30.11.2026 auch einmal, wenn der Zieltermin überschritten ist; versendet wird erst, wenn der Mailversand eingeschaltet ist, bis dahin über „In Outlook öffnen“. Eine Pendenz ohne Termin wird nie überfällig und fällt deshalb nicht auf.
 
 ## Shopfloor: Abteilungen SEH, TR5, TX und DW
 
@@ -233,11 +233,11 @@ Die Ampel ist die kürzeste Antwort auf die Frage „Wie geht es dem Bereich?“
 
 ### Was man sieht
 
-Oben auf der Abteilungsseite eine Karte mit drei Knöpfen Grün, Orange und Rot, einem Feld „Erfüllung in %“ und einem kurzen Text „was klemmt, was ist zu tun“. Auf der Startseite erscheint der Status als Punkt neben dem Bereich, mit Prozentwert.
+Oben auf der Abteilungsseite eine Karte mit drei Knöpfen Grün, Orange und Rot, einem Feld „Erfüllung in %“ und einem kurzen Text „was klemmt, was ist zu tun“. Auf der Startseite erscheint der Status als Punkt neben dem Bereich, mit Prozentwert. Darunter stehen seit dem 30.11.2026 die **offenen Pendenzen** der Abteilung; rot markiert ist eine Pendenz, deren Zieltermin überschritten oder deren nachhaltige Lösung noch offen ist.
 
 ### Wie gerechnet wird
 
-Gespeichert wird im Tagesdatensatz des Bereichs. Gilt kein Status für heute, zeigt die Karte den letzten Status der vergangenen 14 Tage mit dessen Datum. Ein Klick auf eine Farbe aus einem Vortag bestätigt sie für heute. Ein zweiter Klick auf die heute gesetzte Farbe entfernt den heutigen Status wieder.
+Gespeichert wird im Tagesdatensatz des Bereichs. Gilt kein Status für heute, zeigt die Karte den letzten Status der vergangenen 14 Tage mit dessen Datum. Ein Klick auf eine Farbe aus einem Vortag bestätigt sie für heute. Ein zweiter Klick auf die heute gesetzte Farbe entfernt den heutigen Status wieder. Die Karte und die Zeilen „Status Bereich“ in der Tabelle sind derselbe Wert und auf allen acht Abteilungsseiten gleich. Wird **Orange oder Rot** gespeichert und gibt es zu dieser Seite noch keine offene, aus dem Status angelegte Pendenz, öffnet sich „Pendenz anlegen“ mit der Bemerkung als Beschreibung. Steht das Thema am nächsten Tag wieder oben, entsteht keine zweite Pendenz; die offene bleibt verknüpft.
 
 ### Einsatz im Arbeitsalltag
 
@@ -427,19 +427,19 @@ Die Seite ersetzt den täglichen ZD05-Export aus SAP. Sie zeigt, bei welchen Mat
 
 ### Was man sieht
 
-Die Positionen des Tages mit Material, Kurztext, Unterdeckungsdatum, Dispomerkmal, Lieferzeit-Code, Verbrauch in der Wiederbeschaffungszeit, optimalem und aktuellem Sicherheitsbestand, Planungsanteil, Bemerkung, Liefertermin und Code. Filter: Alle, **Zu besprechen**, Im Horizont, Code 2, Ohne Code, Neu. Kacheln mit der Bewertungskennzahl und ihrem Verlauf, den Positionen im Horizont und den Fehlmaterialien zu Kundenaufträgen (Code 2) nach ABC-Klasse.
+Die Positionen des Tages mit Material, Kurztext, Unterdeckungsdatum, Dispomerkmal, Lieferzeit-Code, Verbrauch in der Wiederbeschaffungszeit, optimalem und aktuellem Sicherheitsbestand, Planungsanteil, Bemerkung, Liefertermin und Code. Filter: Alle, **Zu besprechen**, Im Horizont, Code 2, Ohne Code, Neu. Kacheln mit der **Materialverfügbarkeit** (Ziel mindestens 99,6 %), den Positionen im Horizont und den Fehlmaterialien zu Kundenaufträgen (Code 2). Darunter die Grafik Materialverfügbarkeit pro KW mit Ziellinie, die Tabelle „Kennzahlen pro KW“ und der **Radar** Verzug Einkauf und GFS je Sparte (Ziel unter 0,6 %).
 
 ### Wie gerechnet wird
 
-Die Daten kommen werktags um 04:00 und 12:45 Uhr aus SAP, für die Disponenten 001 bis 006. Seit dem 27.11.2026 entsteht eine Position bei jedem Material, dessen Bestand unter null fällt. Als Zugang zählen Bestellungen, Lieferplaneinteilungen und offene Fertigungsaufträge, Planaufträge und Bestellanforderungen nicht. Bei Eigenfertigung zeigt das Board deshalb weniger Positionen als der Report ZD05, der Fertigungsaufträge nicht als Zugang kennt. Bis zum 27.11.2026 kamen nur die Disponenten 001 und 003, und eine Position entstand nur, wenn nach der Unterdeckung noch eine Bestellung kam. Kann SAP einen Disponenten nicht liefern, bleibt die Liste auf dem letzten vollständigen Stand. Bemerkung, Liefertermin und Code werden je Material vom Vortag übernommen. **Zu besprechen** ist eine Position, die seit dem letzten Import neu ist, noch keinen Code hat oder deren Liefertermin überschritten ist; im laufenden Meeting ist dieser Filter automatisch aktiv. Die **Bewertungskennzahl** ist der Durchschnitt der vergebenen Codes über alle Positionen, deren Unterdeckung bis heute plus 3 Arbeitstage eintritt; das Ziel ist höchstens 1,20.
+Die Daten kommen werktags um 04:00 und 12:45 Uhr aus SAP, für die Disponenten 001 bis 006. Seit dem 27.11.2026 entsteht eine Position bei jedem Material, dessen Bestand unter null fällt. Als Zugang zählen Bestellungen, Lieferplaneinteilungen und offene Fertigungsaufträge, Planaufträge und Bestellanforderungen nicht. Bei Eigenfertigung zeigt das Board deshalb weniger Positionen als der Report ZD05, der Fertigungsaufträge nicht als Zugang kennt. Bis zum 27.11.2026 kamen nur die Disponenten 001 und 003, und eine Position entstand nur, wenn nach der Unterdeckung noch eine Bestellung kam. Kann SAP einen Disponenten nicht liefern, bleibt die Liste auf dem letzten vollständigen Stand. Bemerkung, Liefertermin und Code werden je Material vom Vortag übernommen. **Zu besprechen** ist eine Position, die seit dem letzten Import neu ist, noch keinen Code hat oder deren Liefertermin überschritten ist; im laufenden Meeting ist dieser Filter automatisch aktiv. Die **Materialverfügbarkeit** einer KW ist 1 minus höchster Tageswert Code 2 (Montag bis Samstag, Horizont heute plus 3 Arbeitstage) geteilt durch die Zahl der Materialien mit Warenausgang 201/261 der KW; grün ab 99,6 % einschliesslich, sonst rot, auch in der KW-Tabelle und im Durchschnitt YTD. Die Kachel zeigt die laufende KW erst, wenn deren Materialzahl aus SAP kommt; bis dahin den Wert der Vorwoche, so gekennzeichnet. Der **Radar** teilt den Verzug Einkauf und GFS aus den Rückstandslisten durch die produzierte Menge seit Jahresbeginn; grün unter 0,6 %, rot ab 0,6 %. Beide Ziele stehen in der Konfiguration. *Bis zum 30.11.2026 stand hier die Bewertungskennzahl (Durchschnitt der Codes, Ziel höchstens 1,20); sie wird weiter gespeichert, aber nicht mehr angezeigt.*
 
 ### Einsatz im Arbeitsalltag
 
-**Einkäufer:** vor dem Meeting jede Position unter „Zu besprechen“ mit Code und Liefertermin versehen. **Meeting:** nur die markierten Positionen besprechen. **Leitung Operations:** an der Kennzahl und ihrem Verlauf sehen, ob die Versorgung stabil ist.
+**Einkäufer:** vor dem Meeting jede Position unter „Zu besprechen“ mit Code und Liefertermin versehen. **Meeting:** nur die markierten Positionen besprechen. **Leitung Operations:** an der Materialverfügbarkeit und ihrem Verlauf sehen, ob die Versorgung stabil ist.
 
 ### Grenzen und Fallstricke
 
-Positionen ohne Code fliessen nicht in die Kennzahl ein; eine gute Kennzahl kann also auch bedeuten, dass Codes fehlen. Darum zeigt die Startseite zusätzlich die Zahl der Positionen ohne Code. Wegen der neuen Regel und der zusätzlichen Disponenten sind die Zahlen ab dem 27.11.2026 nicht direkt mit den Tagen davor vergleichbar. Hinweis: Die Bedeutung der einzelnen Codes ausser Code 2 (Fehlmaterial Kundenauftrag) ist in diesem Handbuch nicht geprüft.
+Die Materialverfügbarkeit zählt nur Code 2; Positionen ohne Code zählen nicht, ein guter Wert kann also auch bedeuten, dass Codes fehlen. Darum zeigt die Startseite zusätzlich die Zahl der Positionen ohne Code. Wegen der neuen Regel und der zusätzlichen Disponenten sind die Zahlen ab dem 27.11.2026 nicht direkt mit den Tagen davor vergleichbar. Hinweis: Die Bedeutung der einzelnen Codes ausser Code 2 (Fehlmaterial Kundenauftrag) ist in diesem Handbuch nicht geprüft.
 
 ## Shopfloor: Verkauf
 
@@ -449,7 +449,7 @@ Die Verkaufsseite verbindet das Meeting mit dem Markt: Kommen genug Aufträge he
 
 ### Was man sieht
 
-Oben drei Kacheln: das **Go-for-it-Ziel** des Monats mit dem Umsatz Ist in Prozent davon, der fehlende Betrag bis zum Ziel (mit dem erwarteten Umsatz aus Fiori) und der Auftragseingang mit Book to Bill. Darunter die Tageswerte: Auftragseingang und Umsatz Ist kumuliert im Monat, Tagesumsatz, erwarteter Umsatz des Monats, Abweichung, Auftragseingang und Umsatz je Bereich (Transmitter TR5 und TX zusammen, DW, Rest), Gutschriften.
+Oben drei Kacheln: das **Go-for-it-Ziel** des Monats (seit dem 30.11.2026 auch in der Tabelle an jedem Tag des Monats, eine Änderung oben oder in einem Tag gilt für den ganzen Monat) mit dem Umsatz Ist in Prozent davon, der fehlende Betrag bis zum Ziel (mit dem erwarteten Umsatz aus Fiori) und der Auftragseingang mit Book to Bill. Darunter die Tageswerte: Auftragseingang und Umsatz Ist kumuliert im Monat, Tagesumsatz, erwarteter Umsatz des Monats, Abweichung, Auftragseingang und Umsatz je Bereich (Transmitter TR5 und TX zusammen, DW, Rest), Gutschriften.
 
 ### Wie gerechnet wird
 
@@ -515,6 +515,50 @@ Automatische Lieferungen schreiben unter dem Namen „SAP-Schnittstelle“ und s
 
 Stand 16.10.2026 kommen aus SAP die Fehlteile ZD05, die Plan- und Fertigungsaufträge für den Forecast, die Logistik-Mengen, die Tagesmengen SEH und TR5 sowie FPY SEH, seit dem 19.10.2026 auch die Tagesmenge DW. Die Logistik-Mengen und FPY SEH sind vor dem Einschalten mit Echtdaten gegen ZC27 und die Kontrollwerte der Supply Chain geprüft worden (13.10.2026 und KW 38 bis 41, alle gleich). Verkauf (CO-PA), Auftragsvorrat und Rückstandslisten folgen später. Seit dem 02.11.2026 ist der erwartete Umsatz des Monats samt Gutschriften aus der Fiori-App „Umsatz prüfen“ angebunden.
 
+## Shopfloor: Freitag: Gäste
+
+### Wozu
+
+Am Freitag sind GFS, TRCZ, IT und Masterdata im Meeting dabei. Sie haben keinen Zugriff auf das Board; ihre Informationen sollen trotzdem festgehalten werden.
+
+### Was man sieht
+
+Je Gast eine feste Zeile mit Info, Datum und „Eintrag durch“, dazu der Knopf „Pendenz anlegen“. Im Ablauf erscheint die Seite nur freitags, am Schluss nach dem Verkauf.
+
+### Wie gerechnet wird
+
+Gespeichert wird beim Verlassen des Feldes. Datum und „Eintrag durch“ werden gesetzt, wenn sie leer oder älter sind. Die Info wird jeden Freitag überschrieben; frühere Einträge stehen unter „Änderungen“. Eine Pendenz aus dieser Seite bekommt den Gast als Abteilung.
+
+### Einsatz im Arbeitsalltag
+
+**Moderation:** während des Meetings die Infos der Gäste eintragen und Massnahmen direkt als Pendenz anlegen.
+
+### Grenzen und Fallstricke
+
+„TRCZ“ steht neben dem älteren Wert „CZ“ in der Abteilungsliste; ob beide dasselbe meinen, ist mit Fabio Palma zu klären (Stand 30.11.2026).
+
+## Shopfloor: Änderungen
+
+### Wozu
+
+Die Seite zeigt jede Änderung im Board über alle Seiten, auch an Tageswerten, die sonst nirgends sichtbar sind.
+
+### Was man sieht
+
+Filter für Zeitraum (Vorgabe seit gestern), Seite, Benutzer und Quelle (manuell, SAP, MES, Excel-Import). Je Zeile Zeit, Benutzer, Seite, Eintrag oder Tag mit Link, Feld und alter → neuer Wert. Gelöschte Einträge sind rot markiert. Auf jeder Abteilungsseite führt der Knopf „Änderungen“ direkt zu den Änderungen dieser Seite.
+
+### Wie gerechnet wird
+
+Quelle ist der Änderungsverlauf, den das Board bei jedem Speichern schreibt: Listen samt Löschungen, Tageswerte, ZD05-Zeilen (Code, Bemerkung, Liefertermin), Forecast-Planzahlen und seit dem 30.11.2026 die KW-Werte der ZD05. Angezeigt werden 200 Zeilen, weitere mit „Weitere laden“.
+
+### Einsatz im Arbeitsalltag
+
+**Leitung Operations:** nachsehen, wer einen Wert wann geändert hat. **Teamleiter:** eigene Korrekturen prüfen.
+
+### Grenzen und Fallstricke
+
+Der tägliche ZD05-Import und die ABC-Liste erscheinen nicht als Änderung. Automatische Lieferungen aus SAP erzeugen viele Zeilen; dafür den Filter Quelle nutzen.
+
 ## Kennzahlen-Glossar
 
 | Kennzahl | Bedeutung | Berechnung in Worten |
@@ -536,7 +580,9 @@ Stand 16.10.2026 kommen aus SAP die Fehlteile ZD05, die Plan- und Fertigungsauft
 | Total in Verzug | Menge hinter Plan | Summe der Verzugsmengen SEH, TR5, TX und DW (ohne MTS) |
 | Status Bereich (Ampel) | Selbsteinschätzung des Bereichs | Grün, Orange oder Rot mit Erfüllung in Prozent, gesetzt vom Teamleiter |
 | Lieferzeit gegen Ziel | Versprechen an den Markt | zuletzt erfasste Lieferzeit in Wochen je Produktgruppe verglichen mit dem Zielwert |
-| Bewertungskennzahl ZD05 | Güte der Fehlteilbearbeitung | Durchschnitt der Codes aller Positionen mit Unterdeckung bis heute plus 3 Arbeitstage; Ziel höchstens 1,20 |
+| Materialverfügbarkeit ZD05 | Versorgung der Produktion mit Material | 1 minus höchster Tageswert Code 2 der KW geteilt durch Materialien mit Warenausgang 201/261 der KW; Ziel mindestens 99,6 % |
+| Radar Verzug Einkauf und GFS | Anteil Rückstand durch Einkauf und GFS | Menge im Rückstand mit Ursache Einkauf oder GFS DE seit Jahresbeginn geteilt durch produzierte Menge; Ziel unter 0,6 % |
+| Bewertungskennzahl ZD05 (bis 30.11.2026) | Güte der Fehlteilbearbeitung | Durchschnitt der Codes aller Positionen mit Unterdeckung bis heute plus 3 Arbeitstage; Ziel höchstens 1,20; nicht mehr angezeigt |
 | Auslastung (Forecast) | Belastung einer Abteilung an einem Tag | geplante Menge geteilt durch Kapazität (Besetzung mal Leistung pro Person); 85 bis 105 % passend |
 | Book to Bill | Verhältnis Auftragseingang zu Umsatz | Auftragseingang des Monats geteilt durch Umsatz des Monats; über 1 wächst der Vorrat |
 | Angebot gültig bis | Bindung einer Terminzusage | 7 Tage nach der letzten Änderung des Angebots |
