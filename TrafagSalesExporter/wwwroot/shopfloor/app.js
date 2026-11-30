@@ -62,6 +62,7 @@ const S = {
   cfg: null, mods: {}, user: "", route: null,
   cache: {},                 // module -> records
   daily: {},                 // module -> {day: {data, meta}}
+  gfi: {},                   // Go-for-it je Berichtsmonat -> {goal, day} (Fabio 27.11. Punkt 14)
   dirty: false, drawerOpen: false,
   meeting: null,             // {start, idx}
   week: null,                // Montag der angezeigten Woche (Date)
@@ -374,7 +375,8 @@ async function viewHome(silent) {
       if (z.imported && it.must) { must++; mustDone++; mustDots.push({ lab: m.short, done: true }); }
     } else stat = `<span class="muted">Übersicht</span>`;
     const cur = S.meeting && S.meeting.idx === i ? " current" : "";
-    return `<li class="${it.must ? "must" : ""} ${it.sub ? "sub" : ""} ${skip ? "skip" : ""}${cur}">
+    const noflow = it.ablauf === false;   // Fabio 27.11. Punkt 16: bleibt in der Liste, wird im Ablauf übersprungen
+    return `<li class="${it.must ? "must" : ""} ${it.sub ? "sub" : ""} ${skip ? "skip" : ""}${noflow ? " noflow" : ""}${cur}"${noflow ? ' title="Wird mit „Shop-Floor starten“ übersprungen"' : ""}>
       <a href="#/m/${it.module}${m.kind === "daily" ? "?day=" + day : ""}"><span class="mark"></span><span class="lbl">${esc(it.label)}${ampelDot(amp[it.module])}</span><span class="st">${stat}</span></a></li>`;
   }).join("");
   const pct = must ? Math.round(mustDone / must * 100) : 0;
@@ -448,9 +450,11 @@ async function viewHome(silent) {
 
 /* ---------------------------------------------------------------- Moderationsmodus */
 /* Reihenfolge im Ablauf (2026-11-26, Fabio 25.11. Punkt 6): Module aus meeting_modus.zuerst (Fehlteile Code 2, Rückstände)
-   kommen zuerst, der Rest in der Reihenfolge der Agenda. Ohne Eintrag in der Konfiguration bleibt alles wie bisher. */
+   kommen zuerst, der Rest in der Reihenfolge der Agenda. Ohne Eintrag in der Konfiguration bleibt alles wie bisher.
+   Seit 2026-11-30 (Fabio 27.11. Punkt 16): zuerst ist leer, und Punkte mit "ablauf": false (Highlights, Zuständigkeiten,
+   EA, alle Unterseiten) bleiben in der Navigation, werden mit „Shop-Floor starten“ aber übersprungen. */
 function agendaItems(isFri, all) {
-  const its = S.cfg.agenda.map((it, i) => ({ ...it, i })).filter(it => all || !(it.friday && !isFri));
+  const its = S.cfg.agenda.map((it, i) => ({ ...it, i })).filter(it => all || (!(it.friday && !isFri) && it.ablauf !== false));
   const first = ((S.cfg.meeting_modus || {}).zuerst || []);
   const rank = it => { const p = first.indexOf(it.module); return p < 0 ? first.length : p; };
   return its.sort((a, b) => rank(a) - rank(b) || a.i - b.i);
@@ -844,6 +848,7 @@ async function viewDaily(m) {
   const focusDay = q.get("day") || todayIso();
   S.week = monday(parseIso(focusDay));
   S.activeDay = focusDay;
+  S.gfi = {};   // Go-for-it-Monatswerte bei jedem Öffnen frisch lesen
   await loadWeek(m);
   await syncTvFromRs(m);
   if (S.meeting) await loadMeeting(todayIso()); else S.mtg = null;
@@ -962,7 +967,11 @@ async function renderAmpel(m) {
       <label class="ampel-pct">Erfüllung <input type="number" min="0" max="200" step="1" class="field-in" id="ampPct" value="${a && a.ampel_pct != null ? a.ampel_pct : ""}"> %</label>
       <input class="field-in ampel-txt" id="ampTxt" placeholder="Kurz: was klemmt / was ist zu tun" value="${esc((a && a.ampel_text) || "")}"></div></div>`;
   const save = async changes => {
-    try { await api("POST", "api/daily", { module: m.key, day, changes }); toast("Status gespeichert"); renderAmpel(m); }
+    try {
+      const r = await api("POST", "api/daily", { module: m.key, day, changes }); toast("Status gespeichert"); renderAmpel(m);
+      // Status oben = Zeilen «Status Bereich» in der Tabelle, auf allen Seiten gleich (Fabio 27.11. Punkt 14): Tabelle sofort nachführen
+      if (S.daily[m.key] && r && r.data) { S.daily[m.key][day] = { data: r.data, meta: r.meta, updated_by: r.updated_by, updated_at: r.updated_at }; if ($("#gridBox")) renderDailyGrid(m, { noGoal: true }); }
+    }
     catch (e) { toast("Nicht gespeichert: " + e.message, true); }
   };
   // 2026-10-16: nochmals auf die heute gesetzte Farbe klicken entfernt den heutigen Status (vorher nicht loeschbar);
@@ -1029,16 +1038,40 @@ async function viewLz() {
    Konvention wie im Shopfloor-File: der Eintrag vom Tag D enthält den Stand bis D-1. Darum gehört der
    Eintrag vom Monatsersten noch zum Vormonat (Berichtsmonat = Monat von D-1). */
 function gfiMonth(d) { return iso(addDaysD(parseIso(d), -1)).slice(0, 7); }
+function gfiRange(M) { return [M + "-02", iso(addDaysD(parseIso(M + "-01"), 32)).slice(0, 7) + "-01"]; }
+function gfiMonthName(M) { return MONTHS[Number(M.slice(5, 7)) - 1] + " " + M.slice(0, 4); }
+/* Monatswert: der jüngste Eintrag mit goforit im Berichtsmonat (so speichert die Kachel seit 2026-10-14) */
+function gfiGoalOf(recs, M) {
+  const withGoal = Object.keys(recs || {}).sort().filter(d => gfiMonth(d) === M && num((recs[d].data || {}).goforit) != null);
+  const day = withGoal.length ? withGoal[withGoal.length - 1] : null;
+  return { goal: day ? num(recs[day].data.goforit) : null, day };
+}
+/* Go-for-it an jedem Tag (Fabio 27.11.2026 Punkt 14): Der Monatswert bleibt EIN Eintrag (nicht auf alle Tage kopiert, sonst
+   zählen Wochenenden als erfasst). Die Tabelle «Kennzahlen» zeigt ihn an jedem Tag des Berichtsmonats, auch Samstag, Sonntag
+   und künftige Tage; eine Eingabe in irgendeinem Tag oder oben in «Ziel festlegen» überschreibt den Monatswert.
+   Cache S.gfi: Berichtsmonat -> { goal, day }. */
+async function gfiLoad(m, months) {
+  for (const M of months) {
+    try { const [a, b] = gfiRange(M); S.gfi[M] = gfiGoalOf(((await loadRange([m.key], a, b)) || {})[m.key] || {}, M); }
+    catch (e) { S.gfi[M] = { goal: null, day: null, err: e.message }; }
+  }
+}
+async function gfiSave(m, M, v) {
+  const day = (S.gfi[M] && S.gfi[M].day) || gfiRange(M)[0];   // bestehenden Monatseintrag überschreiben, sonst am 2. ablegen
+  const r = await api("POST", "api/daily", { module: m.key, day, changes: { goforit: v } });
+  if (S.daily[m.key] && S.daily[m.key][day]) S.daily[m.key][day] = { data: r.data, meta: r.meta, updated_by: r.updated_by, updated_at: r.updated_at };
+  delete S.gfi[M];   // neu laden (bei «leer» gilt danach ein älterer Eintrag des Monats, falls es einen gibt)
+  toast(`Go-for-it ${gfiMonthName(M)} gespeichert`);
+}
 async function renderGoForIt(m) {
   const box = $("#goalBox"); if (!box) return;
   const ref = S.activeDay || todayIso(); const M = gfiMonth(ref);
-  const first = M + "-02"; const nxt = iso(addDaysD(parseIso(M + "-01"), 32)).slice(0, 7) + "-01";
+  const [first, nxt] = gfiRange(M);
   let recs = {};
   try { recs = ((await loadRange([m.key], first, nxt)) || {})[m.key] || {}; } catch (e) { box.innerHTML = ""; return; }
   const days = Object.keys(recs).sort().filter(d => gfiMonth(d) === M);
-  const withGoal = days.filter(d => num((recs[d].data || {}).goforit) != null);
-  const goalDay = withGoal.length ? withGoal[withGoal.length - 1] : null;
-  const goal = goalDay ? num(recs[goalDay].data.goforit) : null;
+  const g = gfiGoalOf(recs, M); S.gfi[M] = g;
+  const goalDay = g.day, goal = g.goal;
   const upto = days.filter(d => d <= ref);
   const last = k => { for (let i = upto.length - 1; i >= 0; i--) { const v = num((recs[upto[i]].data || {})[k]); if (v != null) return v; } return null; };
   const ist = last("umsatz_ist"), ae = last("ae_aktuell"), plan = last("umsatz_plan");
@@ -1056,8 +1089,8 @@ async function renderGoForIt(m) {
   const inp = $("#gfiIn");
   if (inp) inp.onchange = async () => {
     const v = inp.value === "" ? null : Number(inp.value);
-    const day = goalDay || first;   // ein Wert pro Monat: bestehenden Eintrag überschreiben, sonst am 2. des Monats ablegen
-    try { await api("POST", "api/daily", { module: m.key, day, changes: { goforit: v } }); toast(`Go-for-it ${mName} gespeichert`); renderGoForIt(m); }
+    // ein Wert pro Monat: bestehenden Eintrag überschreiben, sonst am 2. des Monats ablegen; danach Kachel und Tabelle neu
+    try { await gfiSave(m, M, v); if ($("#gridBox")) renderDailyGrid(m); else renderGoForIt(m); }
     catch (e) { toast("Nicht gespeichert: " + e.message, true); }
   };
 }
@@ -1116,12 +1149,17 @@ async function viewDailyRefresh(m) {
   renderDailyGrid(m);
 }
 
-function renderDailyGrid(m) {
-  if (m.key === "verkauf") renderGoForIt(m);
+function renderDailyGrid(m, opt) {
+  if (m.key === "verkauf" && !(opt && opt.noGoal)) renderGoForIt(m);
   const narrow = window.matchMedia("(max-width:760px)").matches;
   const today = todayIso();
   let days = [...Array(7)].map((_, i) => iso(addDaysD(S.week, i)));
   if (narrow) days = [S.activeDay];
+  const gfiOn = m.key === "verkauf" && (m.fields || []).some(f => f.key === "goforit");
+  if (gfiOn) {   // Monatswerte der sichtbaren Tage nachladen, danach Tabelle einmal neu zeichnen (ohne Kachel)
+    const miss = [...new Set(days.map(gfiMonth))].filter(M => !(M in S.gfi));
+    if (miss.length) gfiLoad(m, miss).then(() => renderDailyGrid(m, { noGoal: true }));
+  }
   const dl = $("#dayLbl"); if (dl) { const d = parseIso(S.activeDay); dl.textContent = `${WD[d.getDay()]} ${fmtDate(S.activeDay).slice(0, 6)}`; }
   const recs = S.daily[m.key] || {};
   const comp = {}; days.forEach(d => comp[d] = computeRecord(m, (recs[d] || {}).data || {}, { module: m.key, day: d }));
@@ -1148,6 +1186,11 @@ function renderDailyGrid(m) {
         const r = recs[d]; const meta = r && r.meta && r.meta[f.key];
         if (meta) cls.push("ext", meta.src.toLowerCase() === "mes" ? "mesv" : "");
         if (mr && f.key === "prod" && d === mr.tag && mr.stufe !== "ok") cls.push("mtg-" + mr.stufe);
+        if (gfiOn && f.key === "goforit") {   // Monatswert an jedem Tag (Punkt 14)
+          const M = gfiMonth(d); const g = S.gfi[M]; const gv = g ? g.goal : null;
+          body += `<td class="${cls.join(" ")} gfi-cell" title="Go-for-it-Ziel ${esc(gfiMonthName(M))}: ein Wert für den ganzen Monat. Eine Änderung gilt für alle Tage des Monats."><input data-gfi="${M}" data-day="${d}" inputmode="decimal" autocomplete="off" aria-label="Go-for-it-Ziel ${esc(gfiMonthName(M))}" value="${gv != null ? esc(fmtNum(gv)) : ""}"></td>`;
+          continue;
+        }
         if (f.type === "calc") {
           const v = comp[d][f.key];
           let c = ""; if (f.signed && typeof v === "number") c = v < 0 ? "neg" : v > 0 ? "pos" : "";
@@ -1170,6 +1213,15 @@ function renderDailyGrid(m) {
   $("#gridBox").innerHTML = `<table class="grid">${head}<tbody>${body}</tbody></table>${lists}`;
   const box = $("#gridBox");
   box.querySelectorAll("[data-mtgfold]").forEach(tr => tr.onclick = () => { S.mtgOpen[m.key] = !S.mtgOpen[m.key]; renderDailyGrid(m); });
+  box.querySelectorAll("[data-gfi]").forEach(el => {
+    el.addEventListener("change", async () => {
+      const M = el.dataset.gfi; const v = el.value.trim() === "" ? null : parseNum(el.value);
+      if (((S.gfi[M] || {}).goal ?? null) === v) return;
+      try { await gfiSave(m, M, v); renderDailyGrid(m); }
+      catch (e) { el.closest("td").classList.add("err"); toast("Nicht gespeichert: " + e.message, true); }
+    });
+    el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); moveFocus(box, el, 1); } });
+  });
   box.querySelectorAll("[data-k]").forEach(el => {
     el.addEventListener("change", () => saveCell(m, el));
     el.addEventListener("keydown", e => {
@@ -1206,6 +1258,7 @@ async function saveCell(m, el) {
     S.daily[m.key][day] = { data: r.data, meta: r.meta, updated_by: r.updated_by, updated_at: r.updated_at };
     if (f.type === "num" && typeof v === "number") el.value = fmtNum(v);
     td.classList.add("saved"); setTimeout(() => td.classList.remove("saved"), 1500);
+    if (/^ampel/.test(f.key)) renderAmpel(m);   // Zeile «Status Bereich» geändert: Statuskarte oben nachführen (Punkt 14)
     // berechnete Felder dieser Spalte nachführen
     const comp = computeRecord(m, r.data, { module: m.key, day });
     const col = [...el.closest("tr").children].indexOf(td);
@@ -1569,9 +1622,12 @@ function zdWeekRows() {
 function zdRadar() {
   const r = ZD.radar; if (!r || !r.rows) return "";
   const pct = v => v == null ? "–" : fmtNum(v, 2) + " %";
-  return `<h2>Radar: Verzug Einkauf und GFS (YTD)</h2>
+  // Ziel < 0,6 % (Fabio 27.11. Punkt 20, Wert aus der Konfiguration ziele.radar_verzug_pct): grün darunter, rot ab dem Ziel
+  const ziel = r.ziel_pct != null ? r.ziel_pct : 0.6;
+  const zcls = x => x.im_ziel === true ? "zv-ok" : x.im_ziel === false ? "zv-bad" : "";
+  return `<h2>Radar: Verzug Einkauf und GFS (YTD) <span class="muted" style="font-weight:400">· Ziel &lt; ${fmtNum(ziel, 1)} %</span></h2>
   <div class="tbl-wrap" style="max-width:820px"><table class="zdw"><thead><tr><th>Sparte</th><th class="r">Prod. Menge YTD</th><th class="r">Verzug Einkauf YTD</th><th class="r">Verzug GFS YTD</th><th class="r">%</th></tr></thead>
-  <tbody>${r.rows.map(x => `<tr${x.key === "total" ? ' style="font-weight:600"' : ""}><td>${esc(x.label)}</td><td class="n">${fmtNum(x.prod_ytd)}</td><td class="n">${fmtNum(x.verzug_einkauf)}</td><td class="n">${fmtNum(x.verzug_gfs)}</td><td class="n">${pct(x.prozent)}</td></tr>`).join("")}</tbody></table></div>
+  <tbody>${r.rows.map(x => `<tr${x.key === "total" ? ' style="font-weight:600"' : ""}><td>${esc(x.label)}</td><td class="n">${fmtNum(x.prod_ytd)}</td><td class="n">${fmtNum(x.verzug_einkauf)}</td><td class="n">${fmtNum(x.verzug_gfs)}</td><td class="n ${zcls(x)}" title="Ziel < ${fmtNum(ziel, 1)} %"><b>${pct(x.prozent)}</b></td></tr>`).join("")}</tbody></table></div>
   <p class="muted" style="font-size:12.5px">Produktion vom 01.01. bis ${esc(fmtDate(r.prod_bis))} (Tageswerte im Board). Verzug = „Menge im Rückstand“ der Rückstandslisten mit Eintrag im Jahr und Ursache „Einkauf“ bzw. „GFS DE“, abgeschlossene mitgezählt; eine Zeile mit beiden Ursachen zählt im % nur einmal. Rückstandslisten zuletzt geändert ${esc(fmtDate(r.rs_stand) || "–")}.</p>`;
 }
 async function zdSaveWeek(inp) {

@@ -5021,7 +5021,7 @@
   }
  ],
  "meeting_modus": {
-  "_hinweis": "Meeting-Modus nur Abweichungen (Fabio 25./26.11.2026): Tagesmenge gegen Tagesziel des Vortags; gelb/rot ab x % darunter, Hinweis ab x % darueber; Serie = Tage in Folge unter Ziel; zuerst = Reihenfolge im Ablauf",
+  "_hinweis": "Meeting-Modus nur Abweichungen (Fabio 25./26.11.2026): Tagesmenge gegen Tagesziel des Vortags; gelb/rot ab x % darunter, Hinweis ab x % darueber; Serie = Tage in Folge unter Ziel; zuerst = Module, die im Ablauf vorgezogen werden (seit Fabio 27.11. Punkt 16 leer: Ablauf in der Reihenfolge der Agenda, Punkte mit ablauf=false werden uebersprungen). Schluessel zuerst nicht loeschen, sonst gilt der Standard im Server.",
   "abteilungen": [
    "seh",
    "tr5",
@@ -5036,13 +5036,12 @@
   "hinweis_ueber_pct": 20,
   "tage_in_folge": 3,
   "max_alter_tage": 4,
-  "zuerst": [
-   "zd05",
-   "rs_seh",
-   "rs_tr5",
-   "rs_tx",
-   "rs_dw"
-  ]
+  "zuerst": []
+ },
+ "ziele": {
+  "_hinweis": "Zielwerte (Fabio 27.11.2026 Punkte 19 und 20): Materialverfuegbarkeit gruen ab materialverfuegbarkeit_pct (einschliesslich), Radar Verzug Einkauf und GFS gruen unter radar_verzug_pct, rot ab diesem Wert.",
+  "materialverfuegbarkeit_pct": 99.6,
+  "radar_verzug_pct": 0.6
  },
  "lists": {
   "tl": [
@@ -5285,12 +5284,14 @@
   {
    "label": "Highlights",
    "module": "highlights",
-   "must": false
+   "must": false,
+   "ablauf": false
   },
   {
    "label": "Zuständigkeiten",
    "module": "zust",
-   "must": false
+   "must": false,
+   "ablauf": false
   },
   {
    "label": "1. Pendenzen",
@@ -5300,7 +5301,8 @@
   {
    "label": "2. Entwicklungsaufträge EA",
    "module": "ea",
-   "must": false
+   "must": false,
+   "ablauf": false
   },
   {
    "label": "3. Abteilung SEH",
@@ -5311,7 +5313,8 @@
    "label": "3.1 Rückstandsliste SEH",
    "module": "rs_seh",
    "must": false,
-   "sub": true
+   "sub": true,
+   "ablauf": false
   },
   {
    "label": "4. Abteilung TR5",
@@ -5322,7 +5325,8 @@
    "label": "4.1 Rückstandsliste TR5",
    "module": "rs_tr5",
    "must": false,
-   "sub": true
+   "sub": true,
+   "ablauf": false
   },
   {
    "label": "5. Abteilung TX",
@@ -5333,7 +5337,8 @@
    "label": "5.1 Rückstandsliste TX",
    "module": "rs_tx",
    "must": false,
-   "sub": true
+   "sub": true,
+   "ablauf": false
   },
   {
    "label": "6. Abteilung DW",
@@ -5344,7 +5349,8 @@
    "label": "6.1 Rückstandsliste DW",
    "module": "rs_dw",
    "must": false,
-   "sub": true
+   "sub": true,
+   "ablauf": false
   },
   {
    "label": "7. PPD – Produktionsplanung / Dispo",
@@ -5355,31 +5361,36 @@
    "label": "7.1 PPA-Grafik / Auslastung",
    "module": "grafik",
    "must": false,
-   "sub": true
+   "sub": true,
+   "ablauf": false
   },
   {
    "label": "7.2 Terminverbesserungsanfragen (TVAV)",
    "module": "tvav",
    "must": false,
-   "sub": true
+   "sub": true,
+   "ablauf": false
   },
   {
    "label": "7.3 PPA-Angebote Verkauf (PPA-AV)",
    "module": "angebote",
    "must": false,
-   "sub": true
+   "sub": true,
+   "ablauf": false
   },
   {
    "label": "7.4 CZ ↔ CH Anfragen / Materialbestellungen",
    "module": "czch",
    "must": false,
-   "sub": true
+   "sub": true,
+   "ablauf": false
   },
   {
    "label": "7.5 Forecast nächste Woche",
    "module": "forecast",
    "must": false,
-   "sub": true
+   "sub": true,
+   "ablauf": false
   },
   {
    "label": "8. Logistik",

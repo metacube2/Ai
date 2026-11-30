@@ -524,7 +524,7 @@ public sealed class ShopfloorStore
     public JsonNode GetRadar(string? day)
     {
         using var con = Db.Open();
-        return ShopfloorRadar.Compute(con, string.IsNullOrWhiteSpace(day) ? Today() : day.Trim());
+        return ShopfloorRadar.Compute(con, string.IsNullOrWhiteSpace(day) ? Today() : day.Trim(), ShopfloorZiele.Lesen(Config.RawJson));
     }
 
     /// <summary>Meeting-Modus „nur Abweichungen“ (Paket Fabio 24.11.2026 Punkt 6); ohne Stichtag = heute, bewertet wird der Vortag.</summary>

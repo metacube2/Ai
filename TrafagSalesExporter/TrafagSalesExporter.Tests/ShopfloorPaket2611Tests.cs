@@ -90,10 +90,8 @@ public class ShopfloorPaket2611Tests
         Assert.Equal(3, s.TageInFolge);
         Assert.Equal(new[] { "seh" }, s.Ausnehmen);
         Assert.Equal(new[] { "seh", "tr5", "tx", "dw" }, s.Abteilungen);
-        // Fehlteile Code 2 und Rueckstaende zuerst; alle genannten Module stehen in der Agenda
-        Assert.Equal("zd05", s.Zuerst[0]);
-        var agenda = (JsonNode.Parse(cfg.RawJson)!["agenda"] as JsonArray)!.Select(x => (string)x!["module"]!).ToHashSet();
-        Assert.All(s.Zuerst, k => Assert.Contains(k, agenda));
+        // Seit Fabio 27.11. Punkt 16 wird nichts mehr vorgezogen (Test dazu in ShopfloorPaket2711Tests)
+        Assert.Empty(s.Zuerst);
         Assert.All(s.Abteilungen, k => Assert.Equal("daily", cfg.Modules[k].Kind));
     }
 

@@ -27,8 +27,13 @@ public static class ShopfloorRadar
     public const string Einkauf = "Einkauf";
     public const string Gfs = "GFS DE";
 
-    public static JsonObject Compute(SqliteConnection con, string stichtag)
+    /// <summary>
+    /// Ziel (Fabio 27.11.2026 Punkt 20): % unter <c>ziele.radar_verzug_pct</c> (Standard 0,6) ist im Ziel, ab dem Wert nicht.
+    /// Jede Zeile traegt <c>im_ziel</c> (null ohne Prod. Menge), der Kopf <c>ziel_pct</c>.
+    /// </summary>
+    public static JsonObject Compute(SqliteConnection con, string stichtag, ShopfloorZiele.Werte? ziele = null)
     {
+        ziele ??= ShopfloorZiele.Standard;
         var tag = ShopfloorZd05.ParseDay(stichtag);
         var jan1 = $"{tag.Year}-01-01";
         var vortag = tag.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -54,6 +59,8 @@ public static class ShopfloorRadar
             tProd += prod; tEk += ek; tGfs += gfs; tVz += verzug; tZeilen += zeilen; tBeide += beide;
         }
         rows.Add(Row("total", "Total", tProd, tEk, tGfs, tVz, tZeilen, tBeide, null));
+        foreach (var row in rows.OfType<JsonObject>())
+            row["im_ziel"] = ShopfloorZiele.RadarImZiel(SfJson.AsDouble(row["prozent"]), ziele);
         var stand = ShopfloorDb.QueryOne(con,
             "SELECT max(updated_at) u FROM records WHERE module IN ('rs_seh','rs_tr5','rs_tx','rs_dw') AND deleted=0")?.Str("u");
         return new JsonObject
@@ -61,6 +68,7 @@ public static class ShopfloorRadar
             ["stichtag"] = stichtag,
             ["prod_bis"] = vortag,
             ["rs_stand"] = stand,
+            ["ziel_pct"] = ziele.RadarVerzugPct,
             ["rows"] = rows
         };
     }

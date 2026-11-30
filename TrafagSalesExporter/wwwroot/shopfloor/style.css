@@ -193,6 +193,7 @@ a.kpi:hover{border-color:var(--brand-line);background:color-mix(in srgb,var(--br
 .order .lbl{font-size:14px}
 .order li.must .lbl{font-weight:600}
 .order li.skip{opacity:.42}
+.order li.noflow .lbl{color:var(--ink-2)}
 .order li.current{background:var(--brand-soft)}
 .order .st{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:13px;text-align:right}
 .order .who{color:var(--ink-3);font-size:12px}
@@ -435,6 +436,9 @@ table.fcov tbody tr.sel th{box-shadow:inset 3px 0 0 var(--brand)}
 table.fcov .sub,table.fcg .sub{font-size:12px;color:var(--ink-3);font-weight:400}
 td.heat b{font-size:15px;font-variant-numeric:tabular-nums}
 td.heat.ok{background:var(--ok-soft)} td.heat.ok b{color:var(--ok)}
+/* Zielfarben (Fabio 27.11.2026 Punkte 19 und 20): gruen im Ziel, rot ausserhalb */
+td.zv-ok{background:var(--ok-soft)} td.zv-ok b{color:var(--ok)}
+td.zv-bad{background:var(--alarm-soft)} td.zv-bad b{color:var(--alarm)}
 td.heat.bad{background:var(--alarm-soft)} td.heat.bad b{color:var(--alarm)}
 td.heat.res{background:var(--info-soft)} td.heat.res b{color:var(--info)}
 .heat-key{display:inline-block;padding:1px 8px;border-radius:999px;margin-left:6px}
