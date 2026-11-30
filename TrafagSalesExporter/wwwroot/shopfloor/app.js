@@ -972,7 +972,7 @@ async function renderAmpel(m) {
     try {
       const r = await api("POST", "api/daily", { module: m.key, day, changes }); toast("Status gespeichert"); renderAmpel(m);
       // Status oben = Zeilen «Status Bereich» in der Tabelle, auf allen Seiten gleich (Fabio 27.11. Punkt 14): Tabelle sofort nachführen
-      if (S.daily[m.key] && r && r.data) { S.daily[m.key][day] = { data: r.data, meta: r.meta, updated_by: r.updated_by, updated_at: r.updated_at }; if ($("#gridBox")) renderDailyGrid(m, { noGoal: true }); }
+      if (S.daily[m.key] && r && r.data) { S.daily[m.key][day] = { data: r.data, meta: r.meta, updated_by: r.updated_by, updated_at: r.updated_at }; if (onModule(m)) renderDailyGrid(m, { noGoal: true }); }
     }
     catch (e) { toast("Nicht gespeichert: " + e.message, true); }
   };
@@ -1123,6 +1123,8 @@ async function viewLz() {
 /* Go-for-it-Ziel Verkauf (2026-10-14): einmal pro Monat erfasst und oben im Bericht angezeigt.
    Konvention wie im Shopfloor-File: der Eintrag vom Tag D enthält den Stand bis D-1. Darum gehört der
    Eintrag vom Monatsersten noch zum Vormonat (Berichtsmonat = Monat von D-1). */
+/* Asynchrones Neuzeichnen nur, solange die Seite des Moduls noch offen ist (sonst landet die Tabelle auf einer anderen Seite) */
+function onModule(m) { return !!(S.route && S.route[0] === "m" && S.route[1] === m.key && $("#gridBox")); }
 function gfiMonth(d) { return iso(addDaysD(parseIso(d), -1)).slice(0, 7); }
 function gfiRange(M) { return [M + "-02", iso(addDaysD(parseIso(M + "-01"), 32)).slice(0, 7) + "-01"]; }
 function gfiMonthName(M) { return MONTHS[Number(M.slice(5, 7)) - 1] + " " + M.slice(0, 4); }
@@ -1176,7 +1178,7 @@ async function renderGoForIt(m) {
   if (inp) inp.onchange = async () => {
     const v = inp.value === "" ? null : Number(inp.value);
     // ein Wert pro Monat: bestehenden Eintrag überschreiben, sonst am 2. des Monats ablegen; danach Kachel und Tabelle neu
-    try { await gfiSave(m, M, v); if ($("#gridBox")) renderDailyGrid(m); else renderGoForIt(m); }
+    try { await gfiSave(m, M, v); if (onModule(m)) renderDailyGrid(m); }
     catch (e) { toast("Nicht gespeichert: " + e.message, true); }
   };
 }
@@ -1244,7 +1246,7 @@ function renderDailyGrid(m, opt) {
   const gfiOn = m.key === "verkauf" && (m.fields || []).some(f => f.key === "goforit");
   if (gfiOn) {   // Monatswerte der sichtbaren Tage nachladen, danach Tabelle einmal neu zeichnen (ohne Kachel)
     const miss = [...new Set(days.map(gfiMonth))].filter(M => !(M in S.gfi));
-    if (miss.length) gfiLoad(m, miss).then(() => renderDailyGrid(m, { noGoal: true }));
+    if (miss.length) gfiLoad(m, miss).then(() => { if (onModule(m)) renderDailyGrid(m, { noGoal: true }); });
   }
   const dl = $("#dayLbl"); if (dl) { const d = parseIso(S.activeDay); dl.textContent = `${WD[d.getDay()]} ${fmtDate(S.activeDay).slice(0, 6)}`; }
   const recs = S.daily[m.key] || {};
@@ -1303,7 +1305,7 @@ function renderDailyGrid(m, opt) {
     el.addEventListener("change", async () => {
       const M = el.dataset.gfi; const v = el.value.trim() === "" ? null : parseNum(el.value);
       if (((S.gfi[M] || {}).goal ?? null) === v) return;
-      try { await gfiSave(m, M, v); renderDailyGrid(m); }
+      try { await gfiSave(m, M, v); if (onModule(m)) renderDailyGrid(m); }
       catch (e) { el.closest("td").classList.add("err"); toast("Nicht gespeichert: " + e.message, true); }
     });
     el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); moveFocus(box, el, 1); } });
@@ -1665,7 +1667,7 @@ function mvKachelHtml(h, compact) {
   if (compact) return { cls, ziel, note, spark, k };
   return `<div class="kpi ${cls === "bad" ? "alarm" : ""}"><div class="v" style="color:${cls === "bad" ? "var(--alarm)" : cls === "ok" ? "var(--ok)" : "inherit"}">${k.mv != null ? fmtNum(k.mv, 2) + " %" : "–"}</div>
     <div class="l">Materialverfügbarkeit · Ziel ≥ ${fmtNum(ziel, 1)} % ${note}</div>
-    <div class="muted" style="font-size:12px">Vorwoche ${k.vorwoche_mv != null ? `<b class="${mvCls(k.vorwoche_mv, ziel) === "bad" ? "mv-bad" : "mv-ok"}">${fmtNum(k.vorwoche_mv, 2)} %</b>` : "–"} · Durchschnitt YTD ${k.ytd_mv != null ? `<b class="${mvCls(k.ytd_mv, ziel) === "bad" ? "mv-bad" : "mv-ok"}">${fmtNum(k.ytd_mv, 2)} %</b>` : "–"}</div>
+    <div class="muted" style="font-size:12px">${k.quelle === "vorwoche" ? "" : `Vorwoche ${k.vorwoche_mv != null ? `<b class="${mvCls(k.vorwoche_mv, ziel) === "bad" ? "mv-bad" : "mv-ok"}">${fmtNum(k.vorwoche_mv, 2)} %</b>` : "–"} · `}Durchschnitt YTD ${k.ytd_mv != null ? `<b class="${mvCls(k.ytd_mv, ziel) === "bad" ? "mv-bad" : "mv-ok"}">${fmtNum(k.ytd_mv, 2)} %</b>` : "–"}</div>
     ${spark}</div>`;
 }
 function zdMvKachel() { return mvKachelHtml(ZD.hist, false); }
