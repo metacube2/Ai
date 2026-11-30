@@ -77,7 +77,7 @@ box(c1, 198, cw, 84, "Abteilungen", ["SEH · TR5 · TX · DW", "Vorrat, Tagesmen
 box(c2, 198, cw, 84, "PPD", ["Menge in Verzug je Abteilung", "Terminverschiebungen", "Prio-Liste Fehlmaterial"])
 box(c1, 298, cw, 70, "Ampel und Lieferzeiten", ["Status je Bereich, Erfüllung %", "Lieferzeit gegen Ziel, Grund"])
 box(c2, 298, cw, 70, "Logistik", ["verpackt (Ist) je Arbeitsplatz", "gegen Tagesmenge (Soll)"])
-box(c1, 384, cw, 70, "Einkauf ZD05", ["Zu besprechen, Code, Termin", "Bewertungskennzahl ≤ 1,20"])
+box(c1, 384, cw, 70, "Einkauf ZD05", ["Zu besprechen, Code, Termin", "Materialverfügbarkeit ≥ 99,6 %"])
 box(c2, 384, cw, 70, "Verkauf", ["Auftragseingang, Umsatz,", "Go-for-it, Book to Bill"])
 box(c1, 470, cw, 70, "Forecast und PPA-Grafik", ["Menge gegen Kapazität", "Auslastung 85 bis 105 %"])
 box(c2, 470, cw, 70, "Listen", ["Pendenzen, Rückstände, TVAV,", "Angebote, CZ ↔ CH, Einkauf"])

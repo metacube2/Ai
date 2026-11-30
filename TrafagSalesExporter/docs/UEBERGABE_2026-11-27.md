@@ -1,5 +1,10 @@
 # Uebergabe 2026-11-27: Shopfloor (Fabio), SAP, Z-Objekte, Agenten-Monitor
 
+**Ueberholt am 2026-11-30 (Shopfloor):** Produktivstand ist `c15ce9d4` (Zweig `shopfloor-paket-2611`), nicht mehr `a2f7c97`; jeder
+naechste Deploy muss `c15ce9d4` enthalten. Die Punkte 14 bis 20 aus Fabios Mail 27.11. sind alle gebaut und deployed
+(`docs/SHOPFLOOR_2026-10-07.md` 30). Fuer den Shopfloor gilt diese Uebergabe nicht mehr; Stand der uebrigen Themen siehe Wochen_Todo.
+SCMON/SUSG am 30.11. nur gelesen: laeuft ohne Fehler, 3,42 Mio. Records, 5 von 7 Scheiben (Kontrolle 03.12., Wochen_Todo 176).
+
 Stand: 2026-11-27 vormittags, Abschnitt 8 (ZD05-Ergebnis) nachgetragen um ~10:00, Abschnitt 6 (Vorlesen) ~10:30. Geschrieben von der Sitzung `trafagsalesexporter-aa` (Auftrag Ingo: „schreibe am Schluss md, ich starte
 Chat neu, bereite alles vor, Instruktion fuer weitere Arbeiten“). **Eine neue Sitzung liest zuerst diese Datei**, dann wie immer
 `CLAUDE.md`, `router.md`, `docs/AGENT_COORDINATION.md` (vor jeder Aenderung) und `docs/rag/LEARNINGS.md` (vor SAP/Deploy).
