@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -173,9 +174,10 @@ public static class ShopfloorMail
             "done" => "Ihr Eintrag wurde abgeschlossen",
             "status" => "Der Status Ihres Eintrags wurde geändert",
             "termin" => "Der Termin Ihres Eintrags wurde geändert",
+            "ueberfaellig" => "Der Zieltermin Ihres Eintrags ist überschritten",
             _ => "Bitte beachten Sie folgenden Eintrag"
         };
-        var subj = reason switch { "done" => "Erledigt", "status" => "Statuswechsel", "termin" => "Terminänderung", _ => "Zuständigkeit" };
+        var subj = reason switch { "done" => "Erledigt", "status" => "Statuswechsel", "termin" => "Terminänderung", "ueberfaellig" => "Zieltermin überschritten", _ => "Zuständigkeit" };
         var subject = shortTitle.Length > 0 ? $"[Shop-Floor] {subj}: {nr} – {shortTitle}" : $"[Shop-Floor] {subj}: {nr}";
         var link = baseUrl.Length > 0 ? $"{baseUrl.TrimEnd('/')}/#/m/{mod.Key}/{Uri.EscapeDataString(nr)}" : string.Empty;
         var rows = mod.Fields.Where(f => f.Type != "calc")
@@ -187,7 +189,8 @@ public static class ShopfloorMail
         html.Append("<div style=\"border-left:4px solid #E8531A;padding:2px 0 2px 12px;margin-bottom:14px\">");
         html.Append($"<div style=\"font-size:12px;color:#7D868F\">PPA Shop-Floor · {Esc(mod.Title)}</div>");
         html.Append($"<div style=\"font-size:18px;font-weight:600\">{Esc(nr)}{(shortTitle.Length > 0 ? " – " + Esc(shortTitle) : "")}</div></div>");
-        html.Append($"<p>{lead} (geändert von {Esc(user)}).</p>");
+        var von = reason == "ueberfaellig" ? string.Empty : $" (geändert von {user})";   // Zieltermin-Mail kommt vom Board selbst
+        html.Append($"<p>{lead}{Esc(von)}.</p>");
         html.Append("<table style=\"border-collapse:collapse;font-size:13px\">");
         foreach (var (label, value) in rows)
             html.Append($"<tr><td style=\"padding:3px 14px 3px 0;color:#7D868F;vertical-align:top\">{Esc(label)}</td><td style=\"padding:3px 0\">{Esc(value).Replace("\n", "<br>")}</td></tr>");
@@ -196,7 +199,7 @@ public static class ShopfloorMail
             html.Append($"<p style=\"margin-top:18px\"><a href=\"{Esc(link)}\" style=\"background:#E8531A;color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none\">Im Shop-Floor öffnen</a></p>");
         html.Append("<p style=\"font-size:12px;color:#7D868F;margin-top:20px\">Automatische Nachricht aus dem PPA Shop-Floor. Bitte nicht direkt antworten.</p></div>");
 
-        var text = $"{lead} (geändert von {user}).\n\n{nr} – {title}\n\n" +
+        var text = $"{lead}{von}.\n\n{nr} – {title}\n\n" +
                    string.Join("\n", rows.Select(x => $"{x.Label}: {x.Value}")) +
                    (link.Length > 0 ? $"\n\nÖffnen: {link}" : string.Empty);
         return (subject, html.ToString(), text);
@@ -283,6 +286,53 @@ public static class ShopfloorMail
             Now(), user, mod.Key, SfJson.PyStr(rec["nr"]), SfJson.Dump(rcpt), subject, html, text, status,
             noMail.Count > 0 ? "Keine E-Mail hinterlegt: " + string.Join(", ", noMail) : null, reason);
         return new JsonObject { ["id"] = id, ["to"] = rcpt.DeepClone(), ["subject"] = subject, ["status"] = status };
+    }
+
+    /// <summary>
+    /// Mail bei ueberschrittenem Zieltermin (Fabio 27.11.2026 Punkt 18), fuer jede Liste mit <c>ereignisse</c> „ueberfaellig“: je offenem
+    /// Eintrag und Zieltermin genau einmal an die Zustaendigen (<c>notify</c>), gemerkt in <c>mail_state</c>
+    /// (<c>ueberfaellig|Modul|Nr|Termin</c>; ein neuer Termin ergibt spaeter wieder eine Mail).
+    /// Beim allerersten Lauf je Liste werden alle schon ueberfaelligen Eintraege nur gemerkt, nicht gemeldet (sonst ginge beim
+    /// Einschalten ein Stapel alter Faelle hinaus). Die Mails landen wie alle anderen im Postausgang; versendet wird erst, wenn
+    /// <c>Shopfloor:Mail</c> bereit ist, und nur, was nach <c>SendenAb</c> kam.
+    /// </summary>
+    /// <returns>Anzahl neu in den Postausgang gelegter Mails.</returns>
+    public static int Ueberfaellig(SqliteConnection con, ShopfloorConfig cfg, string baseUrl, DateTime heute)
+    {
+        var tag = heute.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var people = (List<ShopfloorPerson>?)null;
+        var queued = 0;
+        foreach (var mod in cfg.ModuleList)
+        {
+            if (mod.Kind != "list" || string.IsNullOrEmpty(mod.DueField) || !cfg.NotifyRules.TryGetValue(mod.Key, out var rule)
+                || !rule.Will("ueberfaellig"))
+                continue;
+            var basisKey = "ueberfaellig_basis|" + mod.Key;
+            var erster = ShopfloorDb.QueryOne(con, "SELECT v FROM mail_state WHERE k=?", basisKey) is null;
+            foreach (var r in ShopfloorDb.Query(con, "SELECT nr, data FROM records WHERE module=? AND deleted=0", mod.Key))
+            {
+                var d = SfJson.ParseObject(r.Str("data"));
+                var due = SfJson.PyStr(SfJson.Get(d, mod.DueField!));
+                if (due.Length < 10 || string.CompareOrdinal(due[..10], tag) >= 0) continue;
+                if (!string.IsNullOrEmpty(mod.StatusField) && ClosedForMail(SfJson.Str(SfJson.Get(d, mod.StatusField!)), mod)) continue;
+                var nr = r.Str("nr") ?? string.Empty;
+                var key = $"ueberfaellig|{mod.Key}|{nr}|{due[..10]}";
+                if (ShopfloorDb.QueryOne(con, "SELECT v FROM mail_state WHERE k=?", key) is not null) continue;
+                ShopfloorDb.Exec(con, "INSERT OR REPLACE INTO mail_state(k,v) VALUES(?,?)", key, Now());
+                if (erster) continue;
+                people ??= People(con);
+                var hits = new List<ShopfloorPerson>();
+                foreach (var f in rule.Notify)
+                    foreach (var p in Resolve(SfJson.Str(SfJson.Get(d, f)), people).Hits)
+                        if (!hits.Any(h => h.Name == p.Name)) hits.Add(p);
+                if (hits.Count == 0) continue;
+                Enqueue(con, cfg, mod, new JsonObject { ["nr"] = nr, ["data"] = d }, hits, "ueberfaellig", "Shop-Floor", baseUrl);
+                queued++;
+            }
+            if (erster)
+                ShopfloorDb.Exec(con, "INSERT OR REPLACE INTO mail_state(k,v) VALUES(?,?)", basisKey, Now());
+        }
+        return queued;
     }
 
     public static JsonArray Outbox(SqliteConnection con, int limit = 200)

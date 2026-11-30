@@ -160,9 +160,27 @@ public sealed class ShopfloorMailSender : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         await Task.Delay(TimeSpan.FromSeconds(45), stoppingToken).ConfigureAwait(false);
+        var letztePruefung = DateTime.MinValue;
         while (!stoppingToken.IsCancellationRequested)
         {
             var o = _options.CurrentValue.Mail;
+            try
+            {
+                // Zieltermin ueberschritten (Fabio 27.11.2026 Punkt 18): stuendlich pruefen, auch bei ausgeschaltetem Versand
+                // (die Mails liegen dann nur im Protokoll und werden wegen SendenAb nie nachtraeglich verschickt)
+                if (DateTime.Now - letztePruefung >= TimeSpan.FromHours(1))
+                {
+                    letztePruefung = DateTime.Now;
+                    var store = _provider.Store;
+                    var n = store.Db.Write(con => ShopfloorMail.Ueberfaellig(con, store.Config, store.BaseUrl, DateTime.Today));
+                    if (n > 0)
+                        _logger.LogInformation("Shopfloor-Mail: {N} Mails wegen ueberschrittenem Zieltermin in den Postausgang gelegt.", n);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Shopfloor: Pruefung ueberschrittener Zieltermine fehlgeschlagen.");
+            }
             try
             {
                 if (o.Bereit)

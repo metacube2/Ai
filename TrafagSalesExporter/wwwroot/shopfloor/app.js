@@ -265,7 +265,8 @@ async function route() {
     if (!parts.length) await viewHome();
     else if (parts[0] === "m") {
       const m = S.mods[parts[1]]; if (!m) throw new Error("Modul nicht gefunden");
-      if (m.kind === "list") await viewList(m, parts[2]);
+      if (m.key === "gaeste") await viewGaeste(m);   // Fabio 27.11. Punkt 17: feste Zeilen statt Liste
+      else if (m.kind === "list") await viewList(m, parts[2]);
       else if (m.kind === "daily") await viewDaily(m);
       else if (m.key === "grafik") await viewGrafik();
       else if (m.key === "zd05") await viewZd05();
@@ -289,7 +290,8 @@ async function poll() {
     if (!p.length) await viewHome(true);
     else if (p[0] === "m" && S.mods[p[1]]) {
       const m = S.mods[p[1]];
-      if (m.kind === "list") { await loadRecords(m.key); renderListBody(m); }
+      if (m.key === "gaeste") { /* eigene Seite, kein Listenkoerper */ }
+      else if (m.kind === "list") { await loadRecords(m.key); renderListBody(m); }
       else if (m.kind === "daily") { await loadWeek(m); renderDailyGrid(m); }
     }
     updateNavCounts();
@@ -726,24 +728,31 @@ function srcTag(f, meta) {
   return "";
 }
 
-async function openRecord(m, rec) {
+/* opt (2026-11-30, Fabio 27.11. Punkte 17/18): preset = Vorbelegung eines neuen Eintrags, title = Titel des Dialogs,
+   after(r) = wird nach dem Speichern aufgerufen. Felder mit required_new sind nur beim Anlegen Pflicht (bestehende Einträge
+   ohne Wert bleiben bearbeitbar). Nach dem Speichern wird die Liste nur neu gezeichnet, wenn sie gerade offen ist. */
+function onList(m) { return !!(S.route && S.route[0] === "m" && S.route[1] === m.key && m.key !== "gaeste"); }
+const isReq = (f, isNew) => !!(f.required || (isNew && f.required_new));
+async function openRecord(m, rec, opt) {
+  opt = opt || {};
   const isNew = !rec;
   const data = rec ? rec.data : {};
   const init = {};
   if (isNew) m.fields.forEach(f => { if (f.default === "today") init[f.key] = todayIso(); else if (f.default === "user") init[f.key] = S.user; else if (f.default) init[f.key] = f.default; });
+  if (isNew && opt.preset) Object.assign(init, opt.preset);
   const vals = Object.assign({}, init, data);
   const computed = computeRecord(m, vals);
   const groups = groupFields(m.fields);
   const d = $("#drawer");
   d.innerHTML = `<div class="panel" role="document">
-    <div class="panel-head"><div style="flex:1"><h2>${isNew ? "Neuer Eintrag" : esc(rec.nr)}</h2>
+    <div class="panel-head"><div style="flex:1"><h2>${isNew ? esc(opt.title || "Neuer Eintrag") : esc(rec.nr)}</h2>
       <div class="meta">${esc(m.title)}${rec ? ` · zuletzt geändert ${esc(fmtDate(rec.updated_at))} ${esc((rec.updated_at || "").slice(11, 16))} von ${esc(rec.updated_by || "")}` : " · Nummer wird beim Speichern vergeben"}</div></div>
       <button class="icon-btn" data-close aria-label="Schliessen">✕</button></div>
     <form class="panel-body" id="recForm" autocomplete="off">
       ${groups.map(g => `<fieldset>${g.name ? `<legend>${esc(g.name)}</legend>` : ""}<div class="fgrid">${g.fields.map(f => {
         const id = "f_" + f.key; const wide = ["long", "flags"].includes(f.type);
         if (f.type === "calc") return `<div class="fld"><label>${esc(f.label)}</label><div class="calcval" data-calc="${f.key}">${esc(f.fmt === "date" ? fmtDate(computed[f.key]) : fmtNum(computed[f.key], f.digits))}</div></div>`;
-        return `<div class="fld ${wide ? "wide" : ""}"><label for="${id}">${esc(f.label)}${f.required ? ' <span class="req">*</span>' : ""}${f.unit ? ` <span class="muted">[${esc(f.unit)}]</span>` : ""}${srcTag(f, rec && rec.meta)}</label>${inputHtml(f, vals[f.key], id)}</div>`;
+        return `<div class="fld ${wide ? "wide" : ""}"><label for="${id}">${esc(f.label)}${isReq(f, isNew) ? ' <span class="req">*</span>' : ""}${f.unit ? ` <span class="muted">[${esc(f.unit)}]</span>` : ""}${srcTag(f, rec && rec.meta)}</label>${inputHtml(f, vals[f.key], id)}</div>`;
       }).join("")}</div></fieldset>`).join("")}
       ${KD_MODS.includes(m.key) ? '<div class="tvinfo" id="kdHint" hidden></div>' : ""}
       ${(S.cfg.notify_rules || {})[m.key] && (S.cfg.notify_rules[m.key].notify || []).length ? `<div class="notify-box" id="ntBox"></div>` : ""}
@@ -795,12 +804,12 @@ async function openRecord(m, rec) {
     $("#delBtn").onclick = async () => {
       if (!confirm(`${rec.nr} wirklich löschen? (bleibt in der Datenbank als gelöscht markiert)`)) return;
       await api("DELETE", "api/records/" + rec.id); S.dirty = false; closeDrawer(true); toast(`${rec.nr} gelöscht`);
-      await loadRecords(m.key); renderListBody(m); updateNavCounts();
+      await loadRecords(m.key); if (onList(m)) renderListBody(m); updateNavCounts(); if (opt.after) opt.after(null);
     };
   }
   async function save() {
     const vals = readForm(m, form);
-    const miss = m.fields.filter(f => f.required && (vals[f.key] == null || vals[f.key] === ""));
+    const miss = m.fields.filter(f => isReq(f, isNew) && (vals[f.key] == null || vals[f.key] === "" || (Array.isArray(vals[f.key]) && !vals[f.key].length)));
     if (miss.length) { toast("Bitte ausfüllen: " + miss.map(f => f.label).join(", "), true); form.querySelector(`[data-k="${miss[0].key}"]`).focus(); return; }
     let changes = vals;
     if (rec) { changes = {}; for (const [k, v] of Object.entries(vals)) if (JSON.stringify(v ?? null) !== JSON.stringify(rec.data[k] ?? null) && !(v == null && rec.data[k] === undefined) && !(Array.isArray(v) && !v.length && rec.data[k] === undefined)) changes[k] = v; }
@@ -815,7 +824,7 @@ async function openRecord(m, rec) {
       S.dirty = false; closeDrawer(true);
       const mails = (r.mails || []).flatMap(x => x.to.map(t => t.name));
       toast((isNew ? `${r.nr} angelegt` : `${r.nr} gespeichert`) + (mails.length ? ` · Mail an ${mails.join(", ")}` : ""));
-      await loadRecords(m.key); renderListBody(m); updateNavCounts();
+      await loadRecords(m.key); if (onList(m)) renderListBody(m); updateNavCounts(); if (opt.after) opt.after(r);
     } catch (e) { toast("Speichern fehlgeschlagen: " + e.message, true); $("#saveBtn").disabled = false; }
   }
 }
@@ -861,6 +870,7 @@ async function viewDaily(m) {
       <a class="btn" href="#/aenderungen?module=${m.key}" title="Alle Änderungen an den Tageswerten dieser Seite">Änderungen</a>
       <button class="btn" data-export="${m.key}">Export (CSV)</button></div>
     ${(m.fields || []).some(f => f.key === "ampel") ? '<div id="ampelBox"></div>' : ""}
+    ${spOn(m) ? '<div id="spBox"></div>' : ""}
     ${m.key === "verkauf" ? '<div id="goalBox"></div>' : ""}
     ${tvAutoOn(m) ? `<div id="tvInfo" class="tvinfo">${tvInfoHtml()}</div>` : ""}
     ${S.meeting ? mtgBoxHtml(m) : ""}
@@ -890,6 +900,7 @@ async function viewDaily(m) {
   renderDailyTrend(m);
   renderDailyChart(m);
   renderAmpel(m);
+  renderSpBox(m);
 }
 /* ---------------------------------------------------------------- PPD Terminverschiebungen aus Rückstandslisten (2026-11-01, Patch 04)
    tv_seh/tv_tr5/tv_tx/tv_dw = Summe «Menge im Rückstand» (menge_rs) aller offenen Positionen der Liste rs_<abteilung>.
@@ -973,17 +984,22 @@ async function renderAmpel(m) {
       const r = await api("POST", "api/daily", { module: m.key, day, changes }); toast("Status gespeichert"); renderAmpel(m);
       // Status oben = Zeilen «Status Bereich» in der Tabelle, auf allen Seiten gleich (Fabio 27.11. Punkt 14): Tabelle sofort nachführen
       if (S.daily[m.key] && r && r.data) { S.daily[m.key][day] = { data: r.data, meta: r.meta, updated_by: r.updated_by, updated_at: r.updated_at }; if (onModule(m)) renderDailyGrid(m, { noGoal: true }); }
+      return true;
     }
-    catch (e) { toast("Nicht gespeichert: " + e.message, true); }
+    catch (e) { toast("Nicht gespeichert: " + e.message, true); return false; }
   };
   // 2026-10-16: nochmals auf die heute gesetzte Farbe klicken entfernt den heutigen Status (vorher nicht loeschbar);
   // danach gilt wieder der letzte Status der Vortage. Eine Farbe aus einem Vortag wird mit dem Klick fuer heute bestaetigt.
   box.querySelectorAll("[data-amp]").forEach(b => {
     const setToday = a && a.day === day && a.ampel === b.dataset.amp;
     if (setToday) b.title = "Nochmals klicken entfernt den heutigen Status";
-    b.onclick = () => setToday
-      ? save({ ampel: null, ampel_pct: null, ampel_text: null })
-      : save({ ampel: b.dataset.amp, ampel_pct: num(parseNum($("#ampPct").value)), ampel_text: $("#ampTxt").value.trim() || null });
+    b.onclick = () => {
+      if (setToday) return save({ ampel: null, ampel_pct: null, ampel_text: null });
+      const txt = $("#ampTxt").value.trim();
+      // Punkt 18: orange/rot -> Pendenz der Abteilung (nur nach erfolgreichem Speichern)
+      return save({ ampel: b.dataset.amp, ampel_pct: num(parseNum($("#ampPct").value)), ampel_text: txt || null })
+        .then(ok => { if (ok) spCheck(m, b.dataset.amp, txt); });
+    };
   });
   $("#ampPct").onchange = e => save({ ampel_pct: e.target.value === "" ? null : parseNum(e.target.value) });
   $("#ampTxt").onchange = e => save({ ampel_text: e.target.value.trim() || null });
@@ -1082,6 +1098,88 @@ async function viewAenderungen(mode) {   // mode: leer = neu, "keep" = Filter be
 }
 /* Filter behalten (AE.f), Ergebnis neu laden */
 function aeReload() { return viewAenderungen("keep"); }
+
+/* ---------------------------------------------------------------- Freitag: Gäste (Fabio 27.11.2026 Punkt 17)
+   Je Gast (lists.gaeste: GFS, TRCZ, IT, Masterdata) eine feste Zeile mit Info, Datum und Eintrag durch. Wer das Meeting führt,
+   trägt während des Meetings ein; die Info wird jeden Freitag überschrieben, der Änderungsverlauf behält die alten Werte.
+   Daraus direkt eine Pendenz (Abteilung = Gast). Im Ablauf nur freitags, am Schluss nach dem Verkauf (Agenda friday: true). */
+async function viewGaeste(m) {
+  const recs = await loadRecords(m.key);
+  const gaeste = (S.cfg.lists && S.cfg.lists.gaeste) || [];
+  const recOf = g => recs.filter(r => r.data.gast === g).sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""))[0] || null;
+  const rows = gaeste.map(g => { const r = recOf(g); const d = r ? r.data : {};
+    return `<tr data-gast="${esc(g)}"><th>${esc(g)}</th>
+      <td><textarea class="field-in" rows="2" data-gk="info" placeholder="Info von ${esc(g)}">${esc(d.info || "")}</textarea></td>
+      <td><input class="field-in" type="date" data-gk="datum" value="${esc(d.datum || "")}" style="width:auto"></td>
+      <td><input class="field-in" data-gk="eintrag" value="${esc(d.eintrag || "")}" placeholder="${esc(S.user || "")}" style="width:110px"></td>
+      <td><button class="btn small" data-gp="${esc(g)}">Pendenz anlegen</button>${r ? ` <a class="btn small" href="#/aenderungen?module=gaeste" title="Frühere Einträge">Verlauf</a>` : ""}</td></tr>`; }).join("");
+  $("#view").innerHTML = `<div class="head"><div class="grow"><h1>${esc(m.title)}</h1>
+    <p class="lede">Am Freitag sind ${esc(gaeste.join(", "))} dabei; sie haben keinen Zugriff auf das Board. Wer das Meeting führt, trägt hier ein. Gespeichert wird beim Verlassen des Feldes; Datum und „Eintrag durch“ werden dabei gesetzt, wenn sie leer sind.</p></div></div>
+    <div class="tbl-wrap"><table class="gaeste"><thead><tr><th>Gast</th><th>Info</th><th>Datum</th><th>Eintrag durch</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  document.querySelectorAll("[data-gk]").forEach(el => el.addEventListener("change", async () => {
+    const tr = el.closest("tr"); const g = tr.dataset.gast; const r = recOf(g);
+    const changes = { [el.dataset.gk]: el.value.trim() || null };
+    if (el.dataset.gk === "info") {
+      const dEl = tr.querySelector('[data-gk="datum"]'), eEl = tr.querySelector('[data-gk="eintrag"]');
+      if (!dEl.value || dEl.value < todayIso()) { changes.datum = todayIso(); dEl.value = todayIso(); }
+      if (!eEl.value.trim()) { changes.eintrag = S.user || null; eEl.value = S.user || ""; }
+    }
+    if (!r) changes.gast = g;
+    try { await api("POST", "api/records", { module: m.key, id: r ? r.id : null, changes, notify: false }); toast(`${g} gespeichert`); if (S.route && S.route[1] === m.key) viewGaeste(m); }
+    catch (e) { toast("Nicht gespeichert: " + e.message, true); }
+  }));
+  document.querySelectorAll("[data-gp]").forEach(b => b.onclick = () => {
+    const g = b.dataset.gp; const tr = b.closest("tr"); const info = tr.querySelector('[data-gk="info"]').value.trim();
+    openRecord(S.mods.pendenzen, null, { preset: { abteilung: g, beschreibung: info }, title: `Pendenz aus Freitag: ${g}` });
+  });
+}
+
+/* ---------------------------------------------------------------- Pendenz aus dem Status (Fabio 27.11.2026 Punkt 18)
+   Ampel orange oder rot (status_pendenz.ausloeser): gibt es zu dieser Seite noch keine offene, verknüpfte Pendenz
+   (status_ref = Seite), öffnet sich der Dialog „Pendenz anlegen“ mit Beschreibung aus der Status-Bemerkung. Steht das Thema am
+   nächsten Tag wieder oben, wird keine neue angelegt, die offene bleibt verknüpft. Unter dem Status stehen alle offenen
+   Pendenzen der Abteilung (status_pendenz.abteilung); rot: Zieltermin überschritten oder nachhaltige Lösung noch offen. */
+function spCfg() { return S.cfg.status_pendenz || null; }
+function spOn(m) { const c = spCfg(); return !!(c && c.abteilung && c.abteilung[m.key] && S.mods.pendenzen); }
+function spNamen(m) { const c = spCfg(); return ((c && c.abteilung && c.abteilung[m.key]) || []).map(x => String(x).toLowerCase()); }
+function spMatch(m, r) {
+  const a = r.data.abteilung; const vals = (Array.isArray(a) ? a : String(a || "").split(",")).map(x => String(x).trim().toLowerCase()).filter(Boolean);
+  const n = spNamen(m); return r.data.status_ref === m.key || vals.some(v => n.includes(v));
+}
+const spLangOffen = r => { const v = String(r.data.massnahme_lang || "").trim().toLowerCase(); return !v || v === "offen"; };
+async function spCheck(m, farbe, text) {
+  const c = spCfg(); if (!c || !spOn(m) || !(c.ausloeser || []).includes(farbe)) return;
+  const pm = S.mods.pendenzen; let recs = [];
+  try { recs = await loadRecords(pm.key); } catch (e) { return; }
+  const offen = recs.filter(r => isOpenRec(pm, r) && r.data.status_ref === m.key);
+  if (offen.length) { toast(`Status ${AMPEL[farbe] ? AMPEL[farbe].lab : farbe}: offene Pendenz ${offen[0].nr} ist verknüpft`); renderSpBox(m); return; }
+  if (!(S.route && S.route[1] === m.key)) return;
+  openRecord(pm, null, {
+    preset: { abteilung: (c.abteilung[m.key] || [m.short])[0], beschreibung: text || "", status_ref: m.key },
+    title: `Pendenz aus Status ${m.short} (${AMPEL[farbe] ? AMPEL[farbe].lab : farbe})`,
+    after: () => renderSpBox(m)
+  });
+}
+async function renderSpBox(m) {
+  const box = $("#spBox"); if (!box || !spOn(m)) return;
+  const pm = S.mods.pendenzen; let recs = [];
+  try { recs = await loadRecords(pm.key); } catch (e) { box.innerHTML = ""; return; }
+  if (!(S.route && S.route[1] === m.key)) return;
+  const today = todayIso();
+  const list = recs.filter(r => isOpenRec(pm, r) && spMatch(m, r)).sort((a, b) => (dueOf(pm, a) || "9999").localeCompare(dueOf(pm, b) || "9999"));
+  const rot = list.filter(r => isOverdue(pm, r, today) || spLangOffen(r)).length;
+  const rows = list.map(r => { const d = r.data; const od = isOverdue(pm, r, today); const lang = spLangOffen(r);
+    return `<tr class="${od || lang ? "sp-rot" : ""}" data-spnr="${esc(r.nr)}"><td><a href="#/m/pendenzen/${encodeURIComponent(r.nr)}">${esc(r.nr)}</a>${d.status_ref === m.key ? ' <span class="pill info" title="Aus dem Status dieser Seite angelegt">Status</span>' : ""}</td>
+      <td>${esc(d.beschreibung || "")}</td><td>${esc(d.massnahme || "–")}</td><td>${lang ? '<b class="mv-bad">offen</b>' : esc(d.massnahme_lang)}</td>
+      <td>${esc(d.verantwortlich || "–")}</td><td class="${od ? "mv-bad" : ""}">${d.zieltermin ? esc(fmtDate(d.zieltermin)) : "–"}${od ? " · überfällig" : ""}</td></tr>`; }).join("");
+  box.innerHTML = `<div class="sp-card"><div class="ampel-head"><b>Offene Pendenzen ${esc(m.short)}</b><span class="muted">${list.length} offen${rot ? ` · <b class="mv-bad">${rot} rot</b>` : ""}</span>
+    <button class="btn small" id="spNew">Pendenz anlegen</button></div>
+    ${list.length ? `<div class="tbl-wrap"><table class="sp"><thead><tr><th>Nr.</th><th>Beschreibung</th><th>Sofortmassnahme</th><th>Nachhaltige Lösung</th><th>Verantwortlich</th><th>Zieltermin</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : '<p class="muted" style="margin:6px 0 0">Keine offenen Pendenzen für diese Abteilung.</p>'}
+    <p class="muted" style="font-size:12px;margin:6px 0 0">Rot: Zieltermin überschritten oder nachhaltige Lösung noch offen. Bei Status Orange oder Rot schlägt das Board eine Pendenz vor.</p></div>`;
+  $("#spNew").onclick = () => openRecord(pm, null, { preset: { abteilung: (spCfg().abteilung[m.key] || [m.short])[0], status_ref: m.key }, title: `Pendenz ${m.short}`, after: () => renderSpBox(m) });
+  box.querySelectorAll("[data-spnr]").forEach(tr => { const a = tr.querySelector("a"); if (a) a.onclick = e => { e.preventDefault(); const r = recs.find(x => x.nr === tr.dataset.spnr); if (r) openRecord(pm, r, { after: () => renderSpBox(m) }); }; });
+}
 
 /* ---------------------------------------------------------------- Lieferzeiten-Übersicht (2026-10-15)
    Alle Felder lz_* der Abteilungen: aktueller Wert, Zielwert (Feldattribut «ziel» in shopfloor_config.json),
@@ -1347,6 +1445,7 @@ async function saveCell(m, el) {
     if (f.type === "num" && typeof v === "number") el.value = fmtNum(v);
     td.classList.add("saved"); setTimeout(() => td.classList.remove("saved"), 1500);
     if (/^ampel/.test(f.key)) renderAmpel(m);   // Zeile «Status Bereich» geändert: Statuskarte oben nachführen (Punkt 14)
+    if (f.key === "ampel" && day === todayIso()) spCheck(m, v, (r.data || {}).ampel_text || "");   // Punkt 18
     // berechnete Felder dieser Spalte nachführen
     const comp = computeRecord(m, r.data, { module: m.key, day });
     const col = [...el.closest("tr").children].indexOf(td);

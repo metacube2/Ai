@@ -215,7 +215,7 @@ public sealed class ShopfloorNotifyRule
     public List<string> Ereignisse { get; init; } = [.. StandardEreignisse];
 
     public static readonly string[] StandardEreignisse = ["neu", "zust", "done"];
-    public static readonly string[] AlleEreignisse = ["neu", "zust", "done", "status", "termin"];
+    public static readonly string[] AlleEreignisse = ["neu", "zust", "done", "status", "termin", "ueberfaellig"];
 
     public bool Will(string ereignis) => Ereignisse.Contains(ereignis, StringComparer.Ordinal);
 }

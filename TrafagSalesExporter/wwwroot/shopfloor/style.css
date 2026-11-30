@@ -552,3 +552,8 @@ td.locked .out::after{content:" \1F512";font-size:10px;opacity:.55}
 /* Seite Aenderungen (Fabio 27.11.2026 Punkt 15) */
 table.ae td{vertical-align:top} table.ae td.nowrap{white-space:nowrap}
 table.ae tr.ae-del td{background:var(--alarm-soft)}
+/* Freitag: Gaeste und offene Pendenzen unter dem Status (Fabio 27.11.2026 Punkte 17 und 18) */
+table.gaeste th{text-align:left;white-space:nowrap} table.gaeste td{vertical-align:top} table.gaeste textarea{min-width:260px;width:100%}
+.sp-card{border:1px solid var(--line,rgba(127,127,127,.25));border-radius:var(--r-s,8px);padding:10px 12px;margin:10px 0}
+.sp-card .ampel-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .sp-card .ampel-head .btn{margin-left:auto}
+table.sp tr.sp-rot td{background:var(--alarm-soft)} table.sp td{vertical-align:top}

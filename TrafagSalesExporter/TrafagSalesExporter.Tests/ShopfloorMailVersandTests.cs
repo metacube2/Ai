@@ -132,8 +132,12 @@ public class ShopfloorMailVersandTests
     [Fact]
     public void Ohne_Eintrag_Gilt_Neu_Zust_Done_Wie_Bisher()
     {
+        // Ohne Eintrag „ereignisse“ gelten neu, zust, done (ShopfloorNotifyRule.StandardEreignisse)
+        var ohne = ShopfloorConfig.FromJson("""{"modules":[],"notify_rules":{"pendenzen":{"notify":["verantwortlich"]}}}""").NotifyRules["pendenzen"];
+        Assert.Equal(new[] { "neu", "zust", "done" }, ohne.Ereignisse);
+        // Pendenzen seit Fabio 27.11.2026 Punkt 18: dazu die Mail bei ueberschrittenem Zieltermin, weiter ohne Status- und Terminmail
         var rule = ShopfloorConfig.Load(Path.Combine(ShopfloorTestEnv.ShopfloorDir, "shopfloor_config.json")).NotifyRules["pendenzen"];
-        Assert.Equal(new[] { "neu", "zust", "done" }, rule.Ereignisse);
+        Assert.Equal(new[] { "neu", "zust", "done", "ueberfaellig" }, rule.Ereignisse);
     }
 
     [Fact]

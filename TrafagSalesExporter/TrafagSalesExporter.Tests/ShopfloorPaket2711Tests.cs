@@ -227,6 +227,114 @@ public class ShopfloorPaket2711Tests
         Assert.Contains("api/history/all?", js);
     }
 
+    // ---------------------------------------------------------------- Punkt 17: Freitag: Gaeste
+
+    [Fact]
+    public void Punkt17_Gaesteseite_Freitags_Am_Schluss_Und_Abteilungen_Ergaenzt()
+    {
+        var cfg = Cfg();
+        var root = JsonNode.Parse(cfg.RawJson)!.AsObject();
+        Assert.Equal(new[] { "GFS", "TRCZ", "IT", "Masterdata" }, root["lists"]!["gaeste"]!.AsArray().Select(x => (string)x!).ToArray());
+        var abt = root["lists"]!["abteilung"]!.AsArray().Select(x => (string)x!).ToList();
+        foreach (var a in new[] { "GFS", "TRCZ", "IT", "Masterdata", "CZ" })
+            Assert.Contains(a, abt);
+        Assert.Equal("list", cfg.Modules["gaeste"].Kind);
+        Assert.Equal(new[] { "gast", "info", "datum", "eintrag" }, cfg.Modules["gaeste"].Fields.Select(f => f.Key).ToArray());
+        var agenda = (root["agenda"] as JsonArray)!.OfType<JsonObject>().ToList();
+        var letzte = agenda[^1];
+        Assert.Equal("gaeste", (string)letzte["module"]!);
+        Assert.True(Flag(letzte, "friday"));
+        Assert.True(ImAblauf(letzte));
+        Assert.Equal("verkauf", (string)agenda[^2]["module"]!);
+    }
+
+    [Fact]
+    public void Punkt17_Gast_Zeile_Wird_Gespeichert_Und_Ueberschrieben()
+    {
+        using var env = new ShopfloorTestEnv();
+        var neu = env.Store.PostRecord(ShopfloorTestEnv.Obj("""{"module":"gaeste","changes":{"gast":"TRCZ","info":"Lieferung KW 49","datum":"2026-11-27"}}"""), "koi");
+        var id = (long)neu["id"]!;
+        env.Store.PostRecord(ShopfloorTestEnv.Obj($$$"""{"module":"gaeste","id":{{{id}}},"changes":{"info":"KW 50 ok","datum":"2026-12-04"}}"""), "koi");
+        var rows = env.Write(con => ShopfloorDb.Query(con, "SELECT data FROM records WHERE module='gaeste'"));
+        Assert.Single(rows);
+        Assert.Contains("KW 50 ok", rows[0].Str("data"));
+        var hist = env.Write(con => ShopfloorDb.Query(con, "SELECT changes FROM history WHERE module='gaeste'"));
+        Assert.Equal(2, hist.Count);   // alte Info bleibt im Verlauf
+    }
+
+    // ---------------------------------------------------------------- Punkt 18: Pendenz aus dem Status
+
+    [Fact]
+    public void Punkt18_Pendenzen_Felder_Und_Zuordnung_Der_Tagesseiten()
+    {
+        var cfg = Cfg();
+        var p = cfg.Modules["pendenzen"];
+        Assert.Equal("Sofortmassnahme (kurzfristig)", p.Fields.Single(f => f.Key == "massnahme").Label);
+        Assert.Equal("I", p.Fields.Single(f => f.Key == "massnahme").Col);   // Excel ordnet ueber die Spalte zu, nicht ueber den Text
+        Assert.Contains(p.Fields, f => f.Key == "massnahme_lang" && f.Label == "Nachhaltige Lösung (langfristig)" && f.Col is null);
+        Assert.Contains(p.Fields, f => f.Key == "status_ref");
+        var root = JsonNode.Parse(cfg.RawJson)!.AsObject();
+        var felder = root["modules"]!.AsArray().OfType<JsonObject>().Single(m => (string)m["key"]! == "pendenzen")["fields"]!.AsArray().OfType<JsonObject>().ToList();
+        foreach (var k in new[] { "verantwortlich", "zieltermin" })
+        {
+            var f = felder.Single(x => (string)x["key"]! == k);
+            Assert.True(Flag(f, "required_new"));   // Pflicht beim Anlegen, nicht fuer Import und alte Eintraege
+            Assert.False(Flag(f, "required"));
+        }
+        var sp = root["status_pendenz"]!.AsObject();
+        Assert.Equal(new[] { "orange", "rot" }, sp["ausloeser"]!.AsArray().Select(x => (string)x!).ToArray());
+        foreach (var kv in sp["abteilung"]!.AsObject())
+        {
+            Assert.True(cfg.Modules.ContainsKey(kv.Key), kv.Key);
+            if (kv.Key != "zd05") Assert.Contains(cfg.Modules[kv.Key].Fields, f => f.Key == "ampel");
+        }
+        Assert.Contains("ueberfaellig", cfg.NotifyRules["pendenzen"].Ereignisse);
+        Assert.Contains("neu", cfg.NotifyRules["pendenzen"].Ereignisse);
+        Assert.Contains("done", cfg.NotifyRules["pendenzen"].Ereignisse);
+    }
+
+    private static void Pendenz(Microsoft.Data.Sqlite.SqliteConnection con, string nr, string ziel, string status, string verantwortlich = "Marco Widmer")
+        => ShopfloorDb.Exec(con, "INSERT INTO records(module,nr,data) VALUES(?,?,?)", "pendenzen", nr,
+            $$"""{"beschreibung":"Thema {{nr}}","verantwortlich":"{{verantwortlich}}","zieltermin":"{{ziel}}","status":"{{status}}"}""");
+
+    [Fact]
+    public void Punkt18_Mail_Bei_Ueberschrittenem_Zieltermin_Einmal_Und_Ohne_Altlast()
+    {
+        using var env = new ShopfloorTestEnv();
+        var cfg = env.Store.Config;
+        env.Write(con =>
+        {
+            ShopfloorMail.SavePeople(con, [ShopfloorTestEnv.Obj("""{"name":"Marco Widmer","kuerzel":"wid","email":"marco@example.test"}""")]);
+            Pendenz(con, "SFP-26-001", "2026-11-20", "offen");      // schon ueberfaellig beim ersten Lauf: nur gemerkt
+            Pendenz(con, "SFP-26-002", "2026-12-05", "offen");
+            Pendenz(con, "SFP-26-003", "2026-11-20", "erledigt");   // abgeschlossen: nie
+            return true;
+        });
+        Assert.Equal(0, env.Write(con => ShopfloorMail.Ueberfaellig(con, cfg, "", new DateTime(2026, 11, 30))));
+        Assert.Equal(0, env.Write(con => ShopfloorMail.Ueberfaellig(con, cfg, "", new DateTime(2026, 12, 5))));   // Termin heute: noch nicht
+        Assert.Equal(1, env.Write(con => ShopfloorMail.Ueberfaellig(con, cfg, "", new DateTime(2026, 12, 6))));
+        Assert.Equal(0, env.Write(con => ShopfloorMail.Ueberfaellig(con, cfg, "", new DateTime(2026, 12, 7))));   // einmal je Termin
+        // neuer Zieltermin, wieder ueberschritten -> wieder eine Mail
+        env.Write(con => ShopfloorDb.Exec(con, "UPDATE records SET data=replace(data,'2026-12-05','2026-12-10') WHERE nr='SFP-26-002'"));
+        Assert.Equal(1, env.Write(con => ShopfloorMail.Ueberfaellig(con, cfg, "", new DateTime(2026, 12, 11))));
+        var mails = env.Write(con => ShopfloorDb.Query(con, "SELECT ref, reason, subject, text FROM mail_outbox"));
+        Assert.Equal(2, mails.Count);
+        Assert.All(mails, m => Assert.Equal("SFP-26-002", m.Str("ref")));
+        Assert.All(mails, m => Assert.Equal("ueberfaellig", m.Str("reason")));
+        Assert.Contains("Zieltermin überschritten", mails[0].Str("subject"));
+        Assert.DoesNotContain("geändert von", mails[0].Str("text"));
+    }
+
+    [Fact]
+    public void Punkt17_18_Board_Hat_Gaesteseite_Und_Pendenz_Aus_Status()
+    {
+        var js = File.ReadAllText(Path.Combine(ShopfloorTestEnv.ProjectRoot, "wwwroot", "shopfloor", "app.js"));
+        Assert.Contains("if (m.key === \"gaeste\") await viewGaeste(m);", js);
+        Assert.Contains("async function spCheck(m, farbe, text)", js);
+        Assert.Contains("isReq(f, isNew)", js);
+        Assert.Contains("<div id=\"spBox\"></div>", js);
+    }
+
     // ---------------------------------------------------------------- Punkt 14: Status Bereich auf allen Tagesseiten
 
     [Fact]

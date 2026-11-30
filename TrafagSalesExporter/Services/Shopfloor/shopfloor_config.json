@@ -361,9 +361,15 @@
     },
     {
      "key": "massnahme",
-     "label": "Massnahme",
+     "label": "Sofortmassnahme (kurzfristig)",
      "type": "long",
      "col": "I",
+     "list": true
+    },
+    {
+     "key": "massnahme_lang",
+     "label": "Nachhaltige Lösung (langfristig)",
+     "type": "long",
      "list": true
     },
     {
@@ -371,7 +377,8 @@
      "label": "Verantwortlicher",
      "type": "text",
      "col": "J",
-     "list": true
+     "list": true,
+     "required_new": true
     },
     {
      "key": "zustaendig",
@@ -390,7 +397,8 @@
      "label": "Zieltermin",
      "type": "date",
      "col": "M",
-     "list": true
+     "list": true,
+     "required_new": true
     },
     {
      "key": "status",
@@ -407,6 +415,11 @@
      "label": "Datum Abschluss",
      "type": "date",
      "col": "O"
+    },
+    {
+     "key": "status_ref",
+     "label": "Aus Status von (Seite)",
+     "type": "text"
     }
    ]
   },
@@ -5018,6 +5031,43 @@
      "group": "Status Bereich"
     }
    ]
+  },
+  {
+   "key": "gaeste",
+   "kind": "list",
+   "title": "Freitag: Gäste",
+   "short": "Gäste",
+   "id_format": "GAST-{n:03}",
+   "date_field": "datum",
+   "_hinweis": "Fabio 27.11.2026 Punkt 17: je Gast (lists.gaeste) eine feste Zeile, Info je Freitag ueberschreiben (Verlauf behaelt die alten Werte); eigene Seite #/m/gaeste",
+   "fields": [
+    {
+     "key": "gast",
+     "label": "Gast",
+     "type": "select",
+     "opts": "gaeste",
+     "list": true
+    },
+    {
+     "key": "info",
+     "label": "Info",
+     "type": "long",
+     "list": true
+    },
+    {
+     "key": "datum",
+     "label": "Datum",
+     "type": "date",
+     "list": true
+    },
+    {
+     "key": "eintrag",
+     "label": "Eintrag durch",
+     "type": "text",
+     "default": "user",
+     "list": true
+    }
+   ]
   }
  ],
  "meeting_modus": {
@@ -5125,6 +5175,9 @@
    "Q / MQS",
    "Entwicklung",
    "IT",
+   "GFS",
+   "TRCZ",
+   "Masterdata",
    "Diverse"
   ],
   "abgleich": [
@@ -5278,6 +5331,12 @@
    "grün",
    "orange",
    "rot"
+  ],
+  "gaeste": [
+   "GFS",
+   "TRCZ",
+   "IT",
+   "Masterdata"
   ]
  },
  "agenda": [
@@ -5411,6 +5470,12 @@
    "label": "11. Verkauf",
    "module": "verkauf",
    "must": true
+  },
+  {
+   "label": "12. Freitag: Gäste",
+   "module": "gaeste",
+   "must": false,
+   "friday": true
   }
  ],
  "participants": {
@@ -5485,7 +5550,13 @@
    "notify_done": [
     "eintrag"
    ],
-   "title": "beschreibung"
+   "title": "beschreibung",
+   "ereignisse": [
+    "neu",
+    "zust",
+    "done",
+    "ueberfaellig"
+   ]
   },
   "ea": {
    "notify": [
@@ -5547,6 +5618,44 @@
    ],
    "notify_done": [],
    "title": "kunde"
+  }
+ },
+ "status_pendenz": {
+  "_hinweis": "Fabio 27.11.2026 Punkt 18: Ampel orange/rot -> Pendenz der Abteilung. abteilung = Werte von Betroffene Abteilung je Tagesseite (Vergleich ohne Gross/Klein, mehrere Abteilungen mit Komma getrennt). Gleiches Thema = offene Pendenz mit status_ref dieser Seite.",
+  "ausloeser": [
+   "orange",
+   "rot"
+  ],
+  "abteilung": {
+   "seh": [
+    "SEH",
+    "Sensoren"
+   ],
+   "tr5": [
+    "TR5"
+   ],
+   "tx": [
+    "TX",
+    "TX-Linie"
+   ],
+   "dw": [
+    "DW"
+   ],
+   "ppd": [
+    "PPD"
+   ],
+   "logistik": [
+    "Logistik"
+   ],
+   "unterhalt": [
+    "Unterhalt"
+   ],
+   "verkauf": [
+    "Verkauf"
+   ],
+   "zd05": [
+    "Einkauf"
+   ]
   }
  }
 }
