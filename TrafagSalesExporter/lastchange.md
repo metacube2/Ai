@@ -1,5 +1,13 @@
 # Last Change
 
+## 2026-11-30 14:30: Shopfloor Welle C deployed (`c15ce9d4`), Mail Fabio 27.11. komplett
+
+- Punkt 17 Seite „Freitag: Gaeste“ (GFS, TRCZ, IT, Masterdata, freitags am Schluss, Pendenz mit Abteilung = Gast), Punkt 18 Pendenz
+  aus Status (orange/rot oeffnet den Dialog, eine offene Pendenz je Seite, Kasten offene Pendenzen unter dem Status, Pflicht beim Anlegen,
+  Mail bei ueberschrittenem Zieltermin vorbereitet). Handbuch Kapitel 10 live. Tests 1'952, bitgleich, Node-Durchlauf ohne Fehler.
+- Werkzeug `Tools/ShopfloorPruefung/` (Cache-Version setzen, Board in Node mit Produktivdaten durchspielen). LEARNINGS 30.11.
+- Offen: Anhang der Mail 30.11., Mail an Fabio, Blick im Browser, TRCZ/CZ.
+
 ## 2026-11-30 14:00: Shopfloor Mail Fabio 27.11., Welle A und B deployed (`2016d4a0`, `3e899154`)
 
 - Anlass: Fabio 30.11. „Pakete vom Freitag nicht drauf“ (am 27.11. war nur Punkt 12 gebaut). Auftrag Ingo „ja mache alles“.
