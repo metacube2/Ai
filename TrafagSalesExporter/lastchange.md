@@ -1,19 +1,24 @@
 # Last Change
 
-## 2026-11-30 15:00: Shopfloor Mailversand vorbereitet (`3120c8ea`), Befund Beschaffungsart Werk 1200
+## 2026-11-30 14:50: Shopfloor Punkt 13 Radar je Stichtag deployed (`d79eac7a`)
+
+- Radar wird am Monatsletzten ab 18 Uhr festgehalten (fehlender Vormonat nachgeholt), Knopf „Stand heute festhalten“, Verlauf unter dem
+  Radar. Erster Stand heute ab 18 Uhr. Uhrzeiten des Tages in der Doku berichtigt (waren geschaetzt).
+
+## 2026-11-30 14:39: Shopfloor Mailversand vorbereitet (`3120c8ea`), Befund Beschaffungsart Werk 1200
 
 - Mail Alex (ICT): Absender `shopfloor_CH@trafag.com`, Exchange Online 587 mit Anmeldung. Werte ohne Passwort deployed, Modus aus;
   Passwort setzt Ingo auf dem Server, dann Testmail. Zieltermin-Mail zaehlt storniert/abgesagt als abgeschlossen.
 - Werk 1200 (Mail Fabio 30.11.): Beschaffungsart X kommt aus der Materialart (T134), Vorlage greift nur mit Vorlagewerk; nur T76 gelesen,
   `saptasks/tmvfu_werk1200/BESKZ_BEFUND_2026-11-30.md`, NOTES 8, Wochen_Todo 179.
 
-## 2026-11-30 14:30: Shopfloor Welle C deployed (`c15ce9d4`), Mail Fabio 27.11. komplett
+## 2026-11-30 14:12: Shopfloor Welle C deployed (`c15ce9d4`), Mail Fabio 27.11. komplett
 
 - Punkt 17 Seite „Freitag: Gaeste“ (GFS, TRCZ, IT, Masterdata, freitags am Schluss, Pendenz mit Abteilung = Gast), Punkt 18 Pendenz
   aus Status (orange/rot oeffnet den Dialog, eine offene Pendenz je Seite, Kasten offene Pendenzen unter dem Status, Pflicht beim Anlegen,
   Mail bei ueberschrittenem Zieltermin vorbereitet). Handbuch Kapitel 10 live. Tests 1'952, bitgleich, Node-Durchlauf ohne Fehler.
 - Werkzeug `Tools/ShopfloorPruefung/` (Cache-Version setzen, Board in Node mit Produktivdaten durchspielen). LEARNINGS 30.11.
-- Offen: Mail an Fabio, TRCZ/CZ. Nachtrag 14:25: Anhang 30.11. bytegleich mit dem 27.11., Board im Arbeits-Chrome angesehen, alles wie gebaut.
+- Offen: Mail an Fabio, TRCZ/CZ. Nachtrag 14:21: Anhang 30.11. bytegleich mit dem 27.11., Board im Arbeits-Chrome angesehen, alles wie gebaut.
 
 ## 2026-11-30 14:00: Shopfloor Mail Fabio 27.11., Welle A und B deployed (`2016d4a0`, `3e899154`)
 

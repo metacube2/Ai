@@ -1,4 +1,4 @@
-# Operations (Shopfloor), Grundstand 2026-10-07, nachgefuehrt bis 2026-11-30 15:00 (Abschnitt 30: Mailversand vorbereitet, `3120c8ea`, Modus aus); davor 2026-11-30 14:30 (Abschnitt 30: Punkte 14 bis 20 aus der Mail Fabio 27.11. deployed, `2016d4a0`, `3e899154`, `c15ce9d4`); davor 2026-11-30 14:00 (Abschnitt 30: 14, 15, 16, 19, 20 deployed, 17 und 18 in Arbeit); davor 2026-11-27 16:00 (Abschnitt 29: ZD05 Disponenten 001–006 und FA als Zugang produktiv, deployed `76615393`); davor 2026-11-27 (Abschnitt 8: `ShopZd05Set` ist nicht die Logik von ZD05, Befund `saptasks/shopfloor_sap/ZD05_ANALYSE_2026-11-27.md`); davor bis 2026-11-26 (Abschnitt 28.10: Mail Fabio 26.11., TV MTS entfernt, Meeting-Modus nur Abweichungen, Mailversand mit Schalter aus, Welle 2 und Punkt 9 in T76 in Arbeit); davor bis 2026-11-25 12:30 (Abschnitt 28.9: Antwort Fabio 25.11. mit Entscheiden E1 bis E3 und Freigabe Meeting-Modus; davor 06:50, Abschnitt 28: Paket Fabio 24.11., Welle 1 deployed `d8e74d2`: Kommunikation Einkauf und Offene K-Auf entfernt, Materialverfuegbarkeit je KW, Radar Verzug Einkauf/GFS); davor bis 2026-11-20 12:55 (27.6: Patch 10 Forecast Suche/Filter deployed `e3248a4`); davor bis 2026-11-19 10:12 (Abschnitt 27: Paket Fabio 19.11., deployed `591c96c`; 27.5 Fabios Antwort und Entscheide); davor bis 2026-11-17 abends (Abschnitt 26: Entscheide Fabio 17.11., AE TX = SAP, Rueckstandslisten Excel gegen Board gemessen, Plan Paket B/C; Abschnitt 25: Ergaenzung Fabio 17.11., Schnittstellen-Seite, TX-Mengen aus dem MES, Rueckstandslisten geprueft; Abschnitt 24: CO-PA und Arbeitsplatzfilter M* ein; Abschnitt 23: Layoutfilter eingeschaltet; Abschnitt 22: Paket Fabio 13.11.)
+# Operations (Shopfloor), Grundstand 2026-10-07, nachgefuehrt bis 2026-11-30 14:50 (Abschnitt 30: Punkt 13 Radar je Stichtag deployed, `d79eac7a`); davor 2026-11-30 14:39 (Abschnitt 30: Mailversand vorbereitet, `3120c8ea`, Modus aus); davor 2026-11-30 14:12 (Abschnitt 30: Punkte 14 bis 20 aus der Mail Fabio 27.11. deployed, `2016d4a0`, `3e899154`, `c15ce9d4`); davor 2026-11-30 14:00 (Abschnitt 30: 14, 15, 16, 19, 20 deployed, 17 und 18 in Arbeit); davor 2026-11-27 16:00 (Abschnitt 29: ZD05 Disponenten 001–006 und FA als Zugang produktiv, deployed `76615393`); davor 2026-11-27 (Abschnitt 8: `ShopZd05Set` ist nicht die Logik von ZD05, Befund `saptasks/shopfloor_sap/ZD05_ANALYSE_2026-11-27.md`); davor bis 2026-11-26 (Abschnitt 28.10: Mail Fabio 26.11., TV MTS entfernt, Meeting-Modus nur Abweichungen, Mailversand mit Schalter aus, Welle 2 und Punkt 9 in T76 in Arbeit); davor bis 2026-11-25 12:30 (Abschnitt 28.9: Antwort Fabio 25.11. mit Entscheiden E1 bis E3 und Freigabe Meeting-Modus; davor 06:50, Abschnitt 28: Paket Fabio 24.11., Welle 1 deployed `d8e74d2`: Kommunikation Einkauf und Offene K-Auf entfernt, Materialverfuegbarkeit je KW, Radar Verzug Einkauf/GFS); davor bis 2026-11-20 12:55 (27.6: Patch 10 Forecast Suche/Filter deployed `e3248a4`); davor bis 2026-11-19 10:12 (Abschnitt 27: Paket Fabio 19.11., deployed `591c96c`; 27.5 Fabios Antwort und Entscheide); davor bis 2026-11-17 abends (Abschnitt 26: Entscheide Fabio 17.11., AE TX = SAP, Rueckstandslisten Excel gegen Board gemessen, Plan Paket B/C; Abschnitt 25: Ergaenzung Fabio 17.11., Schnittstellen-Seite, TX-Mengen aus dem MES, Rueckstandslisten geprueft; Abschnitt 24: CO-PA und Arbeitsplatzfilter M* ein; Abschnitt 23: Layoutfilter eingeschaltet; Abschnitt 22: Paket Fabio 13.11.)
 
 *Titel am 2026-11-12 (Doku-Pruefung) ergaenzt; bis dahin „Operations (Shopfloor), Stand 2026-10-07“. Die Stand-Zeilen unten
 stehen nicht in zeitlicher Folge; die juengste ist die vom 2026-11-17.*
@@ -1489,7 +1489,7 @@ Entscheid Fabio/Marco 27.11. (Paket `Shopfloor_Paket_Ingo_2026-11-27.zip`, Plan 
 - Folgen: mehr Disponenten und FA-Regel aendern die ZD05-Reihe ab 27.11. (Bruch fuer die Code-2-Reihe, Punkt 19). Laufzeit je Abgleich
   laenger (sechs statt zwei Aufrufe). Mail an Fabio/Marco zu Punkt 12 steht im Chat, nicht gesendet.
 
-## 30. Mail Fabio 27.11. 11:36, Punkte 14 bis 20 (Stand 2026-11-30 14:30, alle deployed)
+## 30. Mail Fabio 27.11. 11:36, Punkte 14 bis 20 (Stand 2026-11-30 14:12, alle deployed)
 
 Anlass: Teams Fabio 30.11. mittags: „Die Pakete vom Freitag sind nicht drauf“. Richtig: Am 27.11. war nur Punkt 12 gebaut, 14 bis 20 standen
 nur im Plan `docs/shopfloor_paket_2026-11-27/PLAN.md`. Fabio schickte die Mail 30.11. 13:18 erneut mit einem groesseren Anhang (8'444 statt
@@ -1518,7 +1518,7 @@ Ingo 30.11. „ja mache alles“. Zweig `shopfloor-paket-2611` (Worktree `C:/TMP
   Zeile je Feld mit Link, geloeschte Eintraege rot. Neu im Verlauf: KW-Werte der ZD05 (`zd05_week`). Nicht im Verlauf: ZD05-Import und ABC.
 - Tests 1'937 (A) und 1'947 (B) im Release-Worktree. Seiten mit dem ausgelieferten `app.js` und Produktivdaten in Node durchgespielt
   (nur GET), ohne Fehler; **im Browser noch nicht angesehen**.
-- *Ueberholt 14:30:* „Offen: 17 und 18 (Welle C)“.
+- *Ueberholt 14:12:* „Offen: 17 und 18 (Welle C)“.
 - **Punkt 17 Freitag: Gaeste (deployed 14:09, `c15ce9d4`):** neues Listenmodul `gaeste` (Felder gast, info, datum, eintrag; `lists.gaeste`
   GFS, TRCZ, IT, Masterdata) mit eigener Seite `#/m/gaeste`: je Gast eine feste Zeile, gespeichert beim Verlassen des Feldes, Datum und
   „Eintrag durch“ werden gesetzt, wenn leer oder aelter; Info wird ueberschrieben, der Verlauf behaelt sie. Knopf „Pendenz anlegen“ mit
@@ -1543,14 +1543,14 @@ Ingo 30.11. „ja mache alles“. Zweig `shopfloor-paket-2611` (Worktree `C:/TMP
 - Tests 1'952/1'952 im Release-Worktree. Deploy 14:09 „Commit c15ce9d4“, bitgleich, zehn Routen 200, Alarm nur `-wal`/`-shm` (auch
   `shopfloor.db`), alle wieder da. Seiten mit dem ausgelieferten `app.js` und Produktivdaten in Node durchgespielt
   (`Tools/ShopfloorPruefung/`), ohne Fehler; **im Browser noch nicht angesehen**.
-- **Offen:** Mail an Fabio (Text im Chat), Antwort Fabio zu TRCZ/CZ. *(Anhang und Browser erledigt 14:25, siehe unten.)*
-- *Nachtrag 30.11. 14:25:* **Anhang der Mail 30.11. 13:18 im Arbeits-Chrome aus Outlook geladen: bytegleich mit dem Paket vom 27.11.**
+- **Offen:** Mail an Fabio (Text im Chat), Antwort Fabio zu TRCZ/CZ. *(Anhang und Browser erledigt 14:21, siehe unten.)*
+- *Nachtrag 30.11. 14:21:* **Anhang der Mail 30.11. 13:18 im Arbeits-Chrome aus Outlook geladen: bytegleich mit dem Paket vom 27.11.**
   (SHA256 gleich, 4'653 Bytes; die 8'444 Bytes in Outlook sind die kodierte Groesse). Gebaut wurde also genau nach Fabios Paket; die
   Aussage oben „groesserer Anhang, nicht gelesen“ ist damit ueberholt. **Board im Arbeits-Chrome angesehen** (Startseite, ZD05 mit
   Kachel, Grafik, KW-Tabelle und Radar, Verkauf mit Go-for-it an allen Tagen, TX mit Kasten offene Pendenzen, Gaeste, Aenderungen):
   alles wie gebaut; nichts gespeichert, keine Ampel geklickt. Fabio testet schon (Status TX 14:13).
-- *Nachtrag 30.11. 14:45:* Zieltermin-Mail zaehlte nur erledigt/verfallen/bestellt als abgeschlossen; korrigiert auf alle `closed_status` (storniert, abgesagt), Commit `7e259970` im Zweig, **nicht deployed** (Versand ist aus), geht mit dem naechsten Deploy. Ersten Lauf produktiv geprueft: keine Mail mit Grund `ueberfaellig` im Postausgang.
-- **Mailversand Punkt 11 vorbereitet (deployed 14:47, `3120c8ea`, enthaelt `7e259970`):** Mail Alex (ICT) 30.11.: `shopfloor@trafag.com`
+- *Nachtrag 30.11. 14:17:* Zieltermin-Mail zaehlte nur erledigt/verfallen/bestellt als abgeschlossen; korrigiert auf alle `closed_status` (storniert, abgesagt), Commit `7e259970` im Zweig, **nicht deployed** (Versand ist aus), geht mit dem naechsten Deploy. Ersten Lauf produktiv geprueft: keine Mail mit Grund `ueberfaellig` im Postausgang.
+- **Mailversand Punkt 11 vorbereitet (deployed 14:38, `3120c8ea`, enthaelt `7e259970`):** Mail Alex (ICT) 30.11.: `shopfloor@trafag.com`
   war schon von magnetic-sense belegt, neu **`shopfloor_CH@trafag.com`**, Exchange Online `smtp.office365.com:587` mit Konto und
   Anmeldung, Verteiler und Menge kein Problem. `appsettings.json` `Shopfloor:Mail`: Host, Port 587, Ssl true (STARTTLS), Benutzer und
   Absender `shopfloor_CH@trafag.com`; `Shopfloor:BaseUrl` = `https://trch-webapp-bidashboard.trafagch.local/BiDashboard/shopfloor/` (Knopf
@@ -1561,3 +1561,12 @@ Ingo 30.11. „ja mache alles“. Zweig `shopfloor-paket-2611` (Worktree `C:/TMP
   „Personen & Mail“, danach Fabio. **Risiko:** Der Versand nutzt `System.Net.Mail` mit Benutzer/Passwort (Basic Auth); ist SMTP AUTH
   mit Basic Auth im Tenant abgeschaltet, scheitert die Testmail (z. B. 535 5.7.139), dann braeuchte es Microsoft Graph mit
   App-Registrierung (eigener Umbau).
+- **Punkt 13 Radar je Stichtag festhalten (Mail Fabio 27.11. 08:22, deployed 14:47, `d79eac7a`):** Tabelle `radar_stichtag` in
+  `shopfloor.db` (ganzer Radar je Stichtag, Zeitpunkt, Benutzer, Art). Am Monatsletzten ab 18 Uhr haelt der Hintergrund (alle 15 Min.
+  im `ShopfloorMailSender`) den Stand automatisch fest; fehlt der Vormonat (Server aus), wird er nachgeholt (Art „nachgeholt“), aber
+  erst wenn die Reihe schon vor dem Vormonat begonnen hat (der Test fand den Fehler, sonst waere der 31.10. mit heutigen Zahlen
+  „nachgeholt“ worden). Knopf „Stand heute festhalten“ ersetzt den Stand von heute, die Automatik ueberschreibt nie. `api/radar` liefert
+  `verlauf`; unter dem Radar die Tabelle „Radar je Stichtag (festgehalten)“ mit Live-Zeile und Zielfarben. Tests 1'955, bitgleich,
+  Alarm nur `-wal`/`-shm` (wieder da). Verlauf beim Deploy leer; **erster Stand heute 30.11. ab 18 Uhr** (nachpruefen).
+- *Berichtigt 14:50:* Uhrzeiten in diesem Abschnitt und in DEPLOYMENT, Koordination, lastchange, Wochen_Todo waren geschaetzt (14:25,
+  14:30, 14:45, 14:47, 15:00); jetzt nach Commit- und Deploy-Protokoll (14:21, 14:12, 14:17, 14:38, 14:39).
