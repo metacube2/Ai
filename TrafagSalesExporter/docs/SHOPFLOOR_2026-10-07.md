@@ -1609,3 +1609,11 @@ Mail von Ingo in den Chat kopiert. Auftrag Ingo 01.12. „mache die tasks die du
   Exchange-Freigabe fuer shopfloor_CH@trafag.com laut ICT aktiv. **Modus bleibt `aus`**; zum Einschalten `Modus` = `graph` und
   `SendenAb` setzen (Freigabe Fabio/Ingo). Die Saetze „Microsoft Graph ist nicht gebaut“ (Abschnitt 28) und die SMTP-Passwort-Variante
   sind damit ueberholt. Details `docs/SOSAFE_ANALYTICS_2026-12-01.md` Abschnitt „Graph-Versand deployed“.
+
+- *Nachtrag 01.12. 14:55 (Mailversand Punkt 11, Auftrag Ingo „mailversand testen an mich, testmodus einbauen, im echtmodus soll fabio
+  freigeben muessen“):* `c8135677`, deployed 14:53 (bitgleich, Tests 1'989/1'989). `Shopfloor:Mail:Modus` = `test`: alle Mails nur an
+  `TestEmpfaenger`, Betreff „[TEST] …“, oben „[TEST] Diese Mail ginge an: …“, Status `test`, hoechstens `TestMaxProTag` (20) je Tag, Weg
+  `Weg` (Standard graph). Echt (`graph`/`smtp`) nur mit `FreigabeEcht` (Freigabe Fabio, z. B. „Fabio JJJJ-MM-TT“), sonst meldet
+  „Personen & Mail“ „Freigabe Fabio … fehlt“ und es geht nichts hinaus. Server seit 14:54: Modus test, Testempfaenger Ingo, `SendenAb`
+  2026-11-26 09:00 (einzige Mail im Postausgang: Fabios Probemail vom 26.11., geht als Test an Ingo). **Zum Einschalten:** Freigabe Fabio
+  eintragen, `Modus` = `graph`, `SendenAb` = Einschaltzeit (aeltere wartende Mails verfallen).

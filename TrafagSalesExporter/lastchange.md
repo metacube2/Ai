@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-01 14:55: Shopfloor Mail-Testmodus deployed 14:53 (`c8135677`), Versand im Test an Ingo
+
+- Modus test (alles an den Testempfaenger mit Hinweis „ginge an“), echter Versand nur mit Freigabe Fabio. Server auf test gestellt.
+
 ## 2026-12-01 14:29: SoSafe Ansprechpartner im Mailtext (deployed 14:28 `11530e83`)
 
 - „Bei Fragen wenden Sie sich an …“ aus `SoSafe:Mail:Ansprechpartner` (nur Server) statt ICT.
