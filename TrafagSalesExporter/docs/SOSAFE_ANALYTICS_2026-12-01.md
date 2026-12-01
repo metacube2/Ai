@@ -222,3 +222,7 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   Seite: Knopf „Mails senden“, Abschnitt „Versandplan“ mit Empfaenger, Rolle, Personen, Status und Vorschau; Mails an Mitarbeitende
   aufklappbar. Protokoll: Name mit Rolle. Ohne Stichtag gehen alle Mails als Refresher an die Personen selbst. Tests 1'991/1'991.
 - **Anleitung PDF** nennt noch den Knopf „Mails an Vorgesetzte senden“ und den alten Ablauf; nachzufuehren.
+- **Testmails Versandplan 15:40:** Teststichtag 01.06., Reiter Wochen KW 48 (Teamleiter, Bereichsleiter) und KW 46 (Person, Teamleiter,
+  Bereichsleiter, Laenderverantwortlicher englisch), Modus test, „0 Fehler“, alle sechs 15:39/15:40 bei Ingo; Rollen in der Zeile „ginge an“.
+  Stichtag danach entfernt. AD-Abdeckung (Personen mit Klick): Schweiz 135, Teamleiter 131, Bereichsleiter 124; uebrige Laender 76/21/10
+  (fuer sie gilt die Laenderliste).
