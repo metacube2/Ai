@@ -1100,7 +1100,7 @@ async function viewAenderungen(mode) {   // mode: leer = neu, "keep" = Filter be
 function aeReload() { return viewAenderungen("keep"); }
 
 /* ---------------------------------------------------------------- Freitag: Gäste (Fabio 27.11.2026 Punkt 17)
-   Je Gast (lists.gaeste: GFS, TRCZ, IT, Masterdata) eine feste Zeile mit Info, Datum und Eintrag durch. Wer das Meeting führt,
+   Je Gast (lists.gaeste: GFS, CZ, IT, Masterdata) eine feste Zeile mit Info, Datum und Eintrag durch. Wer das Meeting führt,
    trägt während des Meetings ein; die Info wird jeden Freitag überschrieben, der Änderungsverlauf behält die alten Werte.
    Daraus direkt eine Pendenz (Abteilung = Gast). Im Ablauf nur freitags, am Schluss nach dem Verkauf (Agenda friday: true). */
 async function viewGaeste(m) {

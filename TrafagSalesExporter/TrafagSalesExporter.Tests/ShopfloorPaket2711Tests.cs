@@ -234,9 +234,9 @@ public class ShopfloorPaket2711Tests
     {
         var cfg = Cfg();
         var root = JsonNode.Parse(cfg.RawJson)!.AsObject();
-        Assert.Equal(new[] { "GFS", "TRCZ", "IT", "Masterdata" }, root["lists"]!["gaeste"]!.AsArray().Select(x => (string)x!).ToArray());
+        Assert.Equal(new[] { "GFS", "CZ", "IT", "Masterdata" }, root["lists"]!["gaeste"]!.AsArray().Select(x => (string)x!).ToArray());
         var abt = root["lists"]!["abteilung"]!.AsArray().Select(x => (string)x!).ToList();
-        foreach (var a in new[] { "GFS", "TRCZ", "IT", "Masterdata", "CZ" })
+        foreach (var a in new[] { "GFS", "IT", "Masterdata", "CZ" })
             Assert.Contains(a, abt);
         Assert.Equal("list", cfg.Modules["gaeste"].Kind);
         Assert.Equal(new[] { "gast", "info", "datum", "eintrag" }, cfg.Modules["gaeste"].Fields.Select(f => f.Key).ToArray());
@@ -252,7 +252,7 @@ public class ShopfloorPaket2711Tests
     public void Punkt17_Gast_Zeile_Wird_Gespeichert_Und_Ueberschrieben()
     {
         using var env = new ShopfloorTestEnv();
-        var neu = env.Store.PostRecord(ShopfloorTestEnv.Obj("""{"module":"gaeste","changes":{"gast":"TRCZ","info":"Lieferung KW 49","datum":"2026-11-27"}}"""), "koi");
+        var neu = env.Store.PostRecord(ShopfloorTestEnv.Obj("""{"module":"gaeste","changes":{"gast":"CZ","info":"Lieferung KW 49","datum":"2026-11-27"}}"""), "koi");
         var id = (long)neu["id"]!;
         env.Store.PostRecord(ShopfloorTestEnv.Obj($$$"""{"module":"gaeste","id":{{{id}}},"changes":{"info":"KW 50 ok","datum":"2026-12-04"}}"""), "koi");
         var rows = env.Write(con => ShopfloorDb.Query(con, "SELECT data FROM records WHERE module='gaeste'"));
