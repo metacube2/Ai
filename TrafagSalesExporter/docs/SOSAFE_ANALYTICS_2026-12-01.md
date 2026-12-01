@@ -1,6 +1,6 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-01 14:01 (deployed 13:59 `457cc533`: Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
+Stand: 2026-12-01 14:24 (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
 *ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
@@ -196,3 +196,6 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
 - **Test fruehere Klicks 14:11 (Wunsch Ingo):** Teststichtag nochmals 01.06., Reiter Wochen KW 48 (2) und KW 46 (4), Modus test, je „0 Fehler“,
   alle sechs 14:10/14:11 bei Ingo. Vorschau KW 48 zeigt z. B. „fruehere Klicks seit 01.06.2026 (zaehlen fuer die Massnahme)“ mit drei
   frueheren Klicks und Massnahme 4. Klick/rote Karte; ohne HR-Adresse keine HR-Zeilen mehr. Stichtag danach wieder entfernt.
+- **Abnahme Ingo 14:24:** „passt tiptop“ zu den Testmails mit frueheren Klicks. Naechste Schritte: Stichtag nennen (Versand der Information
+  der IT-Sicherheit), dann trage ich `SoSafe:Mail:RegelnAb` ein und stelle `Modus` auf `smtp` (echt, Weg graph); Entscheid Anrede offen;
+  HR-Kopie spaeter (Abschnitt „Vorerst ohne Mail an HR“).
