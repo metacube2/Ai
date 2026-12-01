@@ -192,3 +192,7 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
 - **Anleitung Wochenversand:** `DownloadsAnleitung_SoSafe_Wochenversand.pdf` (*14:07 neu mit echten Screenshots der Seite, 5 Seiten, Namen geschwaerzt bzw. weggeschnitten, Sendeknopf nur bis zur Bestaetigung geklickt und abgebrochen; davor 4 Seiten Skizzen*; Quelle im Scratchpad):
   einmalig Modus echt und Stichtag, dann je Woche entsperren, Import, Fraglich/Ohne Vorgesetzten, Reiter Wochen, Senden mit Bestaetigung,
   Kontrolle im Reiter Versand, Fehlerbilder.
+
+- **Test fruehere Klicks 14:11 (Wunsch Ingo):** Teststichtag nochmals 01.06., Reiter Wochen KW 48 (2) und KW 46 (4), Modus test, je „0 Fehler“,
+  alle sechs 14:10/14:11 bei Ingo. Vorschau KW 48 zeigt z. B. „fruehere Klicks seit 01.06.2026 (zaehlen fuer die Massnahme)“ mit drei
+  frueheren Klicks und Massnahme 4. Klick/rote Karte; ohne HR-Adresse keine HR-Zeilen mehr. Stichtag danach wieder entfernt.
