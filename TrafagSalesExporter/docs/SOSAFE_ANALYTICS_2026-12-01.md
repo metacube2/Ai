@@ -113,12 +113,13 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
 - **Einrichtung ICT (Alex, 01.12. mittags):** Zertifikat „CN=BiDashboard Mailversand“ auf dem Webserver (DNS-Name `trch-webapp-bidashboard`
   zeigt auf den Host `tragvapp401`) in `LocalMachine\My`, privater Schluessel nicht exportierbar, gueltig bis 01.12.2028; Leserecht fuer
   `IIS AppPool\CSI_BIDashboard` (App-Pool der Site CSI_BIDashboard, ApplicationPoolIdentity). App-Registrierung in Entra mit hochgeladenem
-  `.cer`, kein geheimer Schluessel; Exchange RBAC for Applications: Bereich „BiDashboard Absender“ = ict@ und shopfloor_CH@, Rolle
+  `.cer`, kein geheimer Schluessel (Leserecht fuer das Pool-Konto **nicht belegt**, zeigt sich bei „Anmeldung pruefen“); Exchange RBAC for Applications: Bereich „BiDashboard Absender“ = ict@ und shopfloor_CH@, Rolle
   „Application Mail.Send“; `Test-ServicePrincipalAuthorization` laut Alex fuer beide True, Gegenprobe False.
 - **Stolpersteine unterwegs:** Ingos Konto hat auf `tragvapp401` keine Adminrechte (WinRM und `C$`: Zugriff verweigert), deshalb fuehrte
   Alex das Skript aus (`Downloads\BiDashboard_Mailversand_Zertifikat.ps1`, nicht im Repo). Zuerst war das Computerkonto `TRAGVAPP401$`
   statt des Pool-Kontos berechtigt; `New-ServicePrincipal` scheiterte mit der Objekt-ID der App-Registrierung (noetig ist die der
-  Unternehmensanwendung). Beides korrigiert.
+  Unternehmensanwendung). Der Dienstprinzipal ist korrigiert (Pruefung Alex True/False); ob das Leserecht inzwischen beim Pool-Konto
+  liegt, ist nicht belegt (letzter Beleg: Bildschirmfoto mit dem Computerkonto).
 - **Code (`923bf4dd`):** neu `Services/Mail/GraphMail.cs`: Token per Client-Credentials mit signierter Client-Assertion (RS256, x5t und
   x5t#S256), `POST /v1.0/users/{absender}/sendMail`, Token-Cache je Mandant/Anwendung/Zertifikat, bei 401 einmal neues Token. Fehler
   nennen den Schritt: Zertifikat, Schluessel (Leserecht), Anmeldung (AADSTS-Text), Graph (bei 403 Hinweis Exchange-Freigabe, bis 2 h
@@ -127,7 +128,8 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   (gilt fuer test und echt), Reiter Versand zeigt Weg und Knopf **„Anmeldung pruefen (ohne Mail)“**. Shopfloor: `Shopfloor:Mail:Modus`
   neu auch `graph`, bleibt `aus`. Tests 1'985/1'985 (13 neue in `GraphMailTests`, nur erfundene IDs und ein im Test erzeugtes Zertifikat).
 - **Server:** `appsettings.Production.json` (nur auf dem Share) um `GraphMail` mit den Werten von Alex und `SoSafe:Mail:Weg` = `graph`
-  ergaenzt; Sicherung der Vorfassung im Scratchpad. Die Werte stehen bewusst nicht im Repo (oeffentlich). Das Deploy-Werkzeug laesst
+  ergaenzt; Sicherung der Vorfassung im Scratchpad. Ausgehend sind `login.microsoftonline.com` und `graph.microsoft.com` schon fuer den
+  SharePoint-Zugriff freigegeben (`docs/DATENQUELLEN_FIREWALL_TRAGVAPP401_2026-09-10.md`). Die Werte stehen bewusst nicht im Repo (oeffentlich). Das Deploy-Werkzeug laesst
   die Datei stehen (kein DeleteExistingFiles), nach dem Deploy geprueft.
 - **Deploy 13:12** mit dem Werkzeug, Commit-Zeile `923bf4dd`, bitgleich, Release-Tests 1'985/1'985; Alarm nur `-wal`/`-shm` (Haupt-DB
   wieder da, Handbestellwesen/Shopfloor legen sie beim naechsten Zugriff an). Serverprotokoll nach dem Start ohne Fehler.

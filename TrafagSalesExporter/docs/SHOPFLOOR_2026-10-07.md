@@ -229,7 +229,8 @@ python Services/Shopfloor/GenerateConfig.py <Ordner mit modules_config.py, forec
   Zustaendigkeits-Mails werden wie im Original in den Postausgang gelegt (Status "wartend" bzw. "keine Adresse") und lassen
   sich ueber "In Outlook oeffnen" (mailto) oder "Ansehen" (Vorschau) nutzen. Die Tagesuebersicht (`digest`) und die
   Versandschleife fehlen. **TODO:** Graph (App-Registrierung mit `Mail.Send`, Application Access Policy auf ein Postfach)
-  oder SMTP-Relay als `IHostedService`, Einstellungen unter `Shopfloor:Mail`.
+  oder SMTP-Relay als `IHostedService`, Einstellungen unter `Shopfloor:Mail`. *(Ueberholt: Versandschleife seit 26.11., Graph seit 01.12.
+  13:12 `923bf4dd`, Nachtrag am Dateiende.)*
 - **MES-Anbindung** und der MCP-Server (`connectors/mcp_shopfloor.py`, `sap_mes_sync.py`) aus dem Originalpaket. Die
   Schnittstelle `POST integration/push` ist aber vollstaendig vorhanden.
 - Der Demo-Modus (`window.SF_DEMO`) ist in `app.js` noch enthalten, wird aber nie aktiviert.
@@ -1416,7 +1417,7 @@ Fabio fest; Board-Teil nach gruenen Tests deployen.
   `Host`, `Absender` und `SendenAb` gesetzt sind. Nur Mails ab `SendenAb`; aeltere „wartend“-Mails (Protokoll seit Oktober) werden beim
   ersten Lauf auf „nicht gesendet“ gesetzt und **nie nachversandt**. Versand ausserhalb der DB-Schreibsperre, `MaxVersuche` 3, „Erneut“
   setzt die Zeit neu. Passwort nie ins Repository (Umgebungsvariable `Shopfloor__Mail__Passwort`). Seite „Personen & Mail“ nennt, was
-  fehlt. `Shopfloor:BaseUrl` ist leer; fuer den „Oeffnen“-Knopf in den Mails beim Einschalten setzen. Microsoft Graph ist nicht gebaut.
+  fehlt. `Shopfloor:BaseUrl` ist leer; fuer den „Oeffnen“-Knopf in den Mails beim Einschalten setzen. Microsoft Graph ist nicht gebaut *(ueberholt 01.12. 13:12: gebaut, Modus `graph`, Nachtrag am Dateiende)*.
 - **Ereignisse je Liste** (`notify_rules.<liste>.ereignisse`): `neu`, `zust`, `done`, `status` (Statuswechsel, nicht abgeschlossen),
   `termin` (Termin geaendert); ohne Eintrag wie bisher `neu`, `zust`, `done`.
 - Tests neu: `ShopfloorPaket2611Tests` (Grenzen, Vortag, Serie, SEH, alte Werte, Konfiguration, TV MTS), `ShopfloorMailVersandTests`
@@ -1560,7 +1561,8 @@ Ingo 30.11. „ja mache alles“. Zweig `shopfloor-paket-2611` (Worktree `C:/TMP
   Repository, nicht in `web.config`, das der Publish ueberschreibt); dann Modus „smtp“ und `SendenAb` = Einschaltzeit, Testmail ueber
   „Personen & Mail“, danach Fabio. **Risiko:** Der Versand nutzt `System.Net.Mail` mit Benutzer/Passwort (Basic Auth); ist SMTP AUTH
   mit Basic Auth im Tenant abgeschaltet, scheitert die Testmail (z. B. 535 5.7.139), dann braeuchte es Microsoft Graph mit
-  App-Registrierung (eigener Umbau).
+  App-Registrierung (eigener Umbau). *(Ueberholt 01.12.: Graph mit Zertifikat gebaut und deployed `923bf4dd`, kein Passwort noetig;
+  Einschalten mit Modus `graph`, Nachtrag am Dateiende.)*
 - **Punkt 13 Radar je Stichtag festhalten (Mail Fabio 27.11. 08:22, deployed 14:47, `d79eac7a`):** Tabelle `radar_stichtag` in
   `shopfloor.db` (ganzer Radar je Stichtag, Zeitpunkt, Benutzer, Art). Am Monatsletzten ab 18 Uhr haelt der Hintergrund (alle 15 Min.
   im `ShopfloorMailSender`) den Stand automatisch fest; fehlt der Vormonat (Server aus), wird er nachgeholt (Art „nachgeholt“), aber
