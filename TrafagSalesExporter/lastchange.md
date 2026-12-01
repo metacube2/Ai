@@ -1,5 +1,10 @@
 # Last Change
 
+## 2026-12-01 13:35: SoSafe Klick-Stufen deployed 13:33 (`d0bccb10`)
+
+- Vorgesetzten-Mail nach den Regeln der IT-Sicherheit (Entwurf 30.11.): Stufe je Person ab Stichtag, ab 2 Klicks HR in Kopie mit Hinweis
+  (gelbe/rote Karte ab 3/4). Stichtag `SoSafe:Mail:RegelnAb` und `HrKopie` noch leer, Modus test. Tests 1988/1988. Doku SOSAFE.
+
 ## 2026-12-01 13:14: Mailversand ueber Microsoft Graph deployed 13:12 (`923bf4dd`, Zweig `graph-0112`)
 
 - SoSafe und Shopfloor koennen ueber Microsoft Graph mit Zertifikat versenden (kein Passwort). Werte von der ICT nur in `appsettings.Production.json`

@@ -1,6 +1,6 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-01 13:20 (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
+Stand: 2026-12-01 13:35 (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
 *ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
@@ -144,3 +144,22 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   Testversand (Modus test, alles an Ingo). Erst danach `SoSafe:Mail:Modus` = `smtp` (echt). Shopfloor: `Shopfloor:Mail:Modus` = `graph`
   und `SendenAb` setzen, sobald Fabio das Einschalten freigibt.
 - **Erneuerung:** Zertifikat laeuft am 01.12.2028 ab (Anleitung Abschnitt 9); Fehlertext nennt das Ablaufdatum.
+
+## Klick-Stufen nach den Regeln der IT-Sicherheit (13:35)
+
+- **Quelle:** Entwurf der Mitarbeiterinformation der IT-Leitung vom 30.11. (Pruefung bis 01.12. 12 Uhr, noch nicht verschickt) mit Kommentar der ICT
+  (Begriffe „E-Mail Phishing Simulation“ fuer die simulierten Mails, „SoSafe E-Learning“ fuer die Schulung). Regeln: wer in den letzten
+  6 Monaten geklickt hat, kommt zum Refresher; ab Stichtag 1x E-Learning, 2x Gespraech Teamleiter + Gespraechsnotiz an HR, 3x zusaetzlich
+  Bereichsleiter + „gelbe Karte“, 4x Pruefung disziplinarischer Massnahmen + „rote Karte“.
+- **Entscheide Ingo 01.12.:** jetzt bauen, Versand bleibt Modus test bis die Information verschickt ist; Stufe zaehlt nur Klicks **ab dem
+  Stichtag der Ankuendigung**; ab 2 Klicks normale Mail an den Vorgesetzten **mit HR in Kopie**, ab 3 im Hinweis fuer HR „Achtung gelbe
+  Karte fuer diesen MA“, ab 4 dasselbe mit „rote Karte“. Bereichsleiter bekommt keine Kopie (steht nur in der Regel im Text).
+- **Umsetzung (`d0bccb10`, deployed 13:33):** `SoSafe:Mail:RegelnAb` (JJJJ-MM-TT, leer = noch nicht in Kraft: alle Klicks fuehren zum
+  Refresher-E-Learning, keine Stufe, keine HR-Kopie) und `SoSafe:Mail:HrKopie` (Adressen mit ; getrennt). Stufe je Person = zaehlende
+  Klicks (fraglich nur wenn bestaetigt) ab Stichtag bis Ende des Berichtszeitraums, ueber alle Daten. Mail je Person mit „Massnahme: …“,
+  Regelblock, ab Stufe 2 Abschnitt „Hinweis fuer HR (in Kopie)“; Betreff „E-Mail Phishing Simulation: Klicks in Ihrem Team“ (englisch
+  entsprechend). HR-Kopie nie im Modus test (dort Zeile „[TEST] Kopie ginge an: …“); im Modus echt fehlt der Versand, solange ein
+  Stichtag gesetzt, aber keine HR-Adresse eingetragen ist. Reiter Versand zeigt Stufen-Stand und HR-Kopie. Tests 1988/1988.
+- **Ueberholt:** der bisherige Satz „erhalten eine Ermahnung und danach eine Schulung“ (Abschnitt 2/Mailtext).
+- **Offen Ingo:** Stichtag (Versanddatum der Information) und HR-Adresse nennen, dann trage ich beide in `appsettings.Production.json`
+  ein; danach Testmail, dann echt (Modus smtp, Weg bleibt graph). Anrede „Guten Tag Nachname, Vorname“ offen.
