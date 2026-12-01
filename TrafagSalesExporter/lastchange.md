@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-01 14:29: SoSafe Ansprechpartner im Mailtext (deployed 14:28 `11530e83`)
+
+- „Bei Fragen wenden Sie sich an …“ aus `SoSafe:Mail:Ansprechpartner` (nur Server) statt ICT.
+
 ## 2026-12-01 14:01: SoSafe vorerst ohne Mail an HR, fruehere Klicks in der Mail (deployed 13:59 `457cc533`), Anleitung PDF
 
 - HR-Kopie nur mit eingetragener Adresse (Entscheid Ingo, spaeter einbauen; offene Punkte in der SOSAFE-Doku). Mail zeigt je Person die
