@@ -1,6 +1,6 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-01 13:20 (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Anmeldung bei Entra produktiv erfolgreich, Testmail an Ingo steht aus). Davor 10:16 deployed `d2b72110`;
+Stand: 2026-12-01 13:20 (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
 *ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
@@ -135,8 +135,11 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   wieder da, Handbestellwesen/Shopfloor legen sie beim naechsten Zugriff an). Serverprotokoll nach dem Start ohne Fehler.
 - **Produktiv geprueft 13:20 (Claude im Arbeits-Chrome, Seite von Ingo entsperrt):** Reiter Versand zeigt Modus test, Weg „Microsoft Graph
   (Zertifikat …F75E9E)“, Absender ict@, Testempfaenger Ingo; „Anmeldung pruefen (ohne Mail)“ meldet „Anmeldung bei Entra erfolgreich“.
-  Damit belegt: Zertifikat gefunden, Schluessel fuer den App-Pool lesbar, Netz und App-Registrierung in Ordnung. Nicht belegt bis zur
-  Testmail: Exchange-Freigabe.
+  Damit belegt: Zertifikat gefunden, Schluessel fuer den App-Pool lesbar, Netz und App-Registrierung in Ordnung.
+- **Testmail 13:22 (Freigabe Ingo „ja testmail“):** Reiter Wochen, KW 48, 2 Mails (Modus test, beide an Ingo) -> „2 Mails versendet (Test),
+  0 Fehler“; beide um 13:21 in Ingos Posteingang, Absender ICT@trafag.com (Anzeigename „ICT“ aus dem Postfach, Graph uebernimmt
+  `AbsenderName` nicht). **Exchange-Freigabe belegt, Graph-Versand funktioniert Ende zu Ende.** Auffaellig: Anrede „Guten Tag Nachname,
+  Vorname“ (AD-Anzeigename), Entscheid Ingo offen.
 - **Naechste Schritte Ingo:** ~~Reiter Versand: Weg pruefen, Anmeldung pruefen~~ (erledigt), dann
   Testversand (Modus test, alles an Ingo). Erst danach `SoSafe:Mail:Modus` = `smtp` (echt). Shopfloor: `Shopfloor:Mail:Modus` = `graph`
   und `SendenAb` setzen, sobald Fabio das Einschalten freigibt.
