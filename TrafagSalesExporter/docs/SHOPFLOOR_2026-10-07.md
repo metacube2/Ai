@@ -1617,3 +1617,6 @@ Mail von Ingo in den Chat kopiert. Auftrag Ingo 01.12. „mache die tasks die du
   „Personen & Mail“ „Freigabe Fabio … fehlt“ und es geht nichts hinaus. Server seit 14:54: Modus test, Testempfaenger Ingo, `SendenAb`
   2026-11-26 09:00 (einzige Mail im Postausgang: Fabios Probemail vom 26.11., geht als Test an Ingo). **Zum Einschalten:** Freigabe Fabio
   eintragen, `Modus` = `graph`, `SendenAb` = Einschaltzeit (aeltere wartende Mails verfallen).
+- *Nachtrag 01.12. 14:55:* **Testmail aus shopfloor_CH@ ueber Graph angekommen** (14:55, „[TEST] [Shop-Floor] Testmail“ an Ingo, Fabios Probemail
+  vom 26.11.; Serverprotokoll „Shopfloor-Mail: 1 gesendet, 0 Fehler“, Postausgang Status `test`). Damit Graph-Weg und Exchange-Freigabe fuer
+  shopfloor_CH belegt. Weitere Testmails entstehen bei neuen Ereignissen im Board (hoechstens 20 je Tag an Ingo). Offen: Freigabe Fabio.
