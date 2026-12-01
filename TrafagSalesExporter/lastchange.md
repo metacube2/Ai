@@ -1,5 +1,11 @@
 # Last Change
 
+## 2026-12-01 10:13: SoSafe Analytics gebaut (`d2b72110`, Zweig `sosafe-0112`, nicht deployed)
+
+- Neue Seite Netzwerk > SoSafe Analytics (`/sosafe`, Login Sosafe, Passwort unter Admin > Passwoerter): CSV-Import des SoSafe-Exports,
+  fragliche Klicks (Scanner) mit Bestaetigung, Vorgesetzter von Hand > Gruppenregel > AD, Erstbericht 6 Monate und Wochen, Mail an
+  Vorgesetzte per SMTP (ict@trafag.com, Modus aus), Statistik mit Grafiken. Doku `docs/SOSAFE_ANALYTICS_2026-12-01.md`.
+
 ## 2026-12-01 09:04: Mail Fabio 01.12.: TRCZ = CZ deployed (`450c532b`), Antworten dokumentiert
 
 - Board: Gaeste GFS/CZ/IT/Masterdata, TRCZ aus den Abteilungen; deployed 09:03. Radar-Stand 30.11. 18:03 vorhanden.

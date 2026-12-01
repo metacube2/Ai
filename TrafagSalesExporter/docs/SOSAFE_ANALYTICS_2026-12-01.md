@@ -1,0 +1,80 @@
+# SoSafe Analytics: Auswertung der Phishing-Simulation
+
+Stand: 2026-12-01 10:13 (gebaut im Zweig `sosafe-0112`, Commit `d2b72110`, Tests 1'972/1'972; **nicht deployed**, Passwort und Mailpasswort fehlen).
+
+## 1. Zweck und Auftrag
+
+Auftrag Ingo 2026-12-01: den SoSafe-Export „Simulation Report“ auswerten, wer wann falsch geklickt hat, und den Vorgesetzten
+melden, wer aus ihrem Team geklickt hat. Danach folgt eine Ermahnung und eine Schulung. Zuerst einmal fuer die letzten sechs
+Monate, danach woechentlich fuer die letzte Woche, mit Historie Woche fuer Woche zurueck. Neue, passwortgeschuetzte Seite
+„SoSafe Analytics“ im Dashboard.
+
+## 2. Entscheide Ingo (01.12.)
+
+| Frage | Entscheid |
+| --- | --- |
+| Umfang | Alle Laender. Wer keinen Vorgesetzten hat, steht in der Liste „ohne Vorgesetzten“ und kann von Hand zugeordnet werden |
+| Link-Scanner | Klicks ohne „Geöffnet“ oder unter 60 s nach dem Versand gelten als **fraglich**: sichtbar, markiert, zaehlen erst nach Bestaetigung auf der Seite |
+| Mailversand | Automatisch per SMTP, Absender **ict@trafag.com** (Exchange Online, Port 587), nur per Knopf auf der Seite |
+| Datenimport | CSV-Upload auf der Seite |
+| Vorgesetzter (Nachtrag 1) | Reihenfolge: (1) von Hand je Person, (2) **Gruppenregel** je Nutzergruppe (gilt fuer alle der Gruppe, auch wenn das AD einen manager kennt), (3) AD-Attribut `manager`, sonst Liste „ohne Vorgesetzten“. Werte der Gruppenregeln nur in der DB, eingetragen auf der Seite (nie im Code) |
+| Statistik (Nachtrag 2) | Statistikteil oben auf der Seite mit Grafiken |
+| Login (Nachtrag 3) | Benutzer „Sosafe“ (`SoSafe:LoginUsername`), Passwort setzt Ingo unter Admin Bereich > Passwoerter; ohne Passwort bleibt die Seite gesperrt |
+
+## 3. Aufbau
+
+Plugin-Modul wie Handbestellwesen: `Modules/SoSafe/`, eine Zeile in `Program.cs` (`AddSoSafe`), Schalter `SoSafe:Enabled`,
+eigene SQLite-DB `sosafe\sosafe.db` neben der App (WAL, Tagessicherung in `sosafe\backup\`, 60 Tage). Menue: Netzwerk >
+SoSafe Analytics (`/sosafe`). Seitentexte nur deutsch (wie Handbestellwesen).
+
+| Datei | Inhalt |
+| --- | --- |
+| `SoSafeModels.cs` | Optionen (`SoSafe`, inkl. Login und `Mail`), Tabellen `Zustellung`, `Import`, `Person`, `Gruppenregel`, `MailProtokoll` |
+| `SoSafeCsv.cs` | Leser fuer den Export (Semikolon, UTF-8 mit/ohne BOM, Spalten ueber den Namen, Felder in Anfuehrungszeichen) |
+| `SoSafeService.cs` | Import (Schluessel Kampagnen-ID + Template ID + Mail + Gesendet, wiederholter Import aktualisiert), Bestaetigung, Override, Gruppenregeln, AD-Abgleich, Versand |
+| `SoSafeAuswertung.cs` | Regeln: fraglich, Vorgesetzter, Fenster (6 Monate bis gestern, Kalenderwoche Mo–So), Bericht je Vorgesetztem, Gruppenuebersicht; Mailtext DE/EN |
+| `SoSafeStatistik.cs`, `SoSafeSvg.cs` | Kennzahlen und SVG-Grafiken (ohne Bibliothek, wie die uebrigen Dashboard-Grafiken), Stil `wwwroot/css/sosafe.css` |
+| `SoSafeAd.cs` | AD-Suche je Mail (mail, proxyAddresses, userPrincipalName), `manager` aufloesen, deaktivierte Konten markieren |
+| `SoSafeMail.cs` | Mailoptionen, Versand (einmal je Vorgesetzter und Zeitraum, Testmodus) |
+| `SoSafePage.razor` | Seite mit Login, Statistik, Reitern Erstbericht, Wochen, Fraglich, Ohne Vorgesetzten, Gruppen und Regeln, Import, Versand |
+
+## 4. Regeln
+
+- **Fehlklick** = „Geklickt“ gesetzt. **Fraglich** = kein „Geöffnet“ oder Klick weniger als `SoSafe:FraglichSekunden` (60) nach dem
+  Versand. Fraglich zaehlt nicht (Mail, Kennzahlen), bis jemand auf der Seite bestaetigt (Benutzer und Zeit gespeichert, zuruecknehmbar).
+- **Berichte** nach Klickdatum: Erstbericht heute minus `SoSafe:ErstberichtMonate` (6) bis gestern; Woche = Kalenderwoche Mo–So,
+  Vorgabe letzte abgeschlossene Woche, Knoepfe zurueck/vor. Wiederholungstaeter = mehr als ein zaehlender Fehlklick im Zeitraum.
+- **Statistik** nach Versandwoche (Kohorte): Zustellungen = Mail Status „Ausgeliefert“; Klickrate = zaehlende Fehlklicks /
+  Zustellungen; Wochengrafiken bis zur letzten abgeschlossenen Woche; Top-10-Vorlagen nur ab 20 Zustellungen. Keine Namen in Grafiken.
+- **Mail**: je Vorgesetztem mit mindestens einem zaehlenden Fehlklick; deutsch fuer CH, AT, DE, TRDE, MSATRDE, sonst englisch
+  (gemischte Teams beide Sprachen); Text: wer, Datum, Betreff der Simulation, Hinweis Ermahnung und danach Schulung, Absender Trafag ICT.
+  Echt (Modus `smtp`) hoechstens einmal je Vorgesetzter und Zeitraum; „erneut senden“ bewusst per Haken. Testmails blockieren nicht.
+
+## 5. Einrichtung nach dem Deploy
+
+1. **Passwort der Seite**: Admin Bereich > Passwoerter, Bereich „SoSafe Analytics“ (Benutzer Sosafe). Nur Hash in der Cockpit-DB.
+2. **Gruppenregeln** auf der Seite (Reiter Gruppen und Regeln) eintragen; die Werte nennt Ingo, sie stehen bewusst nicht im Repo.
+3. **CSV hochladen** (Reiter Import); danach liest die Seite das AD fuer neue Personen.
+4. **Mail**: Passwort des Kontos ict@trafag.com nur als Umgebungsvariable `SoSafe__Mail__Passwort` im App-Pool (nie in appsettings
+   oder im Repo). Zuerst `SoSafe:Mail:Modus` = `test` mit `TestEmpfaenger` = Ingos Adresse, Testversand pruefen, dann `smtp`.
+   Ob ict@trafag.com SMTP AUTH (Exchange Online) erlaubt, klaert die ICT (wie beim Shopfloor-Postfach).
+
+## 6. Datenschutz
+
+Der SoSafe-Export enthaelt Namen und Mailadressen. Er liegt nur in der DB auf dem Server (`sosafe\`), nie im Repository
+(oeffentlich). Tests nutzen erfundene Daten. Der lokale Probelauf am 01.12. lief in einer Wegwerf-DB im Scratchpad.
+
+## 7. Probelauf mit dem Export vom 01.12. (nur Summen)
+
+Export 13'517 Zeilen: 13'303 importiert, 214 ohne Mailadresse uebersprungen (nicht zuordenbar), zweiter Import 0 neu / 13'303
+aktualisiert. AD (lokal gelesen): 211 Personen mit Klick, 179 gefunden, 152 mit Vorgesetztem. Alle Daten: 467 Klicks, davon 392
+zaehlend und 75 fraglich; **59 Personen ohne Vorgesetzten** (ohne Gruppenregeln). Erstbericht 01.06. bis 30.11.2026: 159 Personen,
+236 zaehlende Fehlklicks, 49 fraglich, 42 Vorgesetzte, davon 39 mit Mail, 42 Personen ohne Vorgesetzten. Statistik gleicher Zeitraum:
+8'317 Zustellungen, Klickrate 2,8 %, 140 Personen mit Fehlklick, 63 Wiederholungstaeter. Grafiken als Screenshot geprueft
+(Beschriftungen ohne Ueberlappung, nach zwei Korrekturen: letzte Wochenbeschriftung, halbe Karten fuer Balken zu klein).
+
+## 8. Offen
+
+- Deploy (Hauptsitzung), Passwort Seite, Gruppenregeln eintragen, ersten Export hochladen.
+- Mailkonto ict@trafag.com: Passwort im App-Pool, SMTP AUTH, Testmail an Ingo.
+- Ein woechentlicher Erinnerungslauf ist nicht gebaut (Versand nur per Knopf, Entscheid Ingo).
