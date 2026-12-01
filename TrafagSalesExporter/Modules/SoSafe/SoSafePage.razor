@@ -321,6 +321,7 @@ else
     private List<SoSafeKlickPerson> _mitOverride = [];
     private readonly HashSet<int> _offen = [];
     private readonly HashSet<string> _vorschau = new(StringComparer.OrdinalIgnoreCase);
+    private bool _zeigeMa;
     private string? _meldung;
     private Severity _meldungArt = Severity.Info;
     private bool _laeuft;
@@ -571,12 +572,14 @@ else
             return;
         var mo = Opt.CurrentValue.Mail;
         var bisher = _daten?.Protokoll.Where(p => p.Zeitraum == b.Schluessel).ToList() ?? [];
-        var mitMail = b.Teams.Count(t => t.MitZaehlendemKlick.Count > 0);
+        // Versandplan (Entscheid Ingo 01.12.2026): 1 Klick an die Person, ab 2 Klicks Teamleiter/Bereichsleiter/Laenderverantwortliche
+        var plan = SoSafeVersandPlan.Erstelle(b, mo.RegelnAbDatum, Ss.Bereichsleiter);
+        var mitMail = plan.Mails.Count;
         <MudText Typo="Typo.subtitle1">@b.Titel</MudText>
-        <MudText Typo="Typo.body2" Class="mb-2">@b.AllePersonen.Count() Personen mit Klick, @b.Zaehlend Fehlklicks (bestaetigt), @b.Fraglich fraglich; @b.Teams.Count Vorgesetzte, davon @mitMail mit Mail; @b.OhneVorgesetzten.Count Personen ohne Vorgesetzten.</MudText>
+        <MudText Typo="Typo.body2" Class="mb-2">@b.AllePersonen.Count() Personen mit Klick, @b.Zaehlend Fehlklicks (bestaetigt), @b.Fraglich fraglich; @b.Teams.Count Vorgesetzte; @b.OhneVorgesetzten.Count Personen ohne Vorgesetzten. Versandplan: @mitMail Mails (@plan.Anzahl(SoSafeRolle.Mitarbeitende) an Mitarbeitende, @plan.Anzahl(SoSafeRolle.Teamleiter) an Teamleiter, @plan.Anzahl(SoSafeRolle.Bereichsleiter) an Bereichsleiter, @plan.Anzahl(SoSafeRolle.Laenderverantwortlicher) an Laenderverantwortliche).</MudText>
         <div class="d-flex flex-wrap gap-2 align-center mb-3">
             <MudButton Variant="Variant.Filled" Color="@(_versandBereit == b.Schluessel ? Color.Warning : Color.Primary)" Size="Size.Small" Disabled="@(_laeuft || !mo.Bereit || mitMail == 0)" OnClick="() => Senden(b)">
-                @(_versandBereit == b.Schluessel ? $"Jetzt {mitMail} Mails senden ({(mo.IstTest ? "Test" : "echt")})" : "Mails an Vorgesetzte senden")
+                @(_versandBereit == b.Schluessel ? $"Jetzt {mitMail} Mails senden ({(mo.IstTest ? "Test" : "echt")})" : "Mails senden")
             </MudButton>
             @if (_versandBereit == b.Schluessel)
             {
@@ -588,38 +591,55 @@ else
                 <MudText Typo="Typo.caption">Versand nicht bereit: @SoSafeSeite.Liste(mo.Fehlt())</MudText>
             }
         </div>
+        <div class="ss-team">
+            <h5>Versandplan <span class="ss-marke">@mitMail Mails</span></h5>
+            <MudText Typo="Typo.caption">1 Klick (und Refresher): Mail an die Person selbst. Ab 2 Klicks: Schweiz an den Teamleiter (2 Klicks) bzw. den Bereichsleiter = Vorgesetzter des Teamleiters im AD (ab 3 Klicks), Tochtergesellschaften an den Laenderverantwortlichen; HR in Kopie, sobald eine HR-Adresse eingetragen ist.</MudText>
+            @foreach (var h in plan.Hinweise)
+            {
+                <div><span class="ss-marke ss-marke-warn">Hinweis</span> @h</div>
+            }
+            <table class="ss-tabelle">
+                <tr><th>Empfaenger</th><th>Rolle</th><th>Personen</th><th>Status</th><th></th></tr>
+                @foreach (var gm in plan.Mails.Where(m => m.Rolle != SoSafeRolle.Mitarbeitende || _zeigeMa))
+                {
+                    var schluessel = b.Schluessel + "|" + gm.Mail;
+                    <tr>
+                        <td>@gm.Name<br /><small>@gm.Mail</small></td>
+                        <td>@gm.RolleText</td>
+                        <td>@string.Join(", ", gm.Personen.Select(p => p.Name))</td>
+                        <td>@(SoSafeVersand.SchonGesendet(bisher, b.Schluessel, gm.Mail) ? "gesendet" : "")</td>
+                        <td><MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => VorschauUmschalten(schluessel)">@(_vorschau.Contains(schluessel) ? "Vorschau ausblenden" : "Mail-Vorschau")</MudButton></td>
+                    </tr>
+                    @if (_vorschau.Contains(schluessel))
+                    {
+                        var vt = SoSafeMailText.FuerPlan(gm, b.Von, b.Bis, mo.RegelnAbDatum, null, mo.HrKopie);
+                        <tr><td colspan="5"><div class="ss-mailvorschau"><b>@vt.Betreff</b><br />@vt.Text</div></td></tr>
+                    }
+                }
+            </table>
+            @if (plan.Anzahl(SoSafeRolle.Mitarbeitende) > 0)
+            {
+                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => _zeigeMa = !_zeigeMa">@(_zeigeMa ? "Mails an Mitarbeitende ausblenden" : $"Mails an Mitarbeitende anzeigen ({plan.Anzahl(SoSafeRolle.Mitarbeitende)})")</MudButton>
+            }
+        </div>
         @foreach (var t in b.Teams)
         {
-            var gesendet = SoSafeVersand.SchonGesendet(bisher, b.Schluessel, t.Vorgesetzter.Mail);
-            var text = SoSafeMailText.Erstelle(t, b.Von, b.Bis, null, mo.RegelnAbDatum, mo.HrKopie);
             <div class="ss-team">
                 <h5>
                     @t.Vorgesetzter.Name <small>&lt;@t.Vorgesetzter.Mail&gt;</small>
                     <span class="ss-marke">@t.Vorgesetzter.QuelleText</span>
-                    @if (gesendet)
-                    {
-                        <span class="ss-marke">Mail gesendet</span>
-                    }
-                    @if (text is null)
+                    @if (t.MitZaehlendemKlick.Count == 0)
                     {
                         <span class="ss-marke">keine Mail (nur fragliche Klicks)</span>
                     }
                 </h5>
                 @PersonenTabelle(t.Personen)
-                @if (text is not null)
-                {
-                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => VorschauUmschalten(t.Vorgesetzter.Mail)">@(_vorschau.Contains(t.Vorgesetzter.Mail) ? "Vorschau ausblenden" : "Mail-Vorschau")</MudButton>
-                    @if (_vorschau.Contains(t.Vorgesetzter.Mail))
-                    {
-                        <div class="ss-mailvorschau"><b>@text.Betreff</b><br />@text.Text</div>
-                    }
-                }
             </div>
         }
         @if (b.OhneVorgesetzten.Count > 0)
         {
             <div class="ss-team">
-                <h5>Ohne Vorgesetzten <span class="ss-marke ss-marke-warn">keine Mail</span></h5>
+                <h5>Ohne Vorgesetzten <span class="ss-marke ss-marke-warn">ab 2 Klicks keine Mail</span></h5>
                 @PersonenTabelle(b.OhneVorgesetzten)
             </div>
         }

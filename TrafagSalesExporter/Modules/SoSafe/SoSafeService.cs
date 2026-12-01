@@ -224,6 +224,35 @@ public sealed class SoSafeService(
         return (gelesen, gefunden, mitManager, fehler);
     }
 
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (SoSafeVorgesetzter? Chef, DateTime Am)> _bereichsleiter =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Bereichsleiter = Vorgesetzter des Teamleiters im AD (Entscheid Ingo 01.12.2026), eine Stunde zwischengespeichert. Null, wenn der
+    /// Teamleiter keinen manager hat oder das AD nicht antwortet.
+    /// </summary>
+    public SoSafeVorgesetzter? Bereichsleiter(string teamleiterMail)
+    {
+        if (string.IsNullOrWhiteSpace(teamleiterMail))
+            return null;
+        var jetzt = DateTime.Now;
+        if (_bereichsleiter.TryGetValue(teamleiterMail.Trim(), out var c) && jetzt - c.Am < TimeSpan.FromHours(1))
+            return c.Chef;
+        SoSafeVorgesetzter? chef = null;
+        try
+        {
+            var t = ad.Suche(teamleiterMail.Trim());
+            if (t is { ManagerMail: { } mm } && !string.IsNullOrWhiteSpace(mm))
+                chef = new SoSafeVorgesetzter(string.IsNullOrWhiteSpace(t.ManagerName) ? mm : t.ManagerName!, mm.ToLowerInvariant(), SoSafeQuelle.AD);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "SoSafe: Bereichsleiter fuer {Mail} nicht aus dem AD gelesen", teamleiterMail);
+        }
+        _bereichsleiter[teamleiterMail.Trim()] = (chef, jetzt);
+        return chef;
+    }
+
     /// <summary>Versendet die Mails eines Berichts (nur per Knopf) und schreibt das Protokoll.</summary>
     public async Task<List<SsMailProtokoll>> VersendeAsync(SoSafeBericht bericht, string benutzer, bool erneut, IReadOnlySet<string>? nurVorgesetzte,
         Action<MailMessage>? send = null, CancellationToken ct = default)
@@ -234,7 +263,7 @@ public sealed class SoSafeService(
         {
             await using var db = await dbFactory.CreateDbContextAsync(ct);
             var bisher = await db.MailProtokoll.Where(p => p.Zeitraum == bericht.Schluessel).ToListAsync(ct);
-            var neu = await Task.Run(() => SoSafeVersand.Versende(bericht, bisher, o, benutzer, Jetzt, send ?? SoSafeVersand.Transport(o), erneut, nurVorgesetzte), ct);
+            var neu = await Task.Run(() => SoSafeVersand.Versende(bericht, bisher, o, benutzer, Jetzt, send ?? SoSafeVersand.Transport(o), erneut, nurVorgesetzte, Bereichsleiter), ct);
             db.MailProtokoll.AddRange(neu);
             await db.SaveChangesAsync(ct);
             logger.LogInformation("SoSafe: Versand {Zeitraum} durch {Benutzer}: {Anzahl} Mails ({Status})", bericht.Schluessel, benutzer, neu.Count,

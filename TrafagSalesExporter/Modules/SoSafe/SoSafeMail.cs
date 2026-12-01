@@ -82,31 +82,32 @@ public static class SoSafeVersand
                               && string.Equals(p.VorgesetzterMail, vorgesetzterMail, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// Versendet je Team mit zaehlendem Fehlklick eine Mail und liefert die Protokollzeilen. Echt (Modus smtp) hoechstens einmal je
-    /// Vorgesetzter und Zeitraum, ausser <paramref name="erneut"/>. Im Modus test geht alles an den Testempfaenger.
+    /// Versendet die Mails des Versandplans (<see cref="SoSafeVersandPlan"/>) und liefert die Protokollzeilen. Echt (Modus smtp) hoechstens
+    /// einmal je Empfaenger und Zeitraum, ausser <paramref name="erneut"/>. Im Modus test geht alles an den Testempfaenger.
     /// <paramref name="nurVorgesetzte"/> (Mailadressen) beschraenkt den Versand, null = alle.
     /// </summary>
     public static List<SsMailProtokoll> Versende(SoSafeBericht bericht, IReadOnlyCollection<SsMailProtokoll> bisher, SoSafeMailOptions o,
-        string benutzer, DateTime jetzt, Action<MailMessage> send, bool erneut = false, IReadOnlySet<string>? nurVorgesetzte = null)
+        string benutzer, DateTime jetzt, Action<MailMessage> send, bool erneut = false, IReadOnlySet<string>? nurVorgesetzte = null,
+        Func<string, SoSafeVorgesetzter?>? bereichsleiter = null)
     {
         if (!o.Bereit)
             throw new InvalidOperationException("Versand nicht bereit: " + string.Join("; ", o.Fehlt()));
         var neu = new List<SsMailProtokoll>();
-        foreach (var team in bericht.Teams)
+        // Versandplan (Entscheid Ingo 01.12.2026): 1 Klick an die Person, ab 2 Klicks an Teamleiter/Bereichsleiter/Laenderverantwortlichen
+        var plan = SoSafeVersandPlan.Erstelle(bericht, o.RegelnAbDatum, bereichsleiter ?? (_ => null));
+        foreach (var gm in plan.Mails)
         {
-            var vMail = team.Vorgesetzter.Mail;
+            var vMail = gm.Mail;
             if (nurVorgesetzte is not null && !nurVorgesetzte.Contains(vMail))
                 continue;
             if (o.IstSmtp && !erneut && SchonGesendet(bisher, bericht.Schluessel, vMail))
                 continue;
-            var text = SoSafeMailText.Erstelle(team, bericht.Von, bericht.Bis, o.IstTest ? o.TestEmpfaenger : null, o.RegelnAbDatum, o.HrKopie);
-            if (text is null)
-                continue;
+            var text = SoSafeMailText.FuerPlan(gm, bericht.Von, bericht.Bis, o.RegelnAbDatum, o.IstTest ? o.TestEmpfaenger : null, o.HrKopie);
             var empfaenger = o.IstTest ? o.TestEmpfaenger.Trim() : vMail;
             var eintrag = new SsMailProtokoll
             {
                 Zeitraum = bericht.Schluessel,
-                VorgesetzterName = team.Vorgesetzter.Name,
+                VorgesetzterName = $"{gm.Name} ({gm.RolleText})",
                 VorgesetzterMail = vMail,
                 Empfaenger = empfaenger,
                 Personen = text.Personen,

@@ -206,7 +206,7 @@ public sealed class SoSafeTests : IDisposable
         var echt = new SoSafeMailOptions { Modus = "smtp", Host = "smtp.test", Absender = "ict@x.test" };
         var e1 = SoSafeVersand.Versende(bericht, t1, echt, "koi", jetzt, Send);   // Testversand blockiert nicht
         Assert.Equal(SoSafeVersand.Gesendet, Assert.Single(e1).Status);
-        Assert.Equal("chef@x.test", gesendet.Last().To.Single().Address);
+        Assert.Equal("a@x.test", gesendet.Last().To.Single().Address);   // 1 Klick bzw. Refresher: an die Person selbst (Versandplan 01.12.)
         Assert.Empty(SoSafeVersand.Versende(bericht, e1, echt, "koi", jetzt, Send));               // einmal je Zeitraum
         Assert.Single(SoSafeVersand.Versende(bericht, e1, echt, "koi", jetzt, Send, erneut: true));  // bewusst erneut
 
@@ -281,7 +281,7 @@ public sealed class SoSafeTests : IDisposable
     public void Versand_Hr_In_Kopie_Nur_Echt_Und_Im_Test_Nur_Als_Hinweis()
     {
         var bericht = new SoSafeBericht(new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), "KW:2026-12-07", "KW 50",
-            [Team(Person("a@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 2 })], []);
+            [Team(Person("a@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 2, Vorgesetzter = new SoSafeVorgesetzter("Chef", "chef@x.test", SoSafeQuelle.AD) })], []);
         var gesendet = new List<MailMessage>();
         void Send(MailMessage m) => gesendet.Add(m);
         var jetzt = new DateTime(2026, 12, 14, 9, 0, 0);
@@ -304,6 +304,52 @@ public sealed class SoSafeTests : IDisposable
         Assert.Equal("chef@x.test (Cc HR)", Assert.Single(e).Empfaenger);
         Assert.Contains(new SoSafeMailOptions { Modus = "test", Absender = "a@x.test", Host = "h", TestEmpfaenger = "t@x.test", RegelnAb = "01.12.2026" }.Fehlt(),
             f => f.Contains("JJJJ-MM-TT"));
+    }
+
+    [Fact]
+    public void Versandplan_Person_Teamleiter_Bereichsleiter_Laenderverantwortlicher()
+    {
+        var tl = new SoSafeVorgesetzter("Team Leiter", "tl@x.test", SoSafeQuelle.AD);
+        var tl2 = new SoSafeVorgesetzter("Ohne Chef", "tl2@x.test", SoSafeQuelle.AD);
+        var cx = new SoSafeVorgesetzter("Land Chef", "cx@x.test", SoSafeQuelle.Gruppe);
+        SoSafeKlickPerson P(string mail, string gruppe, int stufe, SoSafeVorgesetzter? v, bool deaktiviert = false)
+            => Person(mail, gruppe, Klick(false)) with { Stufe = stufe, Vorgesetzter = v, AdDeaktiviert = deaktiviert };
+        var b = new SoSafeBericht(new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), "KW:2026-12-07", "KW 50",
+            [Team(P("eins@x.test", "ACL-Test-CH-Mitarbeiter", 1, tl), P("zwei@x.test", "ACL-Test-CH-Mitarbeiter", 2, tl),
+                P("drei@x.test", "ACL-Test-CH-Mitarbeiter", 3, tl), P("vier@x.test", "ACL-Test-CH-Mitarbeiter", 4, tl2),
+                P("tg@x.test", "ACL-Test-US-Mitarbeiter", 2, cx), P("weg@x.test", "ACL-Test-CH-Mitarbeiter", 1, tl, deaktiviert: true))],
+            [P("ohne@x.test", "ACL-Test-CH-Mitarbeiter", 2, null)]);
+        var plan = SoSafeVersandPlan.Erstelle(b, new DateOnly(2026, 12, 1),
+            mail => mail == "tl@x.test" ? new SoSafeVorgesetzter("Bereich Leiter", "bl@x.test", SoSafeQuelle.AD) : null);
+
+        var person = Assert.Single(plan.Mails, m => m.Rolle == SoSafeRolle.Mitarbeitende);
+        Assert.Equal("eins@x.test", person.Mail);
+        Assert.Equal("zwei@x.test", Assert.Single(Assert.Single(plan.Mails, m => m.Mail == "tl@x.test").Personen).Mail);
+        var bl = Assert.Single(plan.Mails, m => m.Rolle == SoSafeRolle.Bereichsleiter);
+        Assert.Equal(("bl@x.test", "drei@x.test"), (bl.Mail, bl.Personen.Single().Mail));
+        var fallback = Assert.Single(plan.Mails, m => m.Mail == "tl2@x.test");   // Bereichsleiter fehlt: an den Teamleiter
+        Assert.Equal(SoSafeRolle.Teamleiter, fallback.Rolle);
+        Assert.Single(fallback.Hinweise);
+        Assert.Equal(SoSafeRolle.Laenderverantwortlicher, Assert.Single(plan.Mails, m => m.Mail == "cx@x.test").Rolle);
+        Assert.Contains(plan.Hinweise, h => h.Contains("deaktiviert"));
+        Assert.Contains(plan.Hinweise, h => h.Contains("kein Vorgesetzter"));
+        Assert.Equal(5, plan.Mails.Count);
+
+        var tlMail = SoSafeMailText.FuerPlan(plan.Mails.Single(m => m.Mail == "bl@x.test"), b.Von, b.Bis, new DateOnly(2026, 12, 1));
+        Assert.StartsWith("E-Mail Phishing Simulation: Klicks in Ihrem Bereich", tlMail.Betreff);
+        Assert.Contains("Teamleiter: Team Leiter", tlMail.Text);
+        Assert.Contains("zusammen mit dem jeweiligen Teamleiter", tlMail.Text);
+        var pm = SoSafeMailText.FuerPlan(person, b.Von, b.Bis, new DateOnly(2026, 12, 1), "test@x.test");
+        Assert.Contains("[TEST] Diese Mail ginge an: Person eins@x.test <eins@x.test> (Mitarbeitende)", pm.Text);
+        Assert.Contains("Für Sie gilt deshalb: Verpflichtendes Phishing Training", pm.Text);
+        Assert.Contains("Die Bedrohung durch Cyberkriminalität", pm.Text);
+        Assert.False(pm.HrKopie);
+        Assert.Contains("Please hold or arrange the conversation",
+            SoSafeMailText.FuerPlan(plan.Mails.Single(m => m.Mail == "cx@x.test"), b.Von, b.Bis, new DateOnly(2026, 12, 1)).Text);
+
+        // ohne Stichtag: alle nur an die Person (Refresher)
+        var ohne = SoSafeVersandPlan.Erstelle(b, null, _ => null);
+        Assert.All(ohne.Mails, m => Assert.Equal(SoSafeRolle.Mitarbeitende, m.Rolle));
     }
 
     [Fact]
