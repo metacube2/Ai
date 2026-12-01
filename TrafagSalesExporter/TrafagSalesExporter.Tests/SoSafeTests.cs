@@ -160,20 +160,21 @@ public sealed class SoSafeTests : IDisposable
     {
         var de = Team(Person("a@x.test", "ACL-Test-CH-Mitarbeiter", Klick(fraglich: false), Klick(fraglich: true)));
         var m = SoSafeMailText.Erstelle(de, new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29))!;
-        Assert.StartsWith("Phishing-Simulation", m.Betreff);
-        Assert.Contains("Ermahnung", m.Text);
-        Assert.Contains("Schulung", m.Text);
+        Assert.StartsWith("E-Mail Phishing Simulation", m.Betreff);
+        Assert.Contains("SoSafe E-Learning (Refresher)", m.Text);   // Regeln noch nicht in Kraft
+        Assert.DoesNotContain("HR", m.Text);
+        Assert.False(m.HrKopie);
         Assert.Equal(1, m.Klicks);   // fraglicher Klick zaehlt nicht
 
         var en = SoSafeMailText.Erstelle(Team(Person("b@x.test", "ACL-Test-US-Mitarbeiter", Klick(false))), new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29))!;
-        Assert.StartsWith("Phishing simulation", en.Betreff);
-        Assert.Contains("training", en.Text);
-        Assert.DoesNotContain("Ermahnung", en.Text);
+        Assert.StartsWith("Email phishing simulation", en.Betreff);
+        Assert.Contains("SoSafe e-learning (refresher)", en.Text);
+        Assert.DoesNotContain("Refresher)", en.Text);
 
         var gemischt = SoSafeMailText.Erstelle(Team(Person("a@x.test", "ACL-Test-AT-Mitarbeiter", Klick(false)), Person("b@x.test", "ACL-Test-IN-Mitarbeiter", Klick(false))),
             new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29))!;
-        Assert.Contains("Ermahnung", gemischt.Text);
-        Assert.Contains("training", gemischt.Text);
+        Assert.Contains("SoSafe E-Learning (Refresher)", gemischt.Text);
+        Assert.Contains("SoSafe e-learning (refresher)", gemischt.Text);
 
         Assert.Null(SoSafeMailText.Erstelle(Team(Person("c@x.test", "ACL-Test-CH-Mitarbeiter", Klick(true))), new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29)));
         Assert.True(SoSafeAuswertung.IstDeutsch("ACL-SoSafe-MSATRDE"));
@@ -208,6 +209,81 @@ public sealed class SoSafeTests : IDisposable
 
         var fehler = SoSafeVersand.Versende(bericht, [], echt, "koi", jetzt, _ => throw new SmtpException("kaputt"));
         Assert.Equal(SoSafeVersand.Fehler, Assert.Single(fehler).Status);
+    }
+
+    [Fact]
+    public void Stufe_Zaehlt_Klicks_Ab_Stichtag_Bis_Ende_Des_Zeitraums()
+    {
+        var z = new List<SsZustellung>
+        {
+            Klick("a@x.test", new DateTime(2026, 11, 20, 9, 0, 0)),   // vor dem Stichtag: zaehlt nicht fuer die Stufe
+            Klick("a@x.test", new DateTime(2026, 12, 2, 9, 0, 0)),
+            Klick("a@x.test", new DateTime(2026, 12, 9, 9, 0, 0)),
+            Klick("a@x.test", new DateTime(2026, 12, 16, 9, 0, 0)),   // nach dem Zeitraum: zaehlt nicht
+            Klick("b@x.test", new DateTime(2026, 12, 8, 9, 0, 0)),
+            Klick("c@x.test", new DateTime(2026, 11, 25, 9, 0, 0)),   // nur vor dem Stichtag
+        };
+        // fraglicher Klick (keine Oeffnung) zaehlt nicht, solange er nicht bestaetigt ist
+        z.Add(new SsZustellung { Mail = "b@x.test", Nutzergruppe = "ACL-Test-CH-Mitarbeiter", MailStatus = "Ausgeliefert",
+            Gesendet = new DateTime(2026, 12, 9, 9, 0, 0), Geklickt = new DateTime(2026, 12, 9, 9, 0, 10), Betreff = "B" });
+        var stichtag = new DateOnly(2026, 12, 1);
+        var woche = SoSafeAuswertung.Bericht(z, Personen(), Regeln(), new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), 60, "x", "x", stichtag);
+        Assert.Equal(2, woche.AllePersonen.Single(p => p.Mail == "a@x.test").Stufe);
+        Assert.Equal(1, woche.AllePersonen.Single(p => p.Mail == "b@x.test").Stufe);
+        var erst = SoSafeAuswertung.Bericht(z, Personen(), Regeln(), new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30), 60, "x", "x", stichtag);
+        Assert.All(erst.AllePersonen, p => Assert.Equal(0, p.Stufe));
+        var ohne = SoSafeAuswertung.Bericht(z, Personen(), Regeln(), new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), 60, "x", "x");
+        Assert.All(ohne.AllePersonen, p => Assert.Equal(0, p.Stufe));
+    }
+
+    [Fact]
+    public void Mailtext_Stufen_Mit_Hinweis_Fuer_Hr_Gelbe_Und_Rote_Karte()
+    {
+        var ab = new DateOnly(2026, 12, 1);
+        var team = Team(Person("a@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 1 },
+            Person("b@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 2 },
+            Person("c@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 3 },
+            Person("d@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 5 });
+        var m = SoSafeMailText.Erstelle(team, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), regelnAb: ab)!;
+        Assert.True(m.HrKopie);
+        Assert.Contains("1. Klick: verpflichtendes SoSafe E-Learning", m.Text);
+        Assert.Contains("2. Klick: Gespräch mit dem Teamleiter, Gesprächsnotiz an HR", m.Text);
+        Assert.Contains("Hinweis für HR (in Kopie):", m.Text);
+        Assert.Contains("- Person c@x.test: 3. Klick, Achtung: gelbe Karte für diesen Mitarbeitenden", m.Text);
+        Assert.Contains("- Person d@x.test: 5. Klick, Achtung: rote Karte für diesen Mitarbeitenden", m.Text);
+        Assert.DoesNotContain("Person a@x.test: 1. Klick", m.Text);
+        Assert.Contains("Seit dem 01.12.2026 gelten folgende Regeln", m.Text);
+
+        var nurEins = SoSafeMailText.Erstelle(Team(Person("a@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 1 }),
+            new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), regelnAb: ab)!;
+        Assert.False(nurEins.HrKopie);
+        Assert.DoesNotContain("Hinweis für HR", nurEins.Text);
+    }
+
+    [Fact]
+    public void Versand_Hr_In_Kopie_Nur_Echt_Und_Im_Test_Nur_Als_Hinweis()
+    {
+        var bericht = new SoSafeBericht(new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), "KW:2026-12-07", "KW 50",
+            [Team(Person("a@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 2 })], []);
+        var gesendet = new List<MailMessage>();
+        void Send(MailMessage m) => gesendet.Add(m);
+        var jetzt = new DateTime(2026, 12, 14, 9, 0, 0);
+
+        var test = new SoSafeMailOptions { Modus = "test", Host = "smtp.test", Absender = "ict@x.test", TestEmpfaenger = "tester@x.test",
+            RegelnAb = "2026-12-01", HrKopie = "hr@x.test" };
+        SoSafeVersand.Versende(bericht, [], test, "koi", jetzt, Send);
+        Assert.Empty(gesendet.Single().CC);
+        Assert.Contains("[TEST] Kopie ginge an: hr@x.test", gesendet.Single().Body);
+
+        var echtOhneHr = new SoSafeMailOptions { Modus = "smtp", Host = "smtp.test", Absender = "ict@x.test", RegelnAb = "2026-12-01" };
+        Assert.Contains(echtOhneHr.Fehlt(), f => f.Contains("SoSafe:Mail:HrKopie"));
+        var echt = new SoSafeMailOptions { Modus = "smtp", Host = "smtp.test", Absender = "ict@x.test", RegelnAb = "2026-12-01", HrKopie = "hr@x.test; hr2@x.test" };
+        Assert.True(echt.Bereit);
+        var e = SoSafeVersand.Versende(bericht, [], echt, "koi", jetzt, Send);
+        Assert.Equal(new[] { "hr@x.test", "hr2@x.test" }, gesendet.Last().CC.Select(c => c.Address).ToArray());
+        Assert.Equal("chef@x.test (Cc HR)", Assert.Single(e).Empfaenger);
+        Assert.Contains(new SoSafeMailOptions { Modus = "test", Absender = "a@x.test", Host = "h", TestEmpfaenger = "t@x.test", RegelnAb = "01.12.2026" }.Fehlt(),
+            f => f.Contains("JJJJ-MM-TT"));
     }
 
     [Fact]

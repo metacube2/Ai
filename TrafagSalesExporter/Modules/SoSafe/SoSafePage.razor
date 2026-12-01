@@ -274,6 +274,7 @@ else
         <MudTabPanel Text="Versand">
             @{ var mo = Opt.CurrentValue.Mail; var fehlt = mo.Fehlt(); }
             <MudText Typo="Typo.body2" Class="mb-2">Modus: <b>@mo.Modus</b>, Weg: <b>@mo.WegText</b>, Absender @mo.Absender@(mo.IstTest ? $", Testempfaenger {mo.TestEmpfaenger}" : "")</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">Klick-Stufen: @(mo.RegelnAbDatum is { } rab ? $"in Kraft seit {rab:dd.MM.yyyy}" : "noch nicht in Kraft (SoSafe:Mail:RegelnAb leer), alle Klicks fuehren zum SoSafe E-Learning als Refresher"); HR-Kopie ab 2 Klicks: @(mo.HrAdressen.Count > 0 ? string.Join(", ", mo.HrAdressen) : "keine Adresse eingetragen")</MudText>
             @if (mo.PerGraph && mo.Graph.Bereit)
             {
                 <div class="mb-2">
@@ -389,9 +390,9 @@ else
 
         var (ev, eb) = SoSafeAuswertung.Erstbericht(heute, o.ErstberichtMonate);
         _erstbericht = SoSafeAuswertung.Bericht(_daten.Zustellungen, _daten.Personen, _daten.Regeln, ev, eb, o.FraglichSekunden,
-            SoSafeAuswertung.SchluesselErstbericht(ev, eb), $"Erstbericht {SoSafeSeite.Datum(ev)} bis {SoSafeSeite.Datum(eb)}");
+            SoSafeAuswertung.SchluesselErstbericht(ev, eb), $"Erstbericht {SoSafeSeite.Datum(ev)} bis {SoSafeSeite.Datum(eb)}", o.Mail.RegelnAbDatum);
         _wochenbericht = SoSafeAuswertung.Bericht(_daten.Zustellungen, _daten.Personen, _daten.Regeln, _woche, _woche.AddDays(6), o.FraglichSekunden,
-            SoSafeAuswertung.SchluesselWoche(_woche), SoSafeAuswertung.WochenTitel(_woche));
+            SoSafeAuswertung.SchluesselWoche(_woche), SoSafeAuswertung.WochenTitel(_woche), o.Mail.RegelnAbDatum);
         _wochen12 = SoSafeAuswertung.Wochen(_daten.Zustellungen, SoSafeAuswertung.LetzteWoche(heute), 12, o.FraglichSekunden);
         _fraglich = _daten.Zustellungen
             .Where(z => SoSafeAuswertung.IstFraglich(z.Gesendet, z.Geoeffnet, z.Geklickt, o.FraglichSekunden))
@@ -590,7 +591,7 @@ else
         @foreach (var t in b.Teams)
         {
             var gesendet = SoSafeVersand.SchonGesendet(bisher, b.Schluessel, t.Vorgesetzter.Mail);
-            var text = SoSafeMailText.Erstelle(t, b.Von, b.Bis);
+            var text = SoSafeMailText.Erstelle(t, b.Von, b.Bis, null, mo.RegelnAbDatum, mo.HrKopie);
             <div class="ss-team">
                 <h5>
                     @t.Vorgesetzter.Name <small>&lt;@t.Vorgesetzter.Mail&gt;</small>

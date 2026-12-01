@@ -31,6 +31,12 @@ public sealed record SoSafeKlickPerson(string Mail, string Name, string Nutzergr
     public int Fraglich => Klicks.Count(k => k.Fraglich && !k.Bestaetigt);
     /// <summary>Mehr als ein zaehlender Fehlklick im Zeitraum.</summary>
     public bool Wiederholt => Zaehlend > 1;
+    /// <summary>
+    /// Klick-Stufe nach den Regeln der IT-Sicherheit (Entwurf Oscar 30.11.2026, Entscheid Ingo 01.12.): zaehlende Klicks seit dem Stichtag
+    /// <c>SoSafe:Mail:RegelnAb</c> bis zum Ende des Berichtszeitraums, ueber alle Daten (nicht nur den Zeitraum). 0 = Klicks nur vor dem
+    /// Stichtag oder Regeln noch nicht in Kraft (dann SoSafe E-Learning als Refresher).
+    /// </summary>
+    public int Stufe { get; init; }
 }
 
 public sealed record SoSafeTeam(SoSafeVorgesetzter Vorgesetzter, List<SoSafeKlickPerson> Personen)
@@ -100,11 +106,19 @@ public static class SoSafeAuswertung
 
     /// <summary>Alle Klicks mit Klickdatum in [von, bis], je Person und je Vorgesetztem.</summary>
     public static SoSafeBericht Bericht(IEnumerable<SsZustellung> zustellungen, IReadOnlyDictionary<string, SsPerson> personen,
-        IReadOnlyDictionary<string, SsGruppenregel> regeln, DateOnly von, DateOnly bis, int fraglichSekunden, string schluessel, string titel)
+        IReadOnlyDictionary<string, SsGruppenregel> regeln, DateOnly von, DateOnly bis, int fraglichSekunden, string schluessel, string titel,
+        DateOnly? stufenAb = null)
     {
         var start = von.ToDateTime(TimeOnly.MinValue);
         var ende = bis.AddDays(1).ToDateTime(TimeOnly.MinValue);
-        var klickPersonen = zustellungen
+        var alle = zustellungen as IReadOnlyCollection<SsZustellung> ?? zustellungen.ToList();
+        // Stufe je Person: zaehlende Klicks ab Stichtag bis Ende des Zeitraums (fraglich nur, wenn bestaetigt)
+        var stufen = stufenAb is { } ab
+            ? alle.Where(z => z.Geklickt is { } k && k >= ab.ToDateTime(TimeOnly.MinValue) && k < ende
+                              && (!IstFraglich(z.Gesendet, z.Geoeffnet, z.Geklickt, fraglichSekunden) || z.BestaetigtAm is not null))
+                .GroupBy(z => z.Mail, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase)
+            : new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var klickPersonen = alle
             .Where(z => z.Geklickt is { } k && k >= start && k < ende)
             .GroupBy(z => z.Mail, StringComparer.OrdinalIgnoreCase)
             .Select(g =>
@@ -116,7 +130,8 @@ public static class SoSafeAuswertung
                         IstFraglich(z.Gesendet, z.Geoeffnet, z.Geklickt, fraglichSekunden), z.BestaetigtAm is not null, z.BestaetigtVon))
                     .ToList();
                 return new SoSafeKlickPerson(g.Key, letzte.Name.Length > 0 ? letzte.Name : g.Key, letzte.Nutzergruppe,
-                    p?.AdGefunden ?? false, p?.AdDeaktiviert ?? false, VorgesetzterFuer(letzte.Nutzergruppe, p, regeln), klicks);
+                    p?.AdGefunden ?? false, p?.AdDeaktiviert ?? false, VorgesetzterFuer(letzte.Nutzergruppe, p, regeln), klicks)
+                { Stufe = stufen.GetValueOrDefault(g.Key) };
             })
             .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
@@ -171,27 +186,40 @@ public static class SoSafeAuswertung
     public static string Liste(IEnumerable<string> werte) => string.Join(", ", werte);
 }
 
-/// <summary>Text der Mail an einen Vorgesetzten (nur zaehlende Fehlklicks).</summary>
+/// <summary>
+/// Text der Mail an einen Vorgesetzten (nur zaehlende Fehlklicks). Seit 01.12.2026 nach den Klick-Stufen der IT-Sicherheit (Entwurf Oscar
+/// 30.11., Begriffe nach Alex: „E-Mail Phishing Simulation“, „SoSafe E-Learning“; Entscheid Ingo: ab 2 Klicks HR in Kopie, ab 3 gelbe,
+/// ab 4 rote Karte im Hinweis fuer HR). Ohne Stichtag (Regeln noch nicht in Kraft) gilt fuer alle: SoSafe E-Learning als Refresher.
+/// </summary>
 public static class SoSafeMailText
 {
-    public sealed record Mail(string Betreff, string Text, int Personen, int Klicks);
+    public sealed record Mail(string Betreff, string Text, int Personen, int Klicks, bool HrKopie = false);
+
+    /// <summary>Ab dieser Stufe geht die Mail in Kopie an HR (Entscheid Ingo 01.12.: ab 2 Klicks).</summary>
+    public const int HrAbStufe = 2;
 
     /// <summary>Null, wenn im Team kein zaehlender Fehlklick bleibt.</summary>
-    public static Mail? Erstelle(SoSafeTeam team, DateOnly von, DateOnly bis, string? testHinweisEmpfaenger = null)
+    public static Mail? Erstelle(SoSafeTeam team, DateOnly von, DateOnly bis, string? testHinweisEmpfaenger = null, DateOnly? regelnAb = null,
+        string? hrKopie = null)
     {
         var leute = team.MitZaehlendemKlick;
         if (leute.Count == 0)
             return null;
         var deutsch = leute.Any(p => SoSafeAuswertung.IstDeutsch(p.Nutzergruppe));
         var englisch = leute.Any(p => !SoSafeAuswertung.IstDeutsch(p.Nutzergruppe));
+        var mitHr = regelnAb is not null && leute.Any(p => p.Stufe >= HrAbStufe);
         var sb = new StringBuilder();
         if (testHinweisEmpfaenger is not null)
         {
             sb.AppendLine($"[TEST] Diese Mail ginge an: {team.Vorgesetzter.Name} <{team.Vorgesetzter.Mail}>");
+            if (mitHr)
+                sb.AppendLine(string.IsNullOrWhiteSpace(hrKopie)
+                    ? "[TEST] Kopie an HR noetig, aber keine HR-Adresse eingetragen (SoSafe:Mail:HrKopie)"
+                    : $"[TEST] Kopie ginge an: {hrKopie.Trim()}");
             sb.AppendLine();
         }
         if (deutsch)
-            Deutsch(sb, team, leute, von, bis);
+            Deutsch(sb, team, leute, von, bis, regelnAb, mitHr);
         if (deutsch && englisch)
         {
             sb.AppendLine();
@@ -199,50 +227,111 @@ public static class SoSafeMailText
             sb.AppendLine();
         }
         if (englisch)
-            Englisch(sb, team, leute, von, bis);
+            Englisch(sb, team, leute, von, bis, regelnAb, mitHr);
 
         var betreff = deutsch
-            ? $"Phishing-Simulation: Fehlklicks in Ihrem Team ({von:dd.MM.yyyy} bis {bis:dd.MM.yyyy})"
-            : $"Phishing simulation: clicks in your team ({von:dd.MM.yyyy} to {bis:dd.MM.yyyy})";
+            ? $"E-Mail Phishing Simulation: Klicks in Ihrem Team ({von:dd.MM.yyyy} bis {bis:dd.MM.yyyy})"
+            : $"Email phishing simulation: clicks in your team ({von:dd.MM.yyyy} to {bis:dd.MM.yyyy})";
         if (testHinweisEmpfaenger is not null)
             betreff = "[TEST] " + betreff;
-        return new Mail(betreff, sb.ToString(), leute.Count, leute.Sum(p => p.Zaehlend));
+        return new Mail(betreff, sb.ToString(), leute.Count, leute.Sum(p => p.Zaehlend), mitHr);
     }
 
-    private static void Deutsch(StringBuilder sb, SoSafeTeam team, List<SoSafeKlickPerson> leute, DateOnly von, DateOnly bis)
+    /// <summary>Massnahme je Person nach Stufe.</summary>
+    public static string Massnahme(int stufe, bool deutsch, DateOnly? regelnAb) => (stufe, deutsch) switch
+    {
+        (<= 0, true) => regelnAb is null ? "SoSafe E-Learning (Refresher)" : "SoSafe E-Learning (Refresher, Klick vor dem Stichtag der neuen Regeln)",
+        (<= 0, false) => regelnAb is null ? "SoSafe e-learning (refresher)" : "SoSafe e-learning (refresher, click before the new rules took effect)",
+        (1, true) => "1. Klick: verpflichtendes SoSafe E-Learning",
+        (1, false) => "1st click: mandatory SoSafe e-learning",
+        (2, true) => "2. Klick: Gespräch mit dem Teamleiter, Gesprächsnotiz an HR",
+        (2, false) => "2nd click: conversation with the team leader, written note to HR",
+        (3, true) => "3. Klick: Gespräch mit Team- und Bereichsleiter, Gesprächsnotiz an HR, „gelbe Karte“",
+        (3, false) => "3rd click: conversation with team leader and head of department, written note to HR, \"yellow card\"",
+        (_, true) => $"{stufe}. Klick: Prüfung weiterer disziplinarischer Massnahmen, „rote Karte“",
+        (_, false) => $"{stufe}th click: further disciplinary measures will be considered, \"red card\""
+    };
+
+    private static void Deutsch(StringBuilder sb, SoSafeTeam team, List<SoSafeKlickPerson> leute, DateOnly von, DateOnly bis, DateOnly? regelnAb, bool mitHr)
     {
         sb.AppendLine($"Guten Tag {team.Vorgesetzter.Name}");
         sb.AppendLine();
-        sb.AppendLine($"Im Zeitraum {von:dd.MM.yyyy} bis {bis:dd.MM.yyyy} haben folgende Mitarbeitende aus Ihrem Team in der Phishing-Simulation (SoSafe) auf den Link einer simulierten Phishing-Mail geklickt:");
+        sb.AppendLine($"Im Zeitraum {von:dd.MM.yyyy} bis {bis:dd.MM.yyyy} haben folgende Mitarbeitende aus Ihrem Team in der E-Mail Phishing Simulation (SoSafe) auf den Link einer simulierten Phishing-Mail geklickt:");
         sb.AppendLine();
         foreach (var p in leute)
         {
-            sb.AppendLine($"- {p.Name} ({p.Zaehlend} {(p.Zaehlend == 1 ? "Klick" : "Klicks")})");
+            sb.AppendLine($"- {p.Name} ({p.Zaehlend} {(p.Zaehlend == 1 ? "Klick" : "Klicks")} im Zeitraum)");
             foreach (var k in p.Klicks.Where(k => k.Zaehlt))
                 sb.AppendLine($"    {k.Geklickt:dd.MM.yyyy HH:mm}  „{k.Betreff}“");
+            sb.AppendLine($"    Massnahme: {Massnahme(p.Stufe, true, regelnAb)}");
         }
         sb.AppendLine();
-        sb.AppendLine("Die genannten Mitarbeitenden erhalten eine Ermahnung und danach eine Schulung zum Erkennen von Phishing-Mails.");
+        if (regelnAb is { } ab)
+        {
+            sb.AppendLine($"Seit dem {ab:dd.MM.yyyy} gelten folgende Regeln (gezählt werden Klicks ab diesem Datum):");
+            sb.AppendLine("- 1x Klicken: verpflichtendes SoSafe E-Learning");
+            sb.AppendLine("- 2x Klicken: Gespräch mit dem Teamleiter, Gesprächsnotiz an HR");
+            sb.AppendLine("- 3x Klicken: Gespräch mit Team- und Bereichsleiter, Gesprächsnotiz an HR, „gelbe Karte“");
+            sb.AppendLine("- 4x Klicken: Prüfung weiterer disziplinarischer Massnahmen, „rote Karte“");
+        }
+        else
+            sb.AppendLine("Die genannten Mitarbeitenden werden zum SoSafe E-Learning (Refresher) aufgeboten.");
+        if (mitHr)
+        {
+            sb.AppendLine();
+            sb.AppendLine("Hinweis für HR (in Kopie):");
+            foreach (var p in leute.Where(p => p.Stufe >= HrAbStufe))
+                sb.AppendLine(p.Stufe switch
+                {
+                    2 => $"- {p.Name}: 2. Klick, Gesprächsnotiz folgt vom Teamleiter",
+                    3 => $"- {p.Name}: 3. Klick, Achtung: gelbe Karte für diesen Mitarbeitenden",
+                    _ => $"- {p.Name}: {p.Stufe}. Klick, Achtung: rote Karte für diesen Mitarbeitenden"
+                });
+        }
+        sb.AppendLine();
         sb.AppendLine("Bitte sprechen Sie das Thema in Ihrem Team an. Bei Fragen wenden Sie sich an die ICT.");
         sb.AppendLine();
         sb.AppendLine("Freundliche Grüsse");
         sb.AppendLine("Trafag ICT");
     }
 
-    private static void Englisch(StringBuilder sb, SoSafeTeam team, List<SoSafeKlickPerson> leute, DateOnly von, DateOnly bis)
+    private static void Englisch(StringBuilder sb, SoSafeTeam team, List<SoSafeKlickPerson> leute, DateOnly von, DateOnly bis, DateOnly? regelnAb, bool mitHr)
     {
         sb.AppendLine($"Dear {team.Vorgesetzter.Name}");
         sb.AppendLine();
-        sb.AppendLine($"Between {von:dd.MM.yyyy} and {bis:dd.MM.yyyy}, the following members of your team clicked the link in a simulated phishing email (SoSafe phishing simulation):");
+        sb.AppendLine($"Between {von:dd.MM.yyyy} and {bis:dd.MM.yyyy}, the following members of your team clicked the link in a simulated phishing email (SoSafe email phishing simulation):");
         sb.AppendLine();
         foreach (var p in leute)
         {
-            sb.AppendLine($"- {p.Name} ({p.Zaehlend} {(p.Zaehlend == 1 ? "click" : "clicks")})");
+            sb.AppendLine($"- {p.Name} ({p.Zaehlend} {(p.Zaehlend == 1 ? "click" : "clicks")} in this period)");
             foreach (var k in p.Klicks.Where(k => k.Zaehlt))
                 sb.AppendLine($"    {k.Geklickt:dd.MM.yyyy HH:mm}  \"{k.Betreff}\"");
+            sb.AppendLine($"    Action: {Massnahme(p.Stufe, false, regelnAb)}");
         }
         sb.AppendLine();
-        sb.AppendLine("These employees will receive a reminder, followed by training on how to recognise phishing emails.");
+        if (regelnAb is { } ab)
+        {
+            sb.AppendLine($"Since {ab:dd.MM.yyyy} the following rules apply (clicks are counted from this date):");
+            sb.AppendLine("- 1 click: mandatory SoSafe e-learning");
+            sb.AppendLine("- 2 clicks: conversation with the team leader, written note to HR");
+            sb.AppendLine("- 3 clicks: conversation with team leader and head of department, written note to HR, \"yellow card\"");
+            sb.AppendLine("- 4 clicks: further disciplinary measures will be considered, \"red card\"");
+        }
+        else
+            sb.AppendLine("These employees will be enrolled in the SoSafe e-learning (refresher).");
+        if (mitHr)
+        {
+            sb.AppendLine();
+            sb.AppendLine("Note for HR (in copy):");
+            foreach (var p in leute.Where(p => p.Stufe >= HrAbStufe))
+                sb.AppendLine(p.Stufe switch
+                {
+                    2 => $"- {p.Name}: 2nd click, the team leader will send a written note",
+                    3 => $"- {p.Name}: 3rd click, attention: yellow card for this employee",
+                    _ => $"- {p.Name}: {p.Stufe}th click, attention: red card for this employee"
+                });
+        }
+        sb.AppendLine();
         sb.AppendLine("Please raise the topic with your team. If you have any questions, please contact Trafag ICT.");
         sb.AppendLine();
         sb.AppendLine("Kind regards");

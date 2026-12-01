@@ -28,6 +28,17 @@ public sealed class SoSafeMailOptions
     public string AbsenderName { get; set; } = "Trafag ICT";
     /// <summary>Im Modus „test“ gehen alle Mails nur an diese Adresse.</summary>
     public string TestEmpfaenger { get; set; } = string.Empty;
+    /// <summary>
+    /// Stichtag der Klick-Stufen („JJJJ-MM-TT“, Tag der Ankuendigung der IT-Sicherheit). Leer = Regeln noch nicht in Kraft: alle Klicks
+    /// fuehren nur zum SoSafe E-Learning (Refresher), keine Stufen, keine HR-Kopie (Entscheid Ingo 01.12.2026).
+    /// </summary>
+    public string RegelnAb { get; set; } = string.Empty;
+    /// <summary>Kopie an HR ab Stufe 2 (eine oder mehrere Adressen, mit ; getrennt). Im Modus test nie verwendet.</summary>
+    public string HrKopie { get; set; } = string.Empty;
+
+    public DateOnly? RegelnAbDatum => DateOnly.TryParseExact(RegelnAb?.Trim(), "yyyy-MM-dd", out var d) ? d : null;
+    public List<string> HrAdressen => (HrKopie ?? string.Empty).Split([";", ","], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Where(a => a.Contains('@')).ToList();
 
     public bool IstTest => string.Equals(Modus?.Trim(), "test", StringComparison.OrdinalIgnoreCase);
     public bool IstSmtp => string.Equals(Modus?.Trim(), "smtp", StringComparison.OrdinalIgnoreCase);
@@ -49,6 +60,8 @@ public sealed class SoSafeMailOptions
         }
         if (string.IsNullOrWhiteSpace(Absender)) f.Add("Absender (SoSafe:Mail:Absender)");
         if (IstTest && string.IsNullOrWhiteSpace(TestEmpfaenger)) f.Add("Testempfaenger (SoSafe:Mail:TestEmpfaenger)");
+        if (!string.IsNullOrWhiteSpace(RegelnAb) && RegelnAbDatum is null) f.Add("Stichtag der Regeln als JJJJ-MM-TT (SoSafe:Mail:RegelnAb)");
+        if (IstSmtp && RegelnAbDatum is not null && HrAdressen.Count == 0) f.Add("HR-Adresse fuer die Kopie ab 2 Klicks (SoSafe:Mail:HrKopie)");
         return f;
     }
 
@@ -84,7 +97,7 @@ public static class SoSafeVersand
                 continue;
             if (o.IstSmtp && !erneut && SchonGesendet(bisher, bericht.Schluessel, vMail))
                 continue;
-            var text = SoSafeMailText.Erstelle(team, bericht.Von, bericht.Bis, o.IstTest ? o.TestEmpfaenger : null);
+            var text = SoSafeMailText.Erstelle(team, bericht.Von, bericht.Bis, o.IstTest ? o.TestEmpfaenger : null, o.RegelnAbDatum, o.HrKopie);
             if (text is null)
                 continue;
             var empfaenger = o.IstTest ? o.TestEmpfaenger.Trim() : vMail;
@@ -111,6 +124,12 @@ public static class SoSafeVersand
                     SubjectEncoding = System.Text.Encoding.UTF8
                 };
                 m.To.Add(new MailAddress(empfaenger));
+                // HR in Kopie ab Stufe 2 (Entscheid Ingo 01.12.), nie im Test
+                if (text.HrKopie && !o.IstTest)
+                {
+                    foreach (var hr in o.HrAdressen) m.CC.Add(new MailAddress(hr));
+                    if (o.HrAdressen.Count > 0) eintrag.Empfaenger += " (Cc HR)";
+                }
                 send(m);
                 eintrag.Status = o.IstTest ? Test : Gesendet;
             }
