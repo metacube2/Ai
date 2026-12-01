@@ -1,6 +1,6 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-01 13:14 (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail an Ingo steht aus). Davor 10:16 deployed `d2b72110`;
+Stand: 2026-12-01 13:20 (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Anmeldung bei Entra produktiv erfolgreich, Testmail an Ingo steht aus). Davor 10:16 deployed `d2b72110`;
 *ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
@@ -113,7 +113,7 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
 - **Einrichtung ICT (Alex, 01.12. mittags):** Zertifikat „CN=BiDashboard Mailversand“ auf dem Webserver (DNS-Name `trch-webapp-bidashboard`
   zeigt auf den Host `tragvapp401`) in `LocalMachine\My`, privater Schluessel nicht exportierbar, gueltig bis 01.12.2028; Leserecht fuer
   `IIS AppPool\CSI_BIDashboard` (App-Pool der Site CSI_BIDashboard, ApplicationPoolIdentity). App-Registrierung in Entra mit hochgeladenem
-  `.cer`, kein geheimer Schluessel (Leserecht fuer das Pool-Konto **nicht belegt**, zeigt sich bei „Anmeldung pruefen“); Exchange RBAC for Applications: Bereich „BiDashboard Absender“ = ict@ und shopfloor_CH@, Rolle
+  `.cer`, kein geheimer Schluessel (Leserecht fuer das Pool-Konto *nicht belegt, belegt 13:20 durch „Anmeldung pruefen“, naechster Punkt*); Exchange RBAC for Applications: Bereich „BiDashboard Absender“ = ict@ und shopfloor_CH@, Rolle
   „Application Mail.Send“; `Test-ServicePrincipalAuthorization` laut Alex fuer beide True, Gegenprobe False.
 - **Stolpersteine unterwegs:** Ingos Konto hat auf `tragvapp401` keine Adminrechte (WinRM und `C$`: Zugriff verweigert), deshalb fuehrte
   Alex das Skript aus (`Downloads\BiDashboard_Mailversand_Zertifikat.ps1`, nicht im Repo). Zuerst war das Computerkonto `TRAGVAPP401$`
@@ -133,7 +133,11 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   die Datei stehen (kein DeleteExistingFiles), nach dem Deploy geprueft.
 - **Deploy 13:12** mit dem Werkzeug, Commit-Zeile `923bf4dd`, bitgleich, Release-Tests 1'985/1'985; Alarm nur `-wal`/`-shm` (Haupt-DB
   wieder da, Handbestellwesen/Shopfloor legen sie beim naechsten Zugriff an). Serverprotokoll nach dem Start ohne Fehler.
-- **Naechste Schritte Ingo:** Reiter Versand: Weg „Microsoft Graph (Zertifikat …F75E9E)“ pruefen, „Anmeldung pruefen (ohne Mail)“, dann
+- **Produktiv geprueft 13:20 (Claude im Arbeits-Chrome, Seite von Ingo entsperrt):** Reiter Versand zeigt Modus test, Weg „Microsoft Graph
+  (Zertifikat …F75E9E)“, Absender ict@, Testempfaenger Ingo; „Anmeldung pruefen (ohne Mail)“ meldet „Anmeldung bei Entra erfolgreich“.
+  Damit belegt: Zertifikat gefunden, Schluessel fuer den App-Pool lesbar, Netz und App-Registrierung in Ordnung. Nicht belegt bis zur
+  Testmail: Exchange-Freigabe.
+- **Naechste Schritte Ingo:** ~~Reiter Versand: Weg pruefen, Anmeldung pruefen~~ (erledigt), dann
   Testversand (Modus test, alles an Ingo). Erst danach `SoSafe:Mail:Modus` = `smtp` (echt). Shopfloor: `Shopfloor:Mail:Modus` = `graph`
   und `SendenAb` setzen, sobald Fabio das Einschalten freigibt.
 - **Erneuerung:** Zertifikat laeuft am 01.12.2028 ab (Anleitung Abschnitt 9); Fehlertext nennt das Ablaufdatum.
