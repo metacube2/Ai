@@ -1,5 +1,14 @@
 # Last Change
 
+## 2026-12-01 08:30: Uebersetzungen: 790 fest eingetippte Texte umgestellt (`8334c631`, Zweig `uebersetzungen-0112`, NICHT deployed)
+
+- Auftrag Ingo „alle fehlenden Uebersetzungen aller Elemente“. Kataloge waren vollstaendig (Tests gruen); Luecke waren Seiten mit fest eingetipptem
+  Deutsch: `FinanceTraining` (434), `HrKpiTraining` (83), `Standorte` (rund 134), `Settings`, `Transformations`, `Routes`, drei aria-labels.
+  Jetzt `T(de, en)` und 790 neue Schluessel in es/it/hi/sq/tr/tlh (`UiTextGeneratedTranslations.cs`) und gsw (`UiTextBerneseTranslations.cs`).
+  `Arbeitnehmerkuendigung` war in es/it/hi/sq/tr unuebersetzt, Fluktuationsfilter im HR-Dashboard (`HrKpi.razor`) zeigte rohe Texte; beides behoben.
+  Tests 1'955/1'955. Nicht im Browser angesehen; Klingonisch und Berndeutsch sind Naeherungen (Agent Sonnet), Satzfragmente in der Schulung
+  nicht auf Lesbarkeit geprueft. Nicht uebersetzt: App.razor/Layout (Sprache dort noch unbekannt), Excel-Blattnamen, Eigennamen.
+
 ## 2026-11-30 14:50: Shopfloor Punkt 13 Radar je Stichtag deployed (`d79eac7a`)
 
 - Radar wird am Monatsletzten ab 18 Uhr festgehalten (fehlender Vormonat nachgeholt), Knopf „Stand heute festhalten“, Verlauf unter dem
