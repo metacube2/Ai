@@ -144,3 +144,12 @@ keinen Infosatz 70953 an. Frage, ob eine kleine Erweiterung F und 02 fuer 1200 s
 - **Rueckfragen an Fabio:** Mussten Dispomerkmal, Disponent und Losgroesse von Hand eingetragen werden? Stand unter „Kopieren von“
   Werk 1200? Materialart von 67718? 1200 in einem Schritt oder zuerst andere Sichten angelegt?
 - P76 nicht gelesen (Freigabe Ingo offen).
+
+## 9. Antwort Fabio 01.12.2026 (Mail an Ingo, in den Chat kopiert)
+
+- **67718:** Sarah hat nicht aus der Vorlage kopiert; die Erklaerung aus Abschnitt 8 stimmt, im System ist nichts zu aendern.
+- **Dispositionsgruppe 0002** („Kundeneinzelfertigung“) gilt in Werk 1200 bewusst auch fuer HAWA.
+- **TMVFU auf 02:** laut trimaster nicht relevant; deren Transport darf nicht live und soll keinen Einfluss haben. **Fabio gibt die
+  Pflege fuer P76 frei.** Pflege macht Ingo in P76 (Claude schreibt nicht in P76): FERT, HALB, HAWA, LEER, VERP Werk 1200 Z2 -> 02 wie
+  in T76 getestet (Abschnitt 7). Der lokale T76-Auftrag `T76K912962` bleibt unfreigegeben.
+- **Einkaeufergruppe 120 / QM Z003:** in Ordnung (kein Vorschlag je Werk, nur ueber Vorlagematerial).

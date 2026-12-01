@@ -1,5 +1,10 @@
 # Last Change
 
+## 2026-12-01 09:04: Mail Fabio 01.12.: TRCZ = CZ deployed (`450c532b`), Antworten dokumentiert
+
+- Board: Gaeste GFS/CZ/IT/Masterdata, TRCZ aus den Abteilungen; deployed 09:03. Radar-Stand 30.11. 18:03 vorhanden.
+- ZD05 1:1 wie Marcos Liste und Infosatz-Job warten auf Ingo; TMVFU P76 pflegt Ingo (Fabio gibt frei). Doku SHOPFLOOR 31, TMVFU NOTES 9, Infosatz PLAN.
+
 ## 2026-12-01 08:30: Uebersetzungen: 790 fest eingetippte Texte umgestellt (`8334c631`, Zweig `uebersetzungen-0112`, deployed 08:40)
 
 - Auftrag Ingo „alle fehlenden Uebersetzungen aller Elemente“. Kataloge waren vollstaendig (Tests gruen); Luecke waren Seiten mit fest eingetipptem
