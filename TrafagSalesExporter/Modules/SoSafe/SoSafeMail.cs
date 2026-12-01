@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Mail;
+using TrafagSalesExporter.Services.Mail;
 
 namespace TrafagSalesExporter.Modules.SoSafe;
 
@@ -7,11 +8,17 @@ namespace TrafagSalesExporter.Modules.SoSafe;
 /// Mailversand an die Vorgesetzten (Entscheid Ingo 2026-12-01: automatisch per SMTP, Absender ict@trafag.com), appsettings
 /// <c>SoSafe:Mail</c>. Versendet wird nur per Knopf auf der Seite, nie im Hintergrund.
 /// Passwort nie ins Repository: nur auf dem Server, Umgebungsvariable <c>SoSafe__Mail__Passwort</c> im App-Pool.
+/// Seit 2026-12-01 (Entscheid Ingo, ICT: kein Passwort im Klartext; SMTP AUTH Basic endet Ende Dezember 2026) Weg „graph“:
+/// Microsoft Graph mit Zertifikat, Einstellungen im gemeinsamen Abschnitt <c>GraphMail</c> (<see cref="Graph"/>).
 /// </summary>
 public sealed class SoSafeMailOptions
 {
     /// <summary>„aus“ (Standard), „test“ (alles nur an <see cref="TestEmpfaenger"/>) oder „smtp“ (an die Vorgesetzten).</summary>
     public string Modus { get; set; } = "aus";
+    /// <summary>Versandweg: „smtp“ (Standard) oder „graph“ (Microsoft Graph mit Zertifikat). Gilt fuer test und echt.</summary>
+    public string Weg { get; set; } = "smtp";
+    /// <summary>Aus dem gemeinsamen Abschnitt <c>GraphMail</c> uebernommen (PostConfigure in der Registrierung).</summary>
+    public GraphMailOptions Graph { get; set; } = new();
     public string Host { get; set; } = string.Empty;
     public int Port { get; set; } = 587;
     public bool Ssl { get; set; } = true;
@@ -24,15 +31,23 @@ public sealed class SoSafeMailOptions
 
     public bool IstTest => string.Equals(Modus?.Trim(), "test", StringComparison.OrdinalIgnoreCase);
     public bool IstSmtp => string.Equals(Modus?.Trim(), "smtp", StringComparison.OrdinalIgnoreCase);
+    public bool PerGraph => string.Equals(Weg?.Trim(), "graph", StringComparison.OrdinalIgnoreCase);
+    /// <summary>Anzeige des Versandwegs ohne IDs.</summary>
+    public string WegText => PerGraph ? $"Microsoft Graph ({Graph.Kurz})" : $"SMTP {Host}:{Port}";
 
     /// <summary>Was fehlt, damit versendet werden kann (leer = bereit).</summary>
     public List<string> Fehlt()
     {
         var f = new List<string>();
         if (!IstTest && !IstSmtp) f.Add("Modus ist „aus“ (SoSafe:Mail:Modus auf „test“ oder „smtp“ setzen)");
-        if (string.IsNullOrWhiteSpace(Host)) f.Add("Mailserver (SoSafe:Mail:Host)");
+        if (PerGraph)
+            f.AddRange(Graph.Fehlt());
+        else
+        {
+            if (string.IsNullOrWhiteSpace(Host)) f.Add("Mailserver (SoSafe:Mail:Host)");
+            if (!string.IsNullOrWhiteSpace(Benutzer) && string.IsNullOrEmpty(Passwort)) f.Add("Passwort (Umgebungsvariable SoSafe__Mail__Passwort im App-Pool)");
+        }
         if (string.IsNullOrWhiteSpace(Absender)) f.Add("Absender (SoSafe:Mail:Absender)");
-        if (!string.IsNullOrWhiteSpace(Benutzer) && string.IsNullOrEmpty(Passwort)) f.Add("Passwort (Umgebungsvariable SoSafe__Mail__Passwort im App-Pool)");
         if (IstTest && string.IsNullOrWhiteSpace(TestEmpfaenger)) f.Add("Testempfaenger (SoSafe:Mail:TestEmpfaenger)");
         return f;
     }
@@ -108,6 +123,9 @@ public static class SoSafeVersand
         }
         return neu;
     }
+
+    /// <summary>Versandweg nach <see cref="SoSafeMailOptions.Weg"/>: Graph mit Zertifikat oder SMTP.</summary>
+    public static Action<MailMessage> Transport(SoSafeMailOptions o) => o.PerGraph ? GraphMailClient.Sender(o.Graph) : Smtp(o);
 
     public static Action<MailMessage> Smtp(SoSafeMailOptions o) => m =>
     {

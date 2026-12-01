@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using TrafagSalesExporter.Services;
+using TrafagSalesExporter.Services.Mail;
 
 namespace TrafagSalesExporter.Modules.SoSafe;
 
@@ -11,6 +12,8 @@ public static class SoSafeRegistration
     public static IServiceCollection AddSoSafe(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<SoSafeOptions>(configuration.GetSection(SoSafeOptions.SectionName));
+        // Graph-Werte (Mandant, Anwendung, Zertifikat) stehen einmal im gemeinsamen Abschnitt GraphMail (2026-12-01)
+        services.PostConfigure<SoSafeOptions>(o => configuration.GetSection(GraphMailOptions.SectionName).Bind(o.Mail.Graph));
         services.AddDbContextFactory<SoSafeDbContext>((sp, o) =>
             o.UseSqlite(VerbindungFuer(DatenbankPfad(sp.GetRequiredService<IHostEnvironment>(), sp.GetRequiredService<IOptionsMonitor<SoSafeOptions>>().CurrentValue))));
         services.AddSingleton(TimeProvider.System);

@@ -104,6 +104,8 @@ public static class ShopfloorEndpoints
     public static IServiceCollection AddShopfloor(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<ShopfloorOptions>(configuration.GetSection(ShopfloorOptions.SectionName));
+        // Graph-Werte (Mandant, Anwendung, Zertifikat) aus dem gemeinsamen Abschnitt GraphMail (2026-12-01)
+        services.PostConfigure<ShopfloorOptions>(o => configuration.GetSection(TrafagSalesExporter.Services.Mail.GraphMailOptions.SectionName).Bind(o.Mail.Graph));
         services.AddSingleton<IShopfloorAccess, ShopfloorAccess>();
         services.AddSingleton<ShopfloorStoreProvider>();
         services.AddHostedService<ShopfloorBackupService>();

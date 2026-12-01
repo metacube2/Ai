@@ -273,7 +273,14 @@ else
         </MudTabPanel>
         <MudTabPanel Text="Versand">
             @{ var mo = Opt.CurrentValue.Mail; var fehlt = mo.Fehlt(); }
-            <MudText Typo="Typo.body2" Class="mb-2">Modus: <b>@mo.Modus</b>, Absender @mo.Absender, Server @mo.Host:@mo.Port@(mo.IstTest ? $", Testempfaenger {mo.TestEmpfaenger}" : "")</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">Modus: <b>@mo.Modus</b>, Weg: <b>@mo.WegText</b>, Absender @mo.Absender@(mo.IstTest ? $", Testempfaenger {mo.TestEmpfaenger}" : "")</MudText>
+            @if (mo.PerGraph && mo.Graph.Bereit)
+            {
+                <div class="mb-2">
+                    <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="@_laeuft" OnClick="AnmeldungPruefen">Anmeldung pruefen (ohne Mail)</MudButton>
+                    <MudText Typo="Typo.caption" Class="ml-2">Holt nur ein Token bei Microsoft: prueft Zertifikat, Schluesselzugriff, Netz und App-Registrierung. Die Exchange-Freigabe zeigt erst eine Testmail.</MudText>
+                </div>
+            }
             @if (fehlt.Count > 0)
             {
                 <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">Fuer den Versand fehlt: @SoSafeSeite.Liste(fehlt)</MudAlert>
@@ -510,6 +517,25 @@ else
     }
 
     private void VorschauUmschalten(string mail) { if (!_vorschau.Remove(mail)) _vorschau.Add(mail); }
+
+    private async Task AnmeldungPruefen()
+    {
+        _laeuft = true;
+        try
+        {
+            var g = Opt.CurrentValue.Mail.Graph;
+            var text = await Task.Run(() => TrafagSalesExporter.Services.Mail.GraphMailClient.Fuer(g).PruefeAnmeldung());
+            Melde(text, Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Melde("Anmeldung fehlgeschlagen: " + ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _laeuft = false;
+        }
+    }
 
     private async Task Senden(SoSafeBericht b)
     {

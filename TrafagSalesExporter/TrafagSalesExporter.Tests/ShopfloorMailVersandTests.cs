@@ -28,7 +28,7 @@ public class ShopfloorMailVersandTests
 
         var o = new ShopfloorMailOptions();
         Assert.False(o.Bereit);
-        Assert.Contains("Modus nicht „smtp“", o.Fehlt());
+        Assert.Contains("Modus nicht „graph“ oder „smtp“", o.Fehlt());
         Assert.Equal((0, 0, 0), ShopfloorMailVersand.Lauf(env.Db, o, sent.Add));
         Assert.Empty(sent);
         Assert.Equal("wartend", Status(env, id));

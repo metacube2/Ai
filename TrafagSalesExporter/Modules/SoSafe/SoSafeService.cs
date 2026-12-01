@@ -234,7 +234,7 @@ public sealed class SoSafeService(
         {
             await using var db = await dbFactory.CreateDbContextAsync(ct);
             var bisher = await db.MailProtokoll.Where(p => p.Zeitraum == bericht.Schluessel).ToListAsync(ct);
-            var neu = await Task.Run(() => SoSafeVersand.Versende(bericht, bisher, o, benutzer, Jetzt, send ?? SoSafeVersand.Smtp(o), erneut, nurVorgesetzte), ct);
+            var neu = await Task.Run(() => SoSafeVersand.Versende(bericht, bisher, o, benutzer, Jetzt, send ?? SoSafeVersand.Transport(o), erneut, nurVorgesetzte), ct);
             db.MailProtokoll.AddRange(neu);
             await db.SaveChangesAsync(ct);
             logger.LogInformation("SoSafe: Versand {Zeitraum} durch {Benutzer}: {Anzahl} Mails ({Status})", bericht.Schluessel, benutzer, neu.Count,

@@ -4,6 +4,7 @@ using System.Net.Mail;
 using System.Text.Json.Nodes;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Options;
+using TrafagSalesExporter.Services.Mail;
 
 namespace TrafagSalesExporter.Services.Shopfloor;
 
@@ -12,11 +13,15 @@ namespace TrafagSalesExporter.Services.Shopfloor;
 /// <c>Shopfloor:Mail</c>. Solange <see cref="Modus"/> nicht „smtp“ ist oder Host, Absender oder <see cref="SendenAb"/> fehlen,
 /// wird nichts versendet und der Postausgang bleibt wie bisher ein Protokoll.
 /// Passwort nie ins Repository: nur auf dem Server, z. B. Umgebungsvariable <c>Shopfloor__Mail__Passwort</c> im App-Pool.
+/// Seit 2026-12-01 Modus „graph“: Microsoft Graph mit Zertifikat statt SMTP mit Passwort (Entscheid Ingo, ICT; SMTP AUTH Basic endet
+/// Ende Dezember 2026), Einstellungen im gemeinsamen Abschnitt <c>GraphMail</c> (<see cref="Graph"/>).
 /// </summary>
 public sealed class ShopfloorMailOptions
 {
-    /// <summary>„aus“ (Standard) oder „smtp“.</summary>
+    /// <summary>„aus“ (Standard), „smtp“ oder „graph“ (Microsoft Graph mit Zertifikat).</summary>
     public string Modus { get; set; } = "aus";
+    /// <summary>Aus dem gemeinsamen Abschnitt <c>GraphMail</c> uebernommen (PostConfigure in der Registrierung).</summary>
+    public GraphMailOptions Graph { get; set; } = new();
     public string Host { get; set; } = string.Empty;
     public int Port { get; set; } = 25;
     /// <summary>STARTTLS/SSL (Exchange Online Port 587: true; interner Relay meist false).</summary>
@@ -39,14 +44,16 @@ public sealed class ShopfloorMailOptions
         => DateTime.TryParseExact(SendenAb?.Trim(), ["yyyy-MM-dd HH:mm", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd"], CultureInfo.InvariantCulture,
             DateTimeStyles.None, out var d) ? d : null;
 
-    public bool Ein => string.Equals(Modus?.Trim(), "smtp", StringComparison.OrdinalIgnoreCase);
+    public bool PerGraph => string.Equals(Modus?.Trim(), "graph", StringComparison.OrdinalIgnoreCase);
+    public bool Ein => PerGraph || string.Equals(Modus?.Trim(), "smtp", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Was fehlt, damit versendet wird (leer = bereit).</summary>
     public List<string> Fehlt()
     {
         var f = new List<string>();
-        if (!Ein) f.Add("Modus nicht „smtp“");
-        if (string.IsNullOrWhiteSpace(Host)) f.Add("Mailserver");
+        if (!Ein) f.Add("Modus nicht „graph“ oder „smtp“");
+        if (PerGraph) f.AddRange(Graph.Fehlt());
+        else if (string.IsNullOrWhiteSpace(Host)) f.Add("Mailserver");
         if (string.IsNullOrWhiteSpace(Absender)) f.Add("Absender");
         if (SendenAbZeit() is null) f.Add("SendenAb");
         return f;
@@ -114,6 +121,9 @@ public static class ShopfloorMailVersand
         return (ok, err, alt);
     }
 
+    /// <summary>Versandweg nach Modus: Graph mit Zertifikat oder SMTP.</summary>
+    public static Action<MailMessage> Transport(ShopfloorMailOptions o) => o.PerGraph ? GraphMailClient.Sender(o.Graph) : Smtp(o);
+
     public static Action<MailMessage> Smtp(ShopfloorMailOptions o) => m =>
     {
         using var c = new SmtpClient(o.Host.Trim(), o.Port) { EnableSsl = o.Ssl, DeliveryMethod = SmtpDeliveryMethod.Network, Timeout = 30000 };
@@ -131,9 +141,9 @@ public static class ShopfloorMailVersand
         foreach (var f in o.Fehlt()) fehlt.Add(f);
         return new JsonObject
         {
-            ["modus"] = o.Ein ? "smtp" : "aus",
+            ["modus"] = o.PerGraph ? "graph" : o.Ein ? "smtp" : "aus",
             ["absender"] = o.Absender ?? string.Empty,
-            ["server"] = string.IsNullOrWhiteSpace(o.Host) ? string.Empty : $"{o.Host.Trim()}:{o.Port}",
+            ["server"] = o.PerGraph ? $"Microsoft Graph ({o.Graph.Kurz})" : string.IsNullOrWhiteSpace(o.Host) ? string.Empty : $"{o.Host.Trim()}:{o.Port}",
             ["senden_ab"] = o.SendenAb ?? string.Empty,
             ["base_url"] = baseUrl,
             ["bereit"] = o.Bereit,
@@ -200,7 +210,7 @@ public sealed class ShopfloorMailSender : BackgroundService
             {
                 if (o.Bereit)
                 {
-                    var (ok, err, alt) = ShopfloorMailVersand.Lauf(_provider.Store.Db, o, ShopfloorMailVersand.Smtp(o));
+                    var (ok, err, alt) = ShopfloorMailVersand.Lauf(_provider.Store.Db, o, ShopfloorMailVersand.Transport(o));
                     if (ok + err + alt > 0)
                         _logger.LogInformation("Shopfloor-Mail: {Ok} gesendet, {Err} Fehler, {Alt} alte Protokollmails nicht versendet.", ok, err, alt);
                 }
