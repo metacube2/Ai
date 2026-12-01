@@ -99,3 +99,11 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
 - Auf dem Share neu `appsettings.Production.json` (nicht im Repo, 10:36): nur `SoSafe:Mail:Modus` = `test` und `SoSafe:Mail:TestEmpfaenger` = Ingos Adresse. Die App liest SoSafe-Optionen per `IOptionsMonitor`, ein Neustart ist nicht noetig. Das Deploy-Werkzeug kopiert nur und loescht nichts ausser `app_offline.htm.disabled` (DeployRunner Z. 266), die Datei bleibt bei Deploys erhalten.
 - Fehlt fuer den Testversand nur noch das Passwort des Kontos ict@trafag.com (SMTP AUTH bei Exchange Online, Klaerung ICT) als `SoSafe__Mail__Passwort` im App-Pool; setzt Ingo, nie im Repo/Chat. Danach Testversand im Reiter Versand (alles an Ingo), dann `Modus` = `smtp` in derselben Datei.
 - Import-Dubletten: Schluessel Kampagnen-ID + Template-ID + Mail + Versandzeit; derselbe Datensatz wird bei jedem neuen Export aktualisiert (z. B. spaete Klicks), nicht verdoppelt; Bestaetigungen fraglicher Klicks bleiben erhalten (`SoSafeService.Uebernimm` ueberschreibt sie nicht).
+
+## Entscheid Versandweg: Microsoft Graph mit Zertifikat (11:02)
+
+- Alex (ICT): Passwort muss verschluesselt gespeichert werden; `appsettings.Production.json` und App-Pool-Umgebungsvariable waeren Klartext. **Entscheid Ingo: Weg B**, Versand ueber Microsoft Graph mit App-Registrierung und Zertifikat (kein Passwort), Exchange RBAC for Applications (Rolle „Application Mail.Send“, Management Scope nur ict@trafag.com und shopfloor_CH@trafag.com). Kein Passwort eintragen.
+- Anleitung fuer die ICT als PDF mit Skizzen (Entra Admin Center fuer Ingos Konto gesperrt, deshalb keine Original-Screenshots): `DownloadsAnleitung_Graph_Mailversand_Dashboard.pdf` (Quelle im Scratchpad, nicht im Repo).
+- **Frist:** Microsoft schaltet SMTP AUTH Basic Ende Dezember 2026 fuer bestehende Mandanten standardmaessig ab (Exchange Team Blog 27.01.2026, wieder einschaltbar, endgueltiges Ende 2027). Betrifft auch den Shopfloor-Versand (shopfloor_CH, SMTP mit Passwort, noch nicht eingeschaltet).
+- Offen im Code: Graph-Versand (Client-Zertifikat aus LocalMachineMy per Fingerabdruck, `POST /users/{absender}/sendMail`) fuer SoSafe und Shopfloor, Einstellungen Mandanten-ID, Anwendungs-ID, Fingerabdruck; baut Claude, sobald Alex die Werte liefert.
+
