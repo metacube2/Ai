@@ -230,6 +230,15 @@ public sealed class SoSafeTests : IDisposable
         var woche = SoSafeAuswertung.Bericht(z, Personen(), Regeln(), new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), 60, "x", "x", stichtag);
         Assert.Equal(2, woche.AllePersonen.Single(p => p.Mail == "a@x.test").Stufe);
         Assert.Equal(1, woche.AllePersonen.Single(p => p.Mail == "b@x.test").Stufe);
+        // fruehere Klicks fuer die Mail: nur ab Stichtag und vor dem Zeitraum
+        var a = woche.AllePersonen.Single(p => p.Mail == "a@x.test");
+        Assert.Equal(new DateTime(2026, 12, 2, 9, 0, 0), Assert.Single(a.FruehereKlicks).Geklickt);
+        var team = new SoSafeTeam(new SoSafeVorgesetzter("Chef", "chef@x.test", SoSafeQuelle.AD), [a]);
+        var mail = SoSafeMailText.Erstelle(team, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), regelnAb: stichtag)!;
+        Assert.Contains("frühere Klicks seit 01.12.2026 (zählen für die Massnahme):", mail.Text);
+        Assert.Contains("02.12.2026 09:00", mail.Text);
+        Assert.DoesNotContain("20.11.2026", mail.Text);
+        Assert.Contains("2. Klick", mail.Text);
         var erst = SoSafeAuswertung.Bericht(z, Personen(), Regeln(), new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30), 60, "x", "x", stichtag);
         Assert.All(erst.AllePersonen, p => Assert.Equal(0, p.Stufe));
         var ohne = SoSafeAuswertung.Bericht(z, Personen(), Regeln(), new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), 60, "x", "x");

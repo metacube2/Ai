@@ -37,6 +37,11 @@ public sealed record SoSafeKlickPerson(string Mail, string Name, string Nutzergr
     /// Stichtag oder Regeln noch nicht in Kraft (dann SoSafe E-Learning als Refresher).
     /// </summary>
     public int Stufe { get; init; }
+    /// <summary>
+    /// Fruehere zaehlende Klicks vor dem Berichtszeitraum, die in die Stufe eingehen (ab Stichtag), zur Transparenz in der Mail
+    /// (Wunsch Ingo 01.12.). Ohne Stichtag leer.
+    /// </summary>
+    public List<SoSafeKlick> FruehereKlicks { get; init; } = [];
 }
 
 public sealed record SoSafeTeam(SoSafeVorgesetzter Vorgesetzter, List<SoSafeKlickPerson> Personen)
@@ -118,6 +123,16 @@ public static class SoSafeAuswertung
                               && (!IstFraglich(z.Gesendet, z.Geoeffnet, z.Geklickt, fraglichSekunden) || z.BestaetigtAm is not null))
                 .GroupBy(z => z.Mail, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase)
             : new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        // fruehere zaehlende Klicks ab Stichtag vor dem Zeitraum (fuer die Mail)
+        var frueher = stufenAb is { } ab2
+            ? alle.Where(z => z.Geklickt is { } k && k >= ab2.ToDateTime(TimeOnly.MinValue) && k < start
+                              && (!IstFraglich(z.Gesendet, z.Geoeffnet, z.Geklickt, fraglichSekunden) || z.BestaetigtAm is not null))
+                .GroupBy(z => z.Mail, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.OrderBy(z => z.Geklickt)
+                    .Select(z => new SoSafeKlick(z.Id, z.Gesendet, z.Geklickt!.Value, z.Geoeffnet, z.Betreff,
+                        IstFraglich(z.Gesendet, z.Geoeffnet, z.Geklickt, fraglichSekunden), z.BestaetigtAm is not null, z.BestaetigtVon)).ToList(),
+                    StringComparer.OrdinalIgnoreCase)
+            : new Dictionary<string, List<SoSafeKlick>>(StringComparer.OrdinalIgnoreCase);
         var klickPersonen = alle
             .Where(z => z.Geklickt is { } k && k >= start && k < ende)
             .GroupBy(z => z.Mail, StringComparer.OrdinalIgnoreCase)
@@ -131,7 +146,7 @@ public static class SoSafeAuswertung
                     .ToList();
                 return new SoSafeKlickPerson(g.Key, letzte.Name.Length > 0 ? letzte.Name : g.Key, letzte.Nutzergruppe,
                     p?.AdGefunden ?? false, p?.AdDeaktiviert ?? false, VorgesetzterFuer(letzte.Nutzergruppe, p, regeln), klicks)
-                { Stufe = stufen.GetValueOrDefault(g.Key) };
+                { Stufe = stufen.GetValueOrDefault(g.Key), FruehereKlicks = frueher.GetValueOrDefault(g.Key) ?? [] };
             })
             .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
@@ -262,6 +277,12 @@ public static class SoSafeMailText
             sb.AppendLine($"- {p.Name} ({p.Zaehlend} {(p.Zaehlend == 1 ? "Klick" : "Klicks")} im Zeitraum)");
             foreach (var k in p.Klicks.Where(k => k.Zaehlt))
                 sb.AppendLine($"    {k.Geklickt:dd.MM.yyyy HH:mm}  „{k.Betreff}“");
+            if (p.FruehereKlicks.Count > 0)
+            {
+                sb.AppendLine($"    frühere Klicks seit {regelnAb:dd.MM.yyyy} (zählen für die Massnahme):");
+                foreach (var k in p.FruehereKlicks)
+                    sb.AppendLine($"    {k.Geklickt:dd.MM.yyyy HH:mm}  „{k.Betreff}“");
+            }
             sb.AppendLine($"    Massnahme: {Massnahme(p.Stufe, true, regelnAb)}");
         }
         sb.AppendLine();
@@ -305,6 +326,12 @@ public static class SoSafeMailText
             sb.AppendLine($"- {p.Name} ({p.Zaehlend} {(p.Zaehlend == 1 ? "click" : "clicks")} in this period)");
             foreach (var k in p.Klicks.Where(k => k.Zaehlt))
                 sb.AppendLine($"    {k.Geklickt:dd.MM.yyyy HH:mm}  \"{k.Betreff}\"");
+            if (p.FruehereKlicks.Count > 0)
+            {
+                sb.AppendLine($"    earlier clicks since {regelnAb:dd.MM.yyyy} (counted for the action):");
+                foreach (var k in p.FruehereKlicks)
+                    sb.AppendLine($"    {k.Geklickt:dd.MM.yyyy HH:mm}  \"{k.Betreff}\"");
+            }
             sb.AppendLine($"    Action: {Massnahme(p.Stufe, false, regelnAb)}");
         }
         sb.AppendLine();
