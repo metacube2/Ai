@@ -78,3 +78,11 @@ zaehlend und 75 fraglich; **59 Personen ohne Vorgesetzten** (ohne Gruppenregeln)
 - Deploy (Hauptsitzung), Passwort Seite, Gruppenregeln eintragen, ersten Export hochladen.
 - Mailkonto ict@trafag.com: Passwort im App-Pool, SMTP AUTH, Testmail an Ingo.
 - Ein woechentlicher Erinnerungslauf ist nicht gebaut (Versand nur per Knopf, Entscheid Ingo).
+
+## Deploy 10:17
+
+Deployed 2026-12-01 10:16 (`d2b72110`, Zweig `sosafe-0112` ab `450c532b`). Tests 1'972/1'972 im Release-Worktree, „Kein Einkauf-Lauf“,
+keine Sicherung, Commit-Zeile `d2b72110`, bitgleich; Alarm nur `-wal`/`-shm` der Haupt-DB (wieder da). `/sosafe` antwortet 200, `sosafe/sosafe.db`
+auf dem Share angelegt. Review der Hauptsitzung: kein Name, keine Mailadresse (ausser ict@trafag.com) und kein Passwort im Diff; Regeln
+fraglich/Reihenfolge Vorgesetzter/einmal je Zeitraum/Modus test im Code nachgelesen. Offen: Passwort setzen (Ingo), CSV hochladen,
+Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, Modus test, Vorgesetzter AT.

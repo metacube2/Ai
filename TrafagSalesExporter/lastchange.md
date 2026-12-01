@@ -1,6 +1,6 @@
 # Last Change
 
-## 2026-12-01 10:13: SoSafe Analytics gebaut (`d2b72110`, Zweig `sosafe-0112`, nicht deployed)
+## 2026-12-01 10:17: SoSafe Analytics deployed 10:16 (`d2b72110`, Zweig `sosafe-0112`); davor 10:13 gebaut
 
 - Neue Seite Netzwerk > SoSafe Analytics (`/sosafe`, Login Sosafe, Passwort unter Admin > Passwoerter): CSV-Import des SoSafe-Exports,
   fragliche Klicks (Scanner) mit Bestaetigung, Vorgesetzter von Hand > Gruppenregel > AD, Erstbericht 6 Monate und Wochen, Mail an
