@@ -207,15 +207,14 @@ public static class SoSafeMailText
             return null;
         var deutsch = leute.Any(p => SoSafeAuswertung.IstDeutsch(p.Nutzergruppe));
         var englisch = leute.Any(p => !SoSafeAuswertung.IstDeutsch(p.Nutzergruppe));
-        var mitHr = regelnAb is not null && leute.Any(p => p.Stufe >= HrAbStufe);
+        // HR-Kopie nur mit eingetragener Adresse (Entscheid Ingo 01.12.: vorerst ohne Mail an HR, spaeter einbauen)
+        var mitHr = regelnAb is not null && !string.IsNullOrWhiteSpace(hrKopie) && leute.Any(p => p.Stufe >= HrAbStufe);
         var sb = new StringBuilder();
         if (testHinweisEmpfaenger is not null)
         {
             sb.AppendLine($"[TEST] Diese Mail ginge an: {team.Vorgesetzter.Name} <{team.Vorgesetzter.Mail}>");
             if (mitHr)
-                sb.AppendLine(string.IsNullOrWhiteSpace(hrKopie)
-                    ? "[TEST] Kopie an HR noetig, aber keine HR-Adresse eingetragen (SoSafe:Mail:HrKopie)"
-                    : $"[TEST] Kopie ginge an: {hrKopie.Trim()}");
+                sb.AppendLine($"[TEST] Kopie ginge an: {hrKopie!.Trim()}");
             sb.AppendLine();
         }
         if (deutsch)

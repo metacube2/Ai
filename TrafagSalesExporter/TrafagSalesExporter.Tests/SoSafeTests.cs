@@ -244,7 +244,11 @@ public sealed class SoSafeTests : IDisposable
             Person("b@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 2 },
             Person("c@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 3 },
             Person("d@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 5 });
-        var m = SoSafeMailText.Erstelle(team, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), regelnAb: ab)!;
+        var ohneHr = SoSafeMailText.Erstelle(team, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), regelnAb: ab)!;
+        Assert.False(ohneHr.HrKopie);   // vorerst ohne Mail an HR (Entscheid 01.12.)
+        Assert.DoesNotContain("Hinweis für HR", ohneHr.Text);
+        Assert.Contains("5. Klick: Prüfung weiterer disziplinarischer Massnahmen, „rote Karte“", ohneHr.Text);
+        var m = SoSafeMailText.Erstelle(team, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), regelnAb: ab, hrKopie: "hr@x.test")!;
         Assert.True(m.HrKopie);
         Assert.Contains("1. Klick: verpflichtendes SoSafe E-Learning", m.Text);
         Assert.Contains("2. Klick: Gespräch mit dem Teamleiter, Gesprächsnotiz an HR", m.Text);
@@ -255,7 +259,7 @@ public sealed class SoSafeTests : IDisposable
         Assert.Contains("Seit dem 01.12.2026 gelten folgende Regeln", m.Text);
 
         var nurEins = SoSafeMailText.Erstelle(Team(Person("a@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 1 }),
-            new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), regelnAb: ab)!;
+            new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), regelnAb: ab, hrKopie: "hr@x.test")!;
         Assert.False(nurEins.HrKopie);
         Assert.DoesNotContain("Hinweis für HR", nurEins.Text);
     }
@@ -276,7 +280,10 @@ public sealed class SoSafeTests : IDisposable
         Assert.Contains("[TEST] Kopie ginge an: hr@x.test", gesendet.Single().Body);
 
         var echtOhneHr = new SoSafeMailOptions { Modus = "smtp", Host = "smtp.test", Absender = "ict@x.test", RegelnAb = "2026-12-01" };
-        Assert.Contains(echtOhneHr.Fehlt(), f => f.Contains("SoSafe:Mail:HrKopie"));
+        Assert.True(echtOhneHr.Bereit);   // ohne HR-Adresse darf versendet werden, dann ohne Kopie
+        SoSafeVersand.Versende(bericht, [], echtOhneHr, "koi", jetzt, Send);
+        Assert.Empty(gesendet.Last().CC);
+        Assert.DoesNotContain("Hinweis für HR", gesendet.Last().Body);
         var echt = new SoSafeMailOptions { Modus = "smtp", Host = "smtp.test", Absender = "ict@x.test", RegelnAb = "2026-12-01", HrKopie = "hr@x.test; hr2@x.test" };
         Assert.True(echt.Bereit);
         var e = SoSafeVersand.Versende(bericht, [], echt, "koi", jetzt, Send);

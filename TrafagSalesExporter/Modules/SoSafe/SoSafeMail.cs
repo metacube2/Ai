@@ -33,7 +33,10 @@ public sealed class SoSafeMailOptions
     /// fuehren nur zum SoSafe E-Learning (Refresher), keine Stufen, keine HR-Kopie (Entscheid Ingo 01.12.2026).
     /// </summary>
     public string RegelnAb { get; set; } = string.Empty;
-    /// <summary>Kopie an HR ab Stufe 2 (eine oder mehrere Adressen, mit ; getrennt). Im Modus test nie verwendet.</summary>
+    /// <summary>
+    /// Kopie an HR ab Stufe 2 (eine oder mehrere Adressen, mit ; getrennt). Im Modus test nie verwendet. Leer = keine Mail an HR
+    /// (Entscheid Ingo 01.12.2026: vorerst ohne, spaeter einbauen; offen: Sammelpostfach, HR-Personen, die selbst geklickt haben).
+    /// </summary>
     public string HrKopie { get; set; } = string.Empty;
 
     public DateOnly? RegelnAbDatum => DateOnly.TryParseExact(RegelnAb?.Trim(), "yyyy-MM-dd", out var d) ? d : null;
@@ -61,7 +64,6 @@ public sealed class SoSafeMailOptions
         if (string.IsNullOrWhiteSpace(Absender)) f.Add("Absender (SoSafe:Mail:Absender)");
         if (IstTest && string.IsNullOrWhiteSpace(TestEmpfaenger)) f.Add("Testempfaenger (SoSafe:Mail:TestEmpfaenger)");
         if (!string.IsNullOrWhiteSpace(RegelnAb) && RegelnAbDatum is null) f.Add("Stichtag der Regeln als JJJJ-MM-TT (SoSafe:Mail:RegelnAb)");
-        if (IstSmtp && RegelnAbDatum is not null && HrAdressen.Count == 0) f.Add("HR-Adresse fuer die Kopie ab 2 Klicks (SoSafe:Mail:HrKopie)");
         return f;
     }
 
