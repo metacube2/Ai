@@ -18,8 +18,19 @@ namespace TrafagSalesExporter.Services.Shopfloor;
 /// </summary>
 public sealed class ShopfloorMailOptions
 {
-    /// <summary>„aus“ (Standard), „smtp“ oder „graph“ (Microsoft Graph mit Zertifikat).</summary>
+    /// <summary>
+    /// „aus“ (Standard), „test“ (alles nur an <see cref="TestEmpfaenger"/>, Weg nach <see cref="Weg"/>), echt: „graph“ (Microsoft Graph
+    /// mit Zertifikat) oder „smtp“. Echt nur mit eingetragener <see cref="FreigabeEcht"/> (Entscheid Ingo 01.12.2026: Fabio gibt frei).
+    /// </summary>
     public string Modus { get; set; } = "aus";
+    /// <summary>Versandweg im Modus test: „graph“ (Standard) oder „smtp“.</summary>
+    public string Weg { get; set; } = "graph";
+    /// <summary>Im Modus test gehen alle Mails nur an diese Adresse, mit Hinweis, an wen sie echt gingen.</summary>
+    public string TestEmpfaenger { get; set; } = string.Empty;
+    /// <summary>Im Modus test hoechstens so viele Mails je Tag (Rest bleibt wartend und verfaellt beim Einschalten ueber SendenAb).</summary>
+    public int TestMaxProTag { get; set; } = 20;
+    /// <summary>Freigabe des echten Versands durch Fabio, z. B. „Fabio 2026-12-03“. Leer = echter Versand gesperrt.</summary>
+    public string FreigabeEcht { get; set; } = string.Empty;
     /// <summary>Aus dem gemeinsamen Abschnitt <c>GraphMail</c> uebernommen (PostConfigure in der Registrierung).</summary>
     public GraphMailOptions Graph { get; set; } = new();
     public string Host { get; set; } = string.Empty;
@@ -44,14 +55,19 @@ public sealed class ShopfloorMailOptions
         => DateTime.TryParseExact(SendenAb?.Trim(), ["yyyy-MM-dd HH:mm", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd"], CultureInfo.InvariantCulture,
             DateTimeStyles.None, out var d) ? d : null;
 
-    public bool PerGraph => string.Equals(Modus?.Trim(), "graph", StringComparison.OrdinalIgnoreCase);
-    public bool Ein => PerGraph || string.Equals(Modus?.Trim(), "smtp", StringComparison.OrdinalIgnoreCase);
+    private bool ModusIst(string m) => string.Equals(Modus?.Trim(), m, StringComparison.OrdinalIgnoreCase);
+    public bool IstTest => ModusIst("test");
+    public bool IstEcht => ModusIst("graph") || ModusIst("smtp");
+    public bool PerGraph => ModusIst("graph") || (IstTest && !string.Equals(Weg?.Trim(), "smtp", StringComparison.OrdinalIgnoreCase));
+    public bool Ein => IstEcht || IstTest;
 
     /// <summary>Was fehlt, damit versendet wird (leer = bereit).</summary>
     public List<string> Fehlt()
     {
         var f = new List<string>();
-        if (!Ein) f.Add("Modus nicht „graph“ oder „smtp“");
+        if (!Ein) f.Add("Modus nicht „test“, „graph“ oder „smtp“");
+        if (IstTest && !TestEmpfaenger.Contains('@')) f.Add("Testempfaenger (Shopfloor:Mail:TestEmpfaenger)");
+        if (IstEcht && string.IsNullOrWhiteSpace(FreigabeEcht)) f.Add("Freigabe Fabio fuer den echten Versand (Shopfloor:Mail:FreigabeEcht)");
         if (PerGraph) f.AddRange(Graph.Fehlt());
         else if (string.IsNullOrWhiteSpace(Host)) f.Add("Mailserver");
         if (string.IsNullOrWhiteSpace(Absender)) f.Add("Absender");
@@ -85,8 +101,18 @@ public static class ShopfloorMailVersand
             return (n, rows);
         });
         int ok = 0, err = 0;
+        // Modus test: Tageslimit, Rest bleibt wartend (verfaellt beim Einschalten ueber SendenAb)
+        var testRest = int.MaxValue;
+        if (o.IstTest)
+        {
+            var heute = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            var schon = db.Write(con => ShopfloorDb.QueryOne(con,
+                "SELECT count(*) n FROM mail_outbox WHERE status='test' AND sent_at>=?", heute)?.Long("n") ?? 0);
+            testRest = Math.Max(0, o.TestMaxProTag - (int)schon);
+        }
         foreach (var r in offen)
         {
+            if (o.IstTest && testRest <= 0) break;
             var id = r.Long("id");
             var to = SfJson.ParseArray(r.Str("rcpt")).OfType<JsonObject>()
                 .Select(x => (Name: SfJson.Str(x["name"]), Email: SfJson.Str(x["email"]).Trim()))
@@ -99,15 +125,29 @@ public static class ShopfloorMailVersand
             try
             {
                 using var m = new MailMessage { From = new MailAddress(o.Absender.Trim(), o.AbsenderName), Subject = r.Str("subject") ?? "[Shop-Floor]" };
-                foreach (var (name, email) in to) m.To.Add(new MailAddress(email, name));
                 m.Body = r.Str("html") ?? r.Str("text") ?? string.Empty;
                 m.IsBodyHtml = r.Str("html") is not null;
-                if (m.IsBodyHtml && r.Str("text") is { } text)
+                var text = r.Str("text");
+                if (o.IstTest)
+                {
+                    // Test (Entscheid Ingo 01.12.): nur an den Testempfaenger, Hinweis an wen die Mail echt ginge
+                    var echt = string.Join(", ", to.Select(x => string.IsNullOrWhiteSpace(x.Name) ? x.Email : $"{x.Name} <{x.Email}>"));
+                    m.Subject = "[TEST] " + m.Subject;
+                    m.To.Add(new MailAddress(o.TestEmpfaenger.Trim()));
+                    m.Body = m.IsBodyHtml
+                        ? $"<p style=\"background:#fff4e5;border:1px solid #f0c48a;padding:6px 10px;font-family:Segoe UI,Arial,sans-serif\">[TEST] Diese Mail ginge an: {System.Net.WebUtility.HtmlEncode(echt)}</p>" + m.Body
+                        : $"[TEST] Diese Mail ginge an: {echt}\n\n" + m.Body;
+                    if (text is not null) text = $"[TEST] Diese Mail ginge an: {echt}\n\n" + text;
+                }
+                else
+                    foreach (var (name, email) in to) m.To.Add(new MailAddress(email, name));
+                if (m.IsBodyHtml && text is not null)
                     m.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(text, null, "text/plain"));
                 send(m);
                 db.Write(con => ShopfloorDb.Exec(con,
-                    "UPDATE mail_outbox SET status='gesendet', sent_at=?, error=NULL, tries=tries+1 WHERE id=?", ShopfloorDb.Now(), id));
+                    "UPDATE mail_outbox SET status=?, sent_at=?, error=NULL, tries=tries+1 WHERE id=?", o.IstTest ? "test" : "gesendet", ShopfloorDb.Now(), id));
                 ok++;
+                testRest--;
             }
             catch (Exception ex)
             {
@@ -141,7 +181,9 @@ public static class ShopfloorMailVersand
         foreach (var f in o.Fehlt()) fehlt.Add(f);
         return new JsonObject
         {
-            ["modus"] = o.PerGraph ? "graph" : o.Ein ? "smtp" : "aus",
+            ["modus"] = o.IstTest ? "test" : o.PerGraph ? "graph" : o.Ein ? "smtp" : "aus",
+            ["test_empfaenger"] = o.IstTest ? o.TestEmpfaenger : string.Empty,
+            ["freigabe"] = o.FreigabeEcht ?? string.Empty,
             ["absender"] = o.Absender ?? string.Empty,
             ["server"] = o.PerGraph ? $"Microsoft Graph ({o.Graph.Kurz})" : string.IsNullOrWhiteSpace(o.Host) ? string.Empty : $"{o.Host.Trim()}:{o.Port}",
             ["senden_ab"] = o.SendenAb ?? string.Empty,

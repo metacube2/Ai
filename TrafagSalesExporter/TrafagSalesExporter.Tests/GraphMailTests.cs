@@ -233,7 +233,7 @@ public sealed class GraphMailTests
     [Fact]
     public void Shopfloor_Modus_Graph_Ist_Ein_Und_Braucht_Keinen_Mailserver()
     {
-        var o = new ShopfloorMailOptions { Modus = "graph", Absender = "shop@firma.test", SendenAb = "2026-12-01 12:00" };
+        var o = new ShopfloorMailOptions { Modus = "graph", Absender = "shop@firma.test", SendenAb = "2026-12-01 12:00", FreigabeEcht = "Test-Freigabe" };
         Assert.True(o.Ein);
         Assert.True(o.PerGraph);
         Assert.Contains(o.Fehlt(), f => f.Contains("GraphMail:ClientId"));

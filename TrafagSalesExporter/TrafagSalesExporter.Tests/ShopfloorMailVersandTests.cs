@@ -9,7 +9,7 @@ public class ShopfloorMailVersandTests
 {
     private static ShopfloorMailOptions Bereit() => new()
     {
-        Modus = "smtp", Host = "relay.test", Absender = "shopfloor@trafag.com", SendenAb = "2026-11-26 12:00", MaxVersuche = 2
+        Modus = "smtp", Host = "relay.test", Absender = "shopfloor@trafag.com", SendenAb = "2026-11-26 12:00", MaxVersuche = 2, FreigabeEcht = "Test-Freigabe"
     };
 
     private static long Outbox(Microsoft.Data.Sqlite.SqliteConnection con, string ts, string email, string status = "wartend")
@@ -28,7 +28,7 @@ public class ShopfloorMailVersandTests
 
         var o = new ShopfloorMailOptions();
         Assert.False(o.Bereit);
-        Assert.Contains("Modus nicht „graph“ oder „smtp“", o.Fehlt());
+        Assert.Contains("Modus nicht „test“, „graph“ oder „smtp“", o.Fehlt());
         Assert.Equal((0, 0, 0), ShopfloorMailVersand.Lauf(env.Db, o, sent.Add));
         Assert.Empty(sent);
         Assert.Equal("wartend", Status(env, id));
@@ -38,6 +38,37 @@ public class ShopfloorMailVersandTests
         Assert.False(ohneAb.Bereit);
         Assert.Equal((0, 0, 0), ShopfloorMailVersand.Lauf(env.Db, ohneAb, sent.Add));
         Assert.Empty(sent);
+    }
+
+    [Fact]
+    public void Echt_Nur_Mit_Freigabe_Test_Nur_An_Testempfaenger_Mit_Tageslimit()
+    {
+        var ohneFreigabe = Bereit(); ohneFreigabe.FreigabeEcht = "";
+        Assert.Contains(ohneFreigabe.Fehlt(), f => f.Contains("Freigabe Fabio"));
+
+        using var env = new ShopfloorTestEnv();
+        var heute = DateTime.Today.ToString("yyyy-MM-dd");
+        var (a, b, c) = env.Write(con => (
+            Outbox(con, heute + " 00:00:01", "fabio.palma@trafag.com"),
+            Outbox(con, heute + " 00:00:02", "marco@trafag.com"),
+            Outbox(con, heute + " 00:00:03", "x@trafag.com")));
+        var test = new ShopfloorMailOptions { Modus = "test", Weg = "smtp", Host = "relay.test", Absender = "shopfloor@trafag.com",
+            SendenAb = heute, TestEmpfaenger = "tester@trafag.com", TestMaxProTag = 2 };
+        Assert.True(test.Bereit);   // Test braucht keine Freigabe
+        Assert.False(test.PerGraph);
+        var sent = new List<MailMessage>();
+
+        Assert.Equal((2, 0, 0), ShopfloorMailVersand.Lauf(env.Db, test, sent.Add));
+        Assert.All(sent, m => Assert.Equal("tester@trafag.com", m.To.Single().Address));
+        Assert.StartsWith("[TEST] ", sent[0].Subject);
+        Assert.Contains("[TEST] Diese Mail ginge an: Fabio &lt;fabio.palma@trafag.com&gt;", sent[0].Body);
+        Assert.Equal("test", Status(env, a));
+        Assert.Equal("test", Status(env, b));
+        Assert.Equal("wartend", Status(env, c));   // Tageslimit erreicht
+
+        Assert.Equal((0, 0, 0), ShopfloorMailVersand.Lauf(env.Db, test, sent.Add));   // keine doppelte Testmail
+        Assert.Equal(2, sent.Count);
+        Assert.True(new ShopfloorMailOptions { Modus = "test", Absender = "s@trafag.com", SendenAb = heute, TestEmpfaenger = "t@trafag.com" }.PerGraph);
     }
 
     [Fact]
