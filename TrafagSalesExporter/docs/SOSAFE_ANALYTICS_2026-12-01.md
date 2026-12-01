@@ -161,5 +161,9 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   entsprechend). HR-Kopie nie im Modus test (dort Zeile „[TEST] Kopie ginge an: …“); im Modus echt fehlt der Versand, solange ein
   Stichtag gesetzt, aber keine HR-Adresse eingetragen ist. Reiter Versand zeigt Stufen-Stand und HR-Kopie. Tests 1988/1988.
 - **Ueberholt:** der bisherige Satz „erhalten eine Ermahnung und danach eine Schulung“ (Abschnitt 2/Mailtext).
+- **Produktiv geprueft 13:37 (Chrome, nur Mail-Vorschau, nichts versendet):** Stichtag voruebergehend 01.06.2026 in
+  `appsettings.Production.json`, Erstbericht: Vorschauen zeigen je Person die richtige Massnahme fuer 1, 2, 3 und 4 Klicks (gelbe/rote
+  Karte), Regelblock, „Hinweis fuer HR (in Kopie)“ nur ab 2 Klicks, gemischtes Team mit englischem Teil (Action, Note for HR, red card);
+  Reiter Versand zeigte „Klick-Stufen: in Kraft seit 01.06.2026; HR-Kopie: keine Adresse“. Danach Stichtag wieder entfernt (leer).
 - **Offen Ingo:** Stichtag (Versanddatum der Information) und HR-Adresse nennen, dann trage ich beide in `appsettings.Production.json`
   ein; danach Testmail, dann echt (Modus smtp, Weg bleibt graph). Anrede „Guten Tag Nachname, Vorname“ offen.
