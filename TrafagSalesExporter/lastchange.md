@@ -1,5 +1,10 @@
 # Last Change
 
+## 2026-12-01 14:01: SoSafe vorerst ohne Mail an HR, fruehere Klicks in der Mail (deployed 13:59 `457cc533`), Anleitung PDF
+
+- HR-Kopie nur mit eingetragener Adresse (Entscheid Ingo, spaeter einbauen; offene Punkte in der SOSAFE-Doku). Mail zeigt je Person die
+  frueheren Klicks seit Stichtag. Anleitung `DownloadsAnleitung_SoSafe_Wochenversand.pdf`. Tests 1988/1988.
+
 ## 2026-12-01 13:35: SoSafe Klick-Stufen deployed 13:33 (`d0bccb10`)
 
 - Vorgesetzten-Mail nach den Regeln der IT-Sicherheit (Entwurf 30.11.): Stufe je Person ab Stichtag, ab 2 Klicks HR in Kopie mit Hinweis

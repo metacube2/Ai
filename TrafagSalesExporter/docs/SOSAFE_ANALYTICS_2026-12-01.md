@@ -1,6 +1,6 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-01 13:35 (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
+Stand: 2026-12-01 14:01 (deployed 13:59 `457cc533`: Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
 *ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
@@ -169,5 +169,26 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   4. Klick/rote Karte) und KW 46 (4 Mails: 1. Klick ohne HR, 2. Klick, 3. Klick/gelbe Karte, englische Mail mit 2. Klick), je „0 Fehler“,
   alle sechs 13:38/13:39 in Ingos Posteingang; Zeile „[TEST] Kopie an HR noetig, aber keine HR-Adresse eingetragen“ erscheint ab 2 Klicks.
   Stichtag danach wieder entfernt.
-- **Offen Ingo:** Stichtag (Versanddatum der Information) und HR-Adresse nennen, dann trage ich beide in `appsettings.Production.json`
-  ein; danach Testmail, dann echt (Modus smtp, Weg bleibt graph). Anrede „Guten Tag Nachname, Vorname“ offen.
+- **Offen Ingo:** Stichtag (Versanddatum der Information) ~~und HR-Adresse~~ nennen (*HR ueberholt, naechster Abschnitt*), dann trage ich ihn in
+  `appsettings.Production.json` ein; danach Testmail, dann echt (Modus smtp, Weg bleibt graph). Anrede „Guten Tag Nachname, Vorname“ offen.
+
+## Vorerst ohne Mail an HR, fruehere Klicks in der Mail, Anleitung (14:01)
+
+- **AD geprueft (nur gelesen, 01.12.):** keine eigene HR-Adresse (kein hr@/personal@, kein Verteiler, keine Gruppe mit Mail; Abteilung/Funktion
+  „HR“/„Personal“ im AD nicht gepflegt). HR-Ansprechpartnerinnen sind nur aus Ingos Mailverkehr bekannt (HR-Cockpit), nicht aus dem AD.
+- **Heikler Punkt:** HR-Personen nehmen selbst an der Simulation teil; im Test (Stichtag 01.06.) stand eine HR-Mitarbeiterin mit 2 Klicks im Team
+  ihrer Vorgesetzten, die ebenfalls HR ist. Direkte HR-Adressen haetten ihr den HR-Hinweis ueber sich selbst geschickt (Interessenkonflikt),
+  der Vorgesetzten die Mail doppelt. Gefunden durch Zufall beim Stufentest, kein systematischer Abgleich aller HR-Personen.
+- **Entscheid Ingo 01.12.:** „ohne Mail an HR, wir wuerden das spaeter miteinbauen, aber notieren“. Umgesetzt `e882fe17` (deployed 13:55):
+  HR-Kopie und „Hinweis fuer HR“ nur mit eingetragener `SoSafe:Mail:HrKopie`; fehlende HR-Adresse blockiert den Versand nicht; Reiter
+  Versand zeigt „HR-Kopie ab 2 Klicks: aus“. Der Regelblock nennt weiter „Gespraechsnotiz an HR“ (die schickt der Teamleiter).
+- **Fuer spaeter (offen):** (1) HR-Sammelpostfach bei der ICT bestellen (empfohlen, ueberlebt Personalwechsel, HR regelt den Zugriff);
+  (2) Regel „keine HR-Kopie an Betroffene“: HR-Adresse auslassen, wenn sie selbst unter den Klickenden steht, und keine doppelte Mail,
+  wenn eine HR-Person die Vorgesetzte ist; (3) Umgang mit HR-eigenen Faellen von HR/IT-Leitung entscheiden lassen; (4) vorher alle
+  HR-Personen systematisch gegen die Klicks abgleichen.
+- **Fruehere Klicks (Wunsch Ingo nach Testmail):** Mail zeigt je Person unter den Klicks des Zeitraums „fruehere Klicks seit <Stichtag>
+  (zaehlen fuer die Massnahme)“, englisch „earlier clicks since … (counted for the action)“; nur zaehlende Klicks ab Stichtag vor dem
+  Zeitraum, ohne Stichtag keine. `457cc533`, deployed 13:59 (bitgleich, Alarme nur Checkpoints/-wal/-shm). Tests 1988/1988.
+- **Anleitung Wochenversand:** `DownloadsAnleitung_SoSafe_Wochenversand.pdf` (4 Seiten, Skizzen mit erfundenen Namen; Quelle im Scratchpad):
+  einmalig Modus echt und Stichtag, dann je Woche entsperren, Import, Fraglich/Ohne Vorgesetzten, Reiter Wochen, Senden mit Bestaetigung,
+  Kontrolle im Reiter Versand, Fehlerbilder.
