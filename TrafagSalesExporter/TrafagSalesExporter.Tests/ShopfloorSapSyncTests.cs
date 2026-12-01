@@ -58,6 +58,17 @@ public sealed class ShopfloorSapSyncTests
         Assert.Null(ShopfloorSapSync.DueSlot(times, new DateTime(2026, 10, 7, 5, 0, 0), DateTime.MinValue));
     }
 
+    [Fact]
+    public void Zd05_Hat_Eigenen_Zeitpunkt_0645()
+    {
+        // Fabio 01.12.2026: ZD05 kurz vor Marcos Lauf um etwa 06:50, nicht mehr um 04:00
+        var o = new ShopfloorOptions();
+        Assert.Equal(["06:45"], o.Zd05SyncTimes);
+        var montag = new DateTime(2026, 12, 7, 6, 46, 0);
+        Assert.Equal(new DateTime(2026, 12, 7, 6, 45, 0), ShopfloorSapSync.DueSlot(o.Zd05SyncTimes, montag, DateTime.MinValue));
+        Assert.Null(ShopfloorSapSync.DueSlot(o.Zd05SyncTimes, new DateTime(2026, 12, 7, 6, 44, 0), DateTime.MinValue));
+    }
+
     [Theory]
     [InlineData("CoPaSumSet", "T76K912866")]
     [InlineData("ShopRmSet", "T76K912740 + T76K912738")]

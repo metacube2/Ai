@@ -27,6 +27,7 @@ public sealed class ShopfloorSapSync : BackgroundService
     private readonly ILogger<ShopfloorSapSync> _logger;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private DateTime _lastRunSlot = DateTime.MinValue;
+    private DateTime _lastZd05Slot = DateTime.MinValue;
 
     public ShopfloorSapSync(IServiceProvider services, ShopfloorStoreProvider stores,
         IOptionsMonitor<ShopfloorOptions> options, ILogger<ShopfloorSapSync> logger)
@@ -47,11 +48,18 @@ public sealed class ShopfloorSapSync : BackgroundService
             try
             {
                 var options = _options.CurrentValue;
+                var eigeneZd05 = options.Zd05SyncTimes.Any(t => !string.IsNullOrWhiteSpace(t));
+                // ZD05 eigener Zeitpunkt (2026-12-01: 06:45, wie Marcos ZD05-Lauf)
+                if (options.SapSyncEnabled && eigeneZd05 && DueSlot(options.Zd05SyncTimes, DateTime.Now, _lastZd05Slot) is { } dueZd05)
+                {
+                    _lastZd05Slot = dueZd05;
+                    await RunAsync(stoppingToken, mitZd05: true, mitRest: false);
+                }
                 var slot = DueSlot(options.SapSyncTimes, DateTime.Now, _lastRunSlot);
                 if (options.SapSyncEnabled && slot is { } due)
                 {
                     _lastRunSlot = due;
-                    await RunAsync(stoppingToken);
+                    await RunAsync(stoppingToken, mitZd05: !eigeneZd05);
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -84,7 +92,9 @@ public sealed class ShopfloorSapSync : BackgroundService
     }
 
     /// <summary>Ein Abgleich jetzt (auch fuer den Knopf/Endpunkt). Nur einer gleichzeitig.</summary>
-    public async Task<JsonObject> RunAsync(CancellationToken ct)
+    /// <param name="mitZd05">ZD05 lesen und den Tag ersetzen (Knopf: immer; Zeitplan: nur zum ZD05-Zeitpunkt).</param>
+    /// <param name="mitRest">Auftraege, Mengen, Verkauf usw. lesen (false = nur ZD05).</param>
+    public async Task<JsonObject> RunAsync(CancellationToken ct, bool mitZd05 = true, bool mitRest = true)
     {
         if (!await _gate.WaitAsync(0, ct))
             return new JsonObject { ["ok"] = false, ["meldung"] = "Abgleich laeuft bereits" };
@@ -97,12 +107,31 @@ public sealed class ShopfloorSapSync : BackgroundService
             // ZD05 je Disponent (Punkt 12, 2026-11-27: Disponenten 001 bis 006). Ein Fehler bei einem Disponenten stoppt den
             // Abgleich nicht mehr; dann wird ZD05 aber gar nicht geschrieben, weil der Import den Tag ersetzt und fehlende
             // Positionen als erledigt zaehlen wuerde. Der Stand vom letzten vollstaendigen Lauf bleibt stehen.
-            var (zd05, zd05Fehler) = await ReadZd05Async(options.Zd05Dispo,
-                dispo => ReadAsync(client, baseUrl, Zd05Set, $"Werks eq '{options.SapPlant}' and Dispo eq '{dispo}'", ct), ct);
+            var (zd05, zd05Fehler) = mitZd05
+                ? await ReadZd05Async(options.Zd05Dispo,
+                    dispo => ReadAsync(client, baseUrl, Zd05Set, $"Werks eq '{options.SapPlant}' and Dispo eq '{dispo}'", ct), ct)
+                : (new List<JsonElement>(), new List<(string Dispo, string Meldung)>());
             foreach (var (dispo, meldung) in zd05Fehler)
                 _logger.LogWarning("Shopfloor: ZD05 Disponent {Dispo} nicht gelesen, ZD05 bleibt auf dem letzten Stand: {Meldung}", dispo, meldung);
 
             var from = DateOnly.FromDateTime(DateTime.Today);
+            if (!mitRest)
+            {
+                // nur ZD05 (eigener Zeitpunkt 06:45, 2026-12-01)
+                var nurZd05 = new ShopfloorPush();
+                if (zd05Fehler.Count == 0)
+                    nurZd05.Items.Add(new JsonObject { ["module"] = "zd05", ["day"] = from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), ["rows"] = Zd05Rows(zd05) });
+                var r = nurZd05.Items.Count > 0 ? _stores.Store.ApplyPush(nurZd05, "SAP") : null;
+                LastResult["zd05_lauf"] = new JsonObject
+                {
+                    ["zeit"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
+                    ["ok"] = zd05Fehler.Count == 0,
+                    ["positionen"] = zd05.Count,
+                    ["ergebnis"] = r
+                };
+                _logger.LogInformation("Shopfloor: ZD05-Abgleich {Zd05} Positionen, {Fehler} Disponenten mit Fehler", zd05.Count, zd05Fehler.Count);
+                return LastResult;
+            }
             var orders = await ReadAsync(client, baseUrl, OrderSet,
                 $"Werks eq '{options.SapPlant}' and Datum eq '{from:yyyyMMdd}'", ct);
             var until = from.AddDays(Math.Clamp(options.ForecastDays, 1, 60));
@@ -123,7 +152,7 @@ public sealed class ShopfloorSapSync : BackgroundService
             var naechster = vorratRows is null ? null : ShopfloorSapVorrat.NaechsterVorgang(vorratRows);
 
             var push = new ShopfloorPush();
-            if (zd05Fehler.Count == 0)
+            if (mitZd05 && zd05Fehler.Count == 0)
                 push.Items.Add(new JsonObject { ["module"] = "zd05", ["day"] = from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), ["rows"] = Zd05Rows(zd05) });
             push.Items.Add(new JsonObject { ["module"] = "planauftraege", ["rows"] = OrderRows(orders, until, naechster) });
             var results = _stores.Store.ApplyPush(push, "SAP");

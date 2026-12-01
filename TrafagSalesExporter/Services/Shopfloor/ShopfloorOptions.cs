@@ -140,6 +140,13 @@ public sealed class ShopfloorOptions
     /// <summary>Uhrzeiten des Abgleichs (HH:mm, Werktage).</summary>
     public List<string> SapSyncTimes { get; set; } = ["04:00", "12:45"];   // 04:00 seit 2026-10-16 (Wunsch Fabio, Entscheid Ingo), vorher 05:45
 
+    /// <summary>
+    /// Uhrzeiten nur fuer den ZD05-Import (HH:mm, Werktage). Seit 2026-12-01 06:45 (Fabio: Marco zieht die ZD05 um etwa 06:50, beide
+    /// sollen denselben Stand haben); die Laeufe in <see cref="SapSyncTimes"/> lesen ZD05 dann nicht mehr. Leer = ZD05 wie frueher im
+    /// normalen Abgleich.
+    /// </summary>
+    public List<string> Zd05SyncTimes { get; set; } = ["06:45"];
+
     public string SapPlant { get; set; } = "1100";
 
     /// <summary>Disponenten fuer ZD05 (je Disponent ein Aufruf, wie die Selektion im Report). 001 bis 006 seit 2026-11-27 (Fabio/Marco, Punkt 12).</summary>
