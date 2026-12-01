@@ -177,6 +177,12 @@ public sealed class SoSafeTests : IDisposable
         Assert.Contains("SoSafe e-learning (refresher)", gemischt.Text);
 
         Assert.Null(SoSafeMailText.Erstelle(Team(Person("c@x.test", "ACL-Test-CH-Mitarbeiter", Klick(true))), new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29)));
+        Assert.Contains("Bei Fragen wenden Sie sich an die ICT.", m.Text);   // ohne Ansprechpartner
+        var mitAp = SoSafeMailText.Erstelle(Team(Person("a@x.test", "ACL-Test-AT-Mitarbeiter", Klick(false)), Person("b@x.test", "ACL-Test-IN-Mitarbeiter", Klick(false))),
+            new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29), ansprechpartner: "Erika Beispiel")!;
+        Assert.Contains("Bei Fragen wenden Sie sich an Erika Beispiel.", mitAp.Text);
+        Assert.Contains("please contact Erika Beispiel.", mitAp.Text);
+        Assert.DoesNotContain("an die ICT", mitAp.Text);
         Assert.True(SoSafeAuswertung.IstDeutsch("ACL-SoSafe-MSATRDE"));
         Assert.True(SoSafeAuswertung.IstDeutsch("ACL-SoSafe-DE-GFS-Mitarbeiter"));
         Assert.False(SoSafeAuswertung.IstDeutsch("ACL-SoSafe-CZ-Mitarbeiter"));

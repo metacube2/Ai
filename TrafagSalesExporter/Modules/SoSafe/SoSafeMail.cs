@@ -38,6 +38,8 @@ public sealed class SoSafeMailOptions
     /// (Entscheid Ingo 01.12.2026: vorerst ohne, spaeter einbauen; offen: Sammelpostfach, HR-Personen, die selbst geklickt haben).
     /// </summary>
     public string HrKopie { get; set; } = string.Empty;
+    /// <summary>Ansprechpartner fuer Fragen im Mailtext (leer = „die ICT“). Name nur in appsettings.Production.json auf dem Server.</summary>
+    public string Ansprechpartner { get; set; } = string.Empty;
 
     public DateOnly? RegelnAbDatum => DateOnly.TryParseExact(RegelnAb?.Trim(), "yyyy-MM-dd", out var d) ? d : null;
     public List<string> HrAdressen => (HrKopie ?? string.Empty).Split([";", ","], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -99,7 +101,7 @@ public static class SoSafeVersand
                 continue;
             if (o.IstSmtp && !erneut && SchonGesendet(bisher, bericht.Schluessel, vMail))
                 continue;
-            var text = SoSafeMailText.Erstelle(team, bericht.Von, bericht.Bis, o.IstTest ? o.TestEmpfaenger : null, o.RegelnAbDatum, o.HrKopie);
+            var text = SoSafeMailText.Erstelle(team, bericht.Von, bericht.Bis, o.IstTest ? o.TestEmpfaenger : null, o.RegelnAbDatum, o.HrKopie, o.Ansprechpartner);
             if (text is null)
                 continue;
             var empfaenger = o.IstTest ? o.TestEmpfaenger.Trim() : vMail;

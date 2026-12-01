@@ -215,7 +215,7 @@ public static class SoSafeMailText
 
     /// <summary>Null, wenn im Team kein zaehlender Fehlklick bleibt.</summary>
     public static Mail? Erstelle(SoSafeTeam team, DateOnly von, DateOnly bis, string? testHinweisEmpfaenger = null, DateOnly? regelnAb = null,
-        string? hrKopie = null)
+        string? hrKopie = null, string? ansprechpartner = null)
     {
         var leute = team.MitZaehlendemKlick;
         if (leute.Count == 0)
@@ -233,7 +233,7 @@ public static class SoSafeMailText
             sb.AppendLine();
         }
         if (deutsch)
-            Deutsch(sb, team, leute, von, bis, regelnAb, mitHr);
+            Deutsch(sb, team, leute, von, bis, regelnAb, mitHr, ansprechpartner);
         if (deutsch && englisch)
         {
             sb.AppendLine();
@@ -241,7 +241,7 @@ public static class SoSafeMailText
             sb.AppendLine();
         }
         if (englisch)
-            Englisch(sb, team, leute, von, bis, regelnAb, mitHr);
+            Englisch(sb, team, leute, von, bis, regelnAb, mitHr, ansprechpartner);
 
         var betreff = deutsch
             ? $"E-Mail Phishing Simulation: Klicks in Ihrem Team ({von:dd.MM.yyyy} bis {bis:dd.MM.yyyy})"
@@ -266,7 +266,8 @@ public static class SoSafeMailText
         (_, false) => $"{stufe}th click: further disciplinary measures will be considered, \"red card\""
     };
 
-    private static void Deutsch(StringBuilder sb, SoSafeTeam team, List<SoSafeKlickPerson> leute, DateOnly von, DateOnly bis, DateOnly? regelnAb, bool mitHr)
+    private static void Deutsch(StringBuilder sb, SoSafeTeam team, List<SoSafeKlickPerson> leute, DateOnly von, DateOnly bis, DateOnly? regelnAb, bool mitHr,
+        string? ansprechpartner)
     {
         sb.AppendLine($"Guten Tag {team.Vorgesetzter.Name}");
         sb.AppendLine();
@@ -309,13 +310,15 @@ public static class SoSafeMailText
                 });
         }
         sb.AppendLine();
-        sb.AppendLine("Bitte sprechen Sie das Thema in Ihrem Team an. Bei Fragen wenden Sie sich an die ICT.");
+        // Ansprechpartner aus SoSafe:Mail:Ansprechpartner (Wunsch Ingo 01.12.: nicht die ICT; Name nur auf dem Server, oeffentliches Repo)
+        sb.AppendLine($"Bitte sprechen Sie das Thema in Ihrem Team an. Bei Fragen wenden Sie sich an {(string.IsNullOrWhiteSpace(ansprechpartner) ? "die ICT" : ansprechpartner.Trim())}.");
         sb.AppendLine();
         sb.AppendLine("Freundliche Grüsse");
         sb.AppendLine("Trafag ICT");
     }
 
-    private static void Englisch(StringBuilder sb, SoSafeTeam team, List<SoSafeKlickPerson> leute, DateOnly von, DateOnly bis, DateOnly? regelnAb, bool mitHr)
+    private static void Englisch(StringBuilder sb, SoSafeTeam team, List<SoSafeKlickPerson> leute, DateOnly von, DateOnly bis, DateOnly? regelnAb, bool mitHr,
+        string? ansprechpartner)
     {
         sb.AppendLine($"Dear {team.Vorgesetzter.Name}");
         sb.AppendLine();
@@ -358,7 +361,7 @@ public static class SoSafeMailText
                 });
         }
         sb.AppendLine();
-        sb.AppendLine("Please raise the topic with your team. If you have any questions, please contact Trafag ICT.");
+        sb.AppendLine($"Please raise the topic with your team. If you have any questions, please contact {(string.IsNullOrWhiteSpace(ansprechpartner) ? "Trafag ICT" : ansprechpartner.Trim())}.");
         sb.AppendLine();
         sb.AppendLine("Kind regards");
         sb.AppendLine("Trafag ICT");
