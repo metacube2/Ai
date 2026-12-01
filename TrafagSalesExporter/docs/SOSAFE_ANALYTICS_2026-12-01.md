@@ -165,5 +165,9 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   `appsettings.Production.json`, Erstbericht: Vorschauen zeigen je Person die richtige Massnahme fuer 1, 2, 3 und 4 Klicks (gelbe/rote
   Karte), Regelblock, „Hinweis fuer HR (in Kopie)“ nur ab 2 Klicks, gemischtes Team mit englischem Teil (Action, Note for HR, red card);
   Reiter Versand zeigte „Klick-Stufen: in Kraft seit 01.06.2026; HR-Kopie: keine Adresse“. Danach Stichtag wieder entfernt (leer).
+- **Testmails je Stufe 13:39 (Wunsch Ingo, Modus test, alle an Ingo):** Teststichtag nochmals 01.06., Reiter Wochen KW 48 (2 Mails: 2. und
+  4. Klick/rote Karte) und KW 46 (4 Mails: 1. Klick ohne HR, 2. Klick, 3. Klick/gelbe Karte, englische Mail mit 2. Klick), je „0 Fehler“,
+  alle sechs 13:38/13:39 in Ingos Posteingang; Zeile „[TEST] Kopie an HR noetig, aber keine HR-Adresse eingetragen“ erscheint ab 2 Klicks.
+  Stichtag danach wieder entfernt.
 - **Offen Ingo:** Stichtag (Versanddatum der Information) und HR-Adresse nennen, dann trage ich beide in `appsettings.Production.json`
   ein; danach Testmail, dann echt (Modus smtp, Weg bleibt graph). Anrede „Guten Tag Nachname, Vorname“ offen.
