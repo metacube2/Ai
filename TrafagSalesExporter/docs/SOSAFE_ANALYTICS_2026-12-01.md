@@ -1,6 +1,6 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-01 14:29 (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
+Stand: 2026-12-01 15:35 (deployed 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
 *ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
@@ -202,3 +202,23 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
 - **Ansprechpartner 14:29 (Wunsch Ingo):** Mailtext „Bei Fragen wenden Sie sich an <Ansprechpartner>“ (englisch „please contact …“) statt
   „an die ICT“; Wert `SoSafe:Mail:Ansprechpartner` nur in `appsettings.Production.json` auf dem Server (Person aus der Geschaeftsleitung,
   Name bewusst nicht im Repo), leer = „die ICT“. `11530e83`, deployed 14:28, bitgleich, Tests 1'988/1'988.
+
+## Mailtext und Versandplan nach Vorgaben der IT-Leitung (15:35)
+
+- **Mailtext (`832bba3c`, deployed 15:16):** Begruendung oben (warum die Simulation, deutsch/englisch), Regeln im Wortlaut der IT-Leitung
+  („1x Klicken: Verpflichtendes Phishing Training“, „2x: Gespraech mit Teamleiter (Gespraechsnotizen an HR)“, „3x: … Teamleiter und
+  Bereichsleiter …: gelbe Karte“, „4x: Weitere disziplinarische Massnahmen falls noetig: rote Karte“). Satz „Bei Fragen wenden Sie sich an …“
+  und die Einstellung `Ansprechpartner` entfernt (*ueberholt: Ansprechpartner 14:28*).
+- **Grafik „Naechste Schritte (Mgr Meeting 17.11.2026)“, Entscheide Ingo 01.12.:** 1 Klick: Mail an die Person selbst (Auftrag Training),
+  ohne Vorgesetzte. Schweiz (Nutzergruppe CH): 2 Klicks an den Teamleiter (Vorgesetzter AD/von Hand), ab 3 Klicks an den Bereichsleiter
+  = Vorgesetzter des Teamleiters im AD (ohne Teamleiter; fehlt er im AD, geht die Mail an den Teamleiter mit Hinweis). Tochtergesellschaften
+  ab 2 Klicks an den Laenderverantwortlichen (Gruppenregeln: GFS, Indien, Tschechien → Florian Waechter; MS/MSA, Sales DE, Japan, USA,
+  ES, IT, PL, FR, UK → Heiko Ulmer). HR „kontrolliert“ = ab 2 Klicks in Kopie (Schweiz und Tochtergesellschaften), sobald `HrKopie`
+  eingetragen ist; hr@trafag.com gibt es im AD noch nicht (ICT anlegen). AD-Pruefung 01.12.: 42 von 49 Teamleitern haben einen manager.
+- **Umsetzung (`369a7013`, deployed 15:34):** neu `Modules/SoSafe/SoSafeVersandPlan.cs` (Rollen Mitarbeitende/Teamleiter/Bereichsleiter/
+  Laenderverantwortlicher, Hinweise fuer deaktivierte Konten, fehlende Vorgesetzte, fehlende Bereichsleiter), Personenmail
+  `SoSafeMailText.FuerPerson`, Vorgesetztenmail je Rolle (Betreff „Klicks in Ihrem Team/Bereich/Verantwortungsbereich“, Bereichsleiter
+  sieht den Teamleiter je Person, Auftrag je Rolle), Bereichsleiter-Abfrage im AD mit 1 h Zwischenspeicher (`SoSafeService.Bereichsleiter`).
+  Seite: Knopf „Mails senden“, Abschnitt „Versandplan“ mit Empfaenger, Rolle, Personen, Status und Vorschau; Mails an Mitarbeitende
+  aufklappbar. Protokoll: Name mit Rolle. Ohne Stichtag gehen alle Mails als Refresher an die Personen selbst. Tests 1'991/1'991.
+- **Anleitung PDF** nennt noch den Knopf „Mails an Vorgesetzte senden“ und den alten Ablauf; nachzufuehren.

@@ -1,5 +1,10 @@
 # Last Change
 
+## 2026-12-01 15:35: SoSafe Versandplan und Mailtext nach IT-Leitung, Shopfloor ZD05 um 06:45
+
+- SoSafe: 1 Klick an die Person, ab 2 an Teamleiter/Bereichsleiter (AD)/Laenderverantwortliche, HR in Kopie sobald eingetragen (`369a7013`).
+- Shopfloor: ZD05-Import 06:45 (`16e8a672`). SAP: ZD05 wie Report und Infosatz-Job in T76 in Arbeit (Agenten).
+
 ## 2026-12-01 14:55: Shopfloor Mail-Testmodus deployed 14:53 (`c8135677`), Versand im Test an Ingo
 
 - Modus test (alles an den Testempfaenger mit Hinweis „ginge an“), echter Versand nur mit Freigabe Fabio. Server auf test gestellt.

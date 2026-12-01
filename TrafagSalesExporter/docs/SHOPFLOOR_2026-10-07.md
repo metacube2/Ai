@@ -1620,3 +1620,8 @@ Mail von Ingo in den Chat kopiert. Auftrag Ingo 01.12. „mache die tasks die du
 - *Nachtrag 01.12. 14:55:* **Testmail aus shopfloor_CH@ ueber Graph angekommen** (14:55, „[TEST] [Shop-Floor] Testmail“ an Ingo, Fabios Probemail
   vom 26.11.; Serverprotokoll „Shopfloor-Mail: 1 gesendet, 0 Fehler“, Postausgang Status `test`). Damit Graph-Weg und Exchange-Freigabe fuer
   shopfloor_CH belegt. Weitere Testmails entstehen bei neuen Ereignissen im Board (hoechstens 20 je Tag an Ingo). Offen: Freigabe Fabio.
+
+- *Nachtrag 01.12. 15:35 (Antwort Fabio Punkt 3, Entscheid Ingo „Weg a, Importzeit 06:45“):* Board liest ZD05 seit `16e8a672` (deployed
+  15:27) nur noch um **06:45** (`Shopfloor:Zd05SyncTimes`); die Laeufe 04:00/12:45 lesen alles andere, der Knopf weiter alles. ShopZd05Set
+  wird in T76 wie der Report umgebaut (Fertigungsauftrag nicht als Zugang, ohne `UP TO 4000 ROWS`), Agent sap-t76 laeuft; danach Bescheid
+  an Fabio zum Vergleich mit Marcos Liste. Infosatz-Job 70953: Plan von Ingo freigegeben, Bau in T76 laeuft (Agent sap-t76).
