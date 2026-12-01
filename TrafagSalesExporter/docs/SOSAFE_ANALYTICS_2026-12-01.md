@@ -1,6 +1,7 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-01 10:13 (gebaut im Zweig `sosafe-0112`, Commit `d2b72110`, Tests 1'972/1'972; **nicht deployed**, Passwort und Mailpasswort fehlen).
+Stand: 2026-12-01 13:14 (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail an Ingo steht aus). Davor 10:16 deployed `d2b72110`;
+*ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
 
@@ -15,7 +16,7 @@ Monate, danach woechentlich fuer die letzte Woche, mit Historie Woche fuer Woche
 | --- | --- |
 | Umfang | Alle Laender. Wer keinen Vorgesetzten hat, steht in der Liste „ohne Vorgesetzten“ und kann von Hand zugeordnet werden |
 | Link-Scanner | Klicks ohne „Geöffnet“ oder unter 60 s nach dem Versand gelten als **fraglich**: sichtbar, markiert, zaehlen erst nach Bestaetigung auf der Seite |
-| Mailversand | Automatisch per SMTP, Absender **ict@trafag.com** (Exchange Online, Port 587), nur per Knopf auf der Seite |
+| Mailversand | Automatisch per SMTP, Absender **ict@trafag.com** (Exchange Online, Port 587), nur per Knopf auf der Seite. *Ueberholt 01.12. 11:02: Weg Microsoft Graph mit Zertifikat statt SMTP, Abschnitt „Graph-Versand deployed“* |
 | Datenimport | CSV-Upload auf der Seite |
 | Vorgesetzter (Nachtrag 1) | Reihenfolge: (1) von Hand je Person, (2) **Gruppenregel** je Nutzergruppe (gilt fuer alle der Gruppe, auch wenn das AD einen manager kennt), (3) AD-Attribut `manager`, sonst Liste „ohne Vorgesetzten“. Werte der Gruppenregeln nur in der DB, eingetragen auf der Seite (nie im Code) |
 | Statistik (Nachtrag 2) | Statistikteil oben auf der Seite mit Grafiken |
@@ -55,7 +56,7 @@ SoSafe Analytics (`/sosafe`). Seitentexte nur deutsch (wie Handbestellwesen).
 1. **Passwort der Seite**: Admin Bereich > Passwoerter, Bereich „SoSafe Analytics“ (Benutzer Sosafe). Nur Hash in der Cockpit-DB.
 2. **Gruppenregeln** auf der Seite (Reiter Gruppen und Regeln) eintragen; die Werte nennt Ingo, sie stehen bewusst nicht im Repo.
 3. **CSV hochladen** (Reiter Import); danach liest die Seite das AD fuer neue Personen.
-4. **Mail**: Passwort des Kontos ict@trafag.com nur als Umgebungsvariable `SoSafe__Mail__Passwort` im App-Pool (nie in appsettings
+4. *(Ueberholt 01.12. 13:12: kein Passwort mehr, Versand ueber Graph, siehe Abschnitt „Graph-Versand deployed“.)* **Mail**: Passwort des Kontos ict@trafag.com nur als Umgebungsvariable `SoSafe__Mail__Passwort` im App-Pool (nie in appsettings
    oder im Repo). Zuerst `SoSafe:Mail:Modus` = `test` mit `TestEmpfaenger` = Ingos Adresse, Testversand pruefen, dann `smtp`.
    Ob ict@trafag.com SMTP AUTH (Exchange Online) erlaubt, klaert die ICT (wie beim Shopfloor-Postfach).
 
@@ -76,7 +77,7 @@ zaehlend und 75 fraglich; **59 Personen ohne Vorgesetzten** (ohne Gruppenregeln)
 ## 8. Offen
 
 - Deploy (Hauptsitzung), Passwort Seite, Gruppenregeln eintragen, ersten Export hochladen.
-- Mailkonto ict@trafag.com: Passwort im App-Pool, SMTP AUTH, Testmail an Ingo.
+- ~~Mailkonto ict@trafag.com: Passwort im App-Pool, SMTP AUTH~~ (ueberholt: Graph mit Zertifikat, 13:12); offen nur die Testmail an Ingo.
 - Ein woechentlicher Erinnerungslauf ist nicht gebaut (Versand nur per Knopf, Entscheid Ingo).
 
 ## Deploy 10:17
@@ -97,7 +98,7 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
 ## Mailversand eingerichtet (10:38)
 
 - Auf dem Share neu `appsettings.Production.json` (nicht im Repo, 10:36): nur `SoSafe:Mail:Modus` = `test` und `SoSafe:Mail:TestEmpfaenger` = Ingos Adresse. Die App liest SoSafe-Optionen per `IOptionsMonitor`, ein Neustart ist nicht noetig. Das Deploy-Werkzeug kopiert nur und loescht nichts ausser `app_offline.htm.disabled` (DeployRunner Z. 266), die Datei bleibt bei Deploys erhalten.
-- Fehlt fuer den Testversand nur noch das Passwort des Kontos ict@trafag.com (SMTP AUTH bei Exchange Online, Klaerung ICT) als `SoSafe__Mail__Passwort` im App-Pool; setzt Ingo, nie im Repo/Chat. Danach Testversand im Reiter Versand (alles an Ingo), dann `Modus` = `smtp` in derselben Datei.
+- *(Ueberholt 13:12: kein Passwort, Weg graph.)* Fehlt fuer den Testversand nur noch das Passwort des Kontos ict@trafag.com (SMTP AUTH bei Exchange Online, Klaerung ICT) als `SoSafe__Mail__Passwort` im App-Pool; setzt Ingo, nie im Repo/Chat. Danach Testversand im Reiter Versand (alles an Ingo), dann `Modus` = `smtp` in derselben Datei.
 - Import-Dubletten: Schluessel Kampagnen-ID + Template-ID + Mail + Versandzeit; derselbe Datensatz wird bei jedem neuen Export aktualisiert (z. B. spaete Klicks), nicht verdoppelt; Bestaetigungen fraglicher Klicks bleiben erhalten (`SoSafeService.Uebernimm` ueberschreibt sie nicht).
 
 ## Entscheid Versandweg: Microsoft Graph mit Zertifikat (11:02)
@@ -105,5 +106,32 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
 - Alex (ICT): Passwort muss verschluesselt gespeichert werden; `appsettings.Production.json` und App-Pool-Umgebungsvariable waeren Klartext. **Entscheid Ingo: Weg B**, Versand ueber Microsoft Graph mit App-Registrierung und Zertifikat (kein Passwort), Exchange RBAC for Applications (Rolle „Application Mail.Send“, Management Scope nur ict@trafag.com und shopfloor_CH@trafag.com). Kein Passwort eintragen.
 - Anleitung fuer die ICT als PDF mit Skizzen (Entra Admin Center fuer Ingos Konto gesperrt, deshalb keine Original-Screenshots): `DownloadsAnleitung_Graph_Mailversand_Dashboard.pdf` (Quelle im Scratchpad, nicht im Repo).
 - **Frist:** Microsoft schaltet SMTP AUTH Basic Ende Dezember 2026 fuer bestehende Mandanten standardmaessig ab (Exchange Team Blog 27.01.2026, wieder einschaltbar, endgueltiges Ende 2027). Betrifft auch den Shopfloor-Versand (shopfloor_CH, SMTP mit Passwort, noch nicht eingeschaltet).
-- Offen im Code: Graph-Versand (Client-Zertifikat aus LocalMachineMy per Fingerabdruck, `POST /users/{absender}/sendMail`) fuer SoSafe und Shopfloor, Einstellungen Mandanten-ID, Anwendungs-ID, Fingerabdruck; baut Claude, sobald Alex die Werte liefert.
+- *(Erledigt 13:12, `923bf4dd`, naechster Abschnitt.)* Offen im Code: Graph-Versand (Client-Zertifikat aus LocalMachineMy per Fingerabdruck, `POST /users/{absender}/sendMail`) fuer SoSafe und Shopfloor, Einstellungen Mandanten-ID, Anwendungs-ID, Fingerabdruck; baut Claude, sobald Alex die Werte liefert.
 
+## Graph-Versand deployed (13:14)
+
+- **Einrichtung ICT (Alex, 01.12. mittags):** Zertifikat „CN=BiDashboard Mailversand“ auf dem Webserver (DNS-Name `trch-webapp-bidashboard`
+  zeigt auf den Host `tragvapp401`) in `LocalMachine\My`, privater Schluessel nicht exportierbar, gueltig bis 01.12.2028; Leserecht fuer
+  `IIS AppPool\CSI_BIDashboard` (App-Pool der Site CSI_BIDashboard, ApplicationPoolIdentity). App-Registrierung in Entra mit hochgeladenem
+  `.cer`, kein geheimer Schluessel; Exchange RBAC for Applications: Bereich „BiDashboard Absender“ = ict@ und shopfloor_CH@, Rolle
+  „Application Mail.Send“; `Test-ServicePrincipalAuthorization` laut Alex fuer beide True, Gegenprobe False.
+- **Stolpersteine unterwegs:** Ingos Konto hat auf `tragvapp401` keine Adminrechte (WinRM und `C$`: Zugriff verweigert), deshalb fuehrte
+  Alex das Skript aus (`Downloads\BiDashboard_Mailversand_Zertifikat.ps1`, nicht im Repo). Zuerst war das Computerkonto `TRAGVAPP401$`
+  statt des Pool-Kontos berechtigt; `New-ServicePrincipal` scheiterte mit der Objekt-ID der App-Registrierung (noetig ist die der
+  Unternehmensanwendung). Beides korrigiert.
+- **Code (`923bf4dd`):** neu `Services/Mail/GraphMail.cs`: Token per Client-Credentials mit signierter Client-Assertion (RS256, x5t und
+  x5t#S256), `POST /v1.0/users/{absender}/sendMail`, Token-Cache je Mandant/Anwendung/Zertifikat, bei 401 einmal neues Token. Fehler
+  nennen den Schritt: Zertifikat, Schluessel (Leserecht), Anmeldung (AADSTS-Text), Graph (bei 403 Hinweis Exchange-Freigabe, bis 2 h
+  Verzoegerung), Netz (Firewall/Proxy, optional `GraphMail:Proxy`). Gemeinsamer Abschnitt `GraphMail` (TenantId, ClientId, Zertifikat,
+  Speicher, Proxy), per PostConfigure in `SoSafe:Mail:Graph` und `Shopfloor:Mail:Graph`. SoSafe: `SoSafe:Mail:Weg` = `smtp`|`graph`
+  (gilt fuer test und echt), Reiter Versand zeigt Weg und Knopf **„Anmeldung pruefen (ohne Mail)“**. Shopfloor: `Shopfloor:Mail:Modus`
+  neu auch `graph`, bleibt `aus`. Tests 1'985/1'985 (13 neue in `GraphMailTests`, nur erfundene IDs und ein im Test erzeugtes Zertifikat).
+- **Server:** `appsettings.Production.json` (nur auf dem Share) um `GraphMail` mit den Werten von Alex und `SoSafe:Mail:Weg` = `graph`
+  ergaenzt; Sicherung der Vorfassung im Scratchpad. Die Werte stehen bewusst nicht im Repo (oeffentlich). Das Deploy-Werkzeug laesst
+  die Datei stehen (kein DeleteExistingFiles), nach dem Deploy geprueft.
+- **Deploy 13:12** mit dem Werkzeug, Commit-Zeile `923bf4dd`, bitgleich, Release-Tests 1'985/1'985; Alarm nur `-wal`/`-shm` (Haupt-DB
+  wieder da, Handbestellwesen/Shopfloor legen sie beim naechsten Zugriff an). Serverprotokoll nach dem Start ohne Fehler.
+- **Naechste Schritte Ingo:** Reiter Versand: Weg „Microsoft Graph (Zertifikat …F75E9E)“ pruefen, „Anmeldung pruefen (ohne Mail)“, dann
+  Testversand (Modus test, alles an Ingo). Erst danach `SoSafe:Mail:Modus` = `smtp` (echt). Shopfloor: `Shopfloor:Mail:Modus` = `graph`
+  und `SendenAb` setzen, sobald Fabio das Einschalten freigibt.
+- **Erneuerung:** Zertifikat laeuft am 01.12.2028 ab (Anleitung Abschnitt 9); Fehlertext nennt das Ablaufdatum.

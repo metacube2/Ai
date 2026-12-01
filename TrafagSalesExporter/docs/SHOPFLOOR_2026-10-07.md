@@ -1601,3 +1601,9 @@ Mail von Ingo in den Chat kopiert. Auftrag Ingo 01.12. „mache die tasks die du
 - Fragen 4–7 (Werk 1200): `saptasks/tmvfu_werk1200/NOTES.md` Abschnitt 9; Fragen 8–13 (Infosatz-Job): `saptasks/infosatz_70953_job/PLAN_2026-11-30.md` Kopf.
 
 - *Nachtrag 01.12. 11:02 (Mailversand Punkt 11):* Microsoft schaltet SMTP AUTH Basic Ende Dezember 2026 standardmaessig ab; der vorbereitete SMTP-Versand mit Passwort fuer shopfloor_CH@trafag.com soll deshalb auf Microsoft Graph mit Zertifikat umgestellt werden (gemeinsame App mit SoSafe, `docs/SOSAFE_ANALYTICS_2026-12-01.md`). Passwort nicht mehr setzen.
+
+- *Nachtrag 01.12. 13:14 (Mailversand Punkt 11):* Graph-Versand gebaut und deployed (`923bf4dd`, 13:12): `Shopfloor:Mail:Modus` = `graph`
+  schickt ueber Microsoft Graph mit Zertifikat statt SMTP mit Passwort (gemeinsamer Abschnitt `GraphMail`, Werte nur auf dem Server).
+  Exchange-Freigabe fuer shopfloor_CH@trafag.com laut ICT aktiv. **Modus bleibt `aus`**; zum Einschalten `Modus` = `graph` und
+  `SendenAb` setzen (Freigabe Fabio/Ingo). Die Saetze „Microsoft Graph ist nicht gebaut“ (Abschnitt 28) und die SMTP-Passwort-Variante
+  sind damit ueberholt. Details `docs/SOSAFE_ANALYTICS_2026-12-01.md` Abschnitt „Graph-Versand deployed“.

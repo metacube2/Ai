@@ -1,5 +1,11 @@
 # Last Change
 
+## 2026-12-01 13:14: Mailversand ueber Microsoft Graph deployed 13:12 (`923bf4dd`, Zweig `graph-0112`)
+
+- SoSafe und Shopfloor koennen ueber Microsoft Graph mit Zertifikat versenden (kein Passwort). Werte von der ICT nur in `appsettings.Production.json`
+  auf dem Server. SoSafe: Weg graph, Modus test, Knopf „Anmeldung pruefen (ohne Mail)“. Shopfloor: Modus bleibt aus.
+- Tests 1'985/1'985. Doku `docs/SOSAFE_ANALYTICS_2026-12-01.md`, SHOPFLOOR Nachtrag, rag DEPLOYMENT, LEARNINGS, Wochen_Todo 182.
+
 ## 2026-12-01 10:17: SoSafe Analytics deployed 10:16 (`d2b72110`, Zweig `sosafe-0112`); davor 10:13 gebaut
 
 - Neue Seite Netzwerk > SoSafe Analytics (`/sosafe`, Login Sosafe, Passwort unter Admin > Passwoerter): CSV-Import des SoSafe-Exports,
