@@ -1,0 +1,333 @@
+using System.Net.Mail;
+using System.Text;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using TrafagSalesExporter.Modules.SoSafe;
+using TrafagSalesExporter.Services;
+
+namespace TrafagSalesExporter.Tests;
+
+// SoSafe Analytics 2026-12-01. Nur erfundene Daten (Adressen *.test, Gruppen ACL-Test-*), nie der echte Export.
+public sealed class SoSafeTests : IDisposable
+{
+    private const string Kopf = "Kundenname;Kunden-ID;Kampagnenname;Kampagnen-ID;Template ID;Template Name;E-Mail-Betreff;E-Mail-Absender;Benutzer-E-Mail;Vorname des Benutzers;Nachname des Benutzers;Sprache des Benutzers;Nutzergruppe;Mail Status;Gesendet;Geöffnet;Geklickt;Interagiert;Gelernt;Geantwortet;Gemeldet;Mobile;Landingpage";
+
+    private static string Zeile(string mail, string gesendet, string geoeffnet = "", string geklickt = "", string gruppe = "ACL-Test-CH-Mitarbeiter",
+        string template = "T1", string betreff = "Paket wartet", string status = "Ausgeliefert", string vorname = "Anna", string nachname = "Muster")
+        => $"Firma;K1;Kampagne;C1;{template};Vorlage {template};{betreff};absender@phish.test;{mail};{vorname};{nachname};de;{gruppe};{status};{gesendet};{geoeffnet};{geklickt};;;;;false;true";
+
+    private readonly string _pfad = Path.Combine(Path.GetTempPath(), $"sosafe_{Guid.NewGuid():N}.db");
+    private readonly Factory _factory;
+    private readonly FakeAd _ad = new();
+    private readonly SoSafeOptions _optionen = new();
+    private readonly SoSafeService _service;
+
+    public SoSafeTests()
+    {
+        _factory = new Factory(SoSafeRegistration.VerbindungFuer(_pfad));
+        using (var db = _factory.CreateDbContext())
+            db.Database.EnsureCreated();
+        _service = new SoSafeService(_factory, _ad, new OptionsStub(_optionen),
+            new FesteZeit(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero)), NullLogger<SoSafeService>.Instance);
+    }
+
+    public void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        foreach (var f in new[] { _pfad, _pfad + "-wal", _pfad + "-shm" })
+            if (File.Exists(f)) File.Delete(f);
+    }
+
+    private static Stream Csv(params string[] zeilen)
+        => new MemoryStream(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(Kopf + "\r\n" + string.Join("\r\n", zeilen) + "\r\n")).ToArray());
+
+    // ---------------------------------------------------------------- CSV
+
+    [Fact]
+    public void Csv_Liest_Kopf_Mit_Bom_Datumswerte_Leere_Felder_Und_Anfuehrungszeichen()
+    {
+        var text = Kopf + "\n" +
+                   "Firma;K1;Kampagne;C1;T1;Vorlage;\"Rechnung; offen \"\"dringend\"\"\";a@x.test;Anna@Beispiel.TEST;Anna;Muster;de;ACL-Test-CH;Ausgeliefert;2026-03-01T07:35:13;;2026-03-01T09:00:00;;;;;false;true\n";
+        var r = SoSafeCsv.Lies(new MemoryStream(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(text)).ToArray()));
+        Assert.Empty(r.Fehler);
+        var z = Assert.Single(r.Zeilen);
+        Assert.Equal("anna@beispiel.test", z.Mail);
+        Assert.Equal("Rechnung; offen \"dringend\"", z.Betreff);
+        Assert.Equal(new DateTime(2026, 3, 1, 7, 35, 13), z.Gesendet);
+        Assert.Null(z.Geoeffnet);
+        Assert.Equal(new DateTime(2026, 3, 1, 9, 0, 0), z.Geklickt);
+        Assert.True(z.Landingpage);
+        Assert.False(z.Mobile);
+    }
+
+    [Fact]
+    public void Csv_Ohne_Pflichtspalten_Meldet_Fehler()
+    {
+        var r = SoSafeCsv.Lies(new StringReader("Name;Mail\nA;b@x.test\n"));
+        Assert.Empty(r.Zeilen);
+        Assert.Contains("Spalten fehlen", Assert.Single(r.Fehler));
+    }
+
+    // ---------------------------------------------------------------- Import
+
+    [Fact]
+    public async Task Import_Ist_Idempotent_Und_Aktualisiert_Dieselbe_Zustellung()
+    {
+        var a = await _service.ImportiereAsync(Csv(Zeile("a@x.test", "2026-11-02T08:00:00"), Zeile("b@x.test", "2026-11-02T08:00:00")), "eins.csv", "koi");
+        Assert.Equal(2, a.Neu);
+        var b = await _service.ImportiereAsync(Csv(Zeile("a@x.test", "2026-11-02T08:00:00", "2026-11-02T09:00:00", "2026-11-02T09:01:00")), "zwei.csv", "koi");
+        Assert.Equal(0, b.Neu);
+        Assert.Equal(1, b.Aktualisiert);
+        var d = await _service.LadeAsync();
+        Assert.Equal(2, d.Zustellungen.Count);
+        Assert.NotNull(d.Zustellungen.Single(z => z.Mail == "a@x.test").Geklickt);
+        Assert.Equal(2, d.Importe.Count);
+    }
+
+    // ---------------------------------------------------------------- Regeln
+
+    [Theory]
+    [InlineData("2026-11-02T08:00:00", "2026-11-02T08:00:30", "2026-11-02T08:00:40", true)]   // 40 s nach Versand
+    [InlineData("2026-11-02T08:00:00", null, "2026-11-02T10:00:00", true)]                    // nie geoeffnet
+    [InlineData("2026-11-02T08:00:00", "2026-11-02T08:00:30", "2026-11-02T08:01:01", false)]  // 61 s, geoeffnet
+    [InlineData("2026-11-02T08:00:00", "2026-11-02T08:00:30", null, false)]                   // kein Klick
+    public void Fraglich_Regel(string gesendet, string? geoeffnet, string? geklickt, bool erwartet)
+        => Assert.Equal(erwartet, SoSafeAuswertung.IstFraglich(DateTime.Parse(gesendet), geoeffnet is null ? null : DateTime.Parse(geoeffnet),
+            geklickt is null ? null : DateTime.Parse(geklickt), 60));
+
+    [Fact]
+    public void Fenster_Erstbericht_Und_Wochen()
+    {
+        var heute = new DateOnly(2026, 12, 1);   // Dienstag
+        Assert.Equal((new DateOnly(2026, 6, 1), new DateOnly(2026, 11, 30)), SoSafeAuswertung.Erstbericht(heute, 6));
+        Assert.Equal(new DateOnly(2026, 11, 23), SoSafeAuswertung.LetzteWoche(heute));
+        Assert.Equal(new DateOnly(2026, 11, 23), SoSafeAuswertung.Wochenstart(new DateOnly(2026, 11, 29)));   // Sonntag
+        Assert.Equal(new DateOnly(2026, 11, 30), SoSafeAuswertung.Wochenstart(new DateOnly(2026, 11, 30)));   // Montag
+
+        var z = new List<SsZustellung>
+        {
+            Klick("rand1@x.test", new DateTime(2026, 6, 1, 0, 0, 0)),      // erster Tag, drin
+            Klick("rand2@x.test", new DateTime(2026, 11, 30, 23, 59, 0)),  // gestern, drin
+            Klick("raus1@x.test", new DateTime(2026, 5, 31, 23, 59, 0)),   // davor
+            Klick("raus2@x.test", new DateTime(2026, 12, 1, 7, 0, 0)),     // heute, nicht im Erstbericht
+        };
+        var b = SoSafeAuswertung.Bericht(z, Personen(), Regeln(), new DateOnly(2026, 6, 1), new DateOnly(2026, 11, 30), 60, "x", "x");
+        Assert.Equal(new[] { "rand1@x.test", "rand2@x.test" }, b.AllePersonen.Select(p => p.Mail).OrderBy(x => x).ToArray());
+    }
+
+    [Fact]
+    public void Vorgesetzter_Reihenfolge_Hand_Dann_Gruppe_Dann_Ad()
+    {
+        var regeln = SoSafeAuswertung.RegelnNachGruppe([new SsGruppenregel { Nutzergruppe = "ACL-Test-US", VorgesetzterName = "Gruppenchef", VorgesetzterMail = "Gruppe@X.test" }]);
+        var mitAd = new SsPerson { Mail = "p@x.test", ManagerName = "AD Chef", ManagerMail = "ad@x.test" };
+        var mitAllem = new SsPerson { Mail = "p@x.test", ManagerName = "AD Chef", ManagerMail = "ad@x.test", OverrideName = "Hand", OverrideMail = "hand@x.test" };
+
+        Assert.Equal(SoSafeQuelle.Override, SoSafeAuswertung.VorgesetzterFuer("ACL-Test-US", mitAllem, regeln)!.Quelle);
+        var g = SoSafeAuswertung.VorgesetzterFuer("ACL-Test-US", mitAd, regeln)!;   // Gruppenregel schlaegt AD
+        Assert.Equal((SoSafeQuelle.Gruppe, "gruppe@x.test"), (g.Quelle, g.Mail));
+        Assert.Equal(SoSafeQuelle.AD, SoSafeAuswertung.VorgesetzterFuer("ACL-Test-CH", mitAd, regeln)!.Quelle);
+        Assert.Null(SoSafeAuswertung.VorgesetzterFuer("ACL-Test-CH", new SsPerson { Mail = "p@x.test" }, regeln));
+        Assert.Null(SoSafeAuswertung.VorgesetzterFuer("ACL-Test-CH", null, regeln));
+    }
+
+    [Fact]
+    public void Bericht_Gruppiert_Je_Vorgesetztem_Und_Liste_Ohne_Vorgesetzten()
+    {
+        var personen = Personen(
+            new SsPerson { Mail = "a@x.test", ManagerName = "Chef", ManagerMail = "chef@x.test" },
+            new SsPerson { Mail = "b@x.test", ManagerName = "Chef", ManagerMail = "CHEF@x.test" },
+            new SsPerson { Mail = "c@x.test", OverrideName = "Hand", OverrideMail = "hand@x.test" });
+        var z = new List<SsZustellung>
+        {
+            Klick("a@x.test", new DateTime(2026, 11, 3, 10, 0, 0)), Klick("a@x.test", new DateTime(2026, 11, 4, 10, 0, 0)),
+            Klick("b@x.test", new DateTime(2026, 11, 5, 10, 0, 0)), Klick("c@x.test", new DateTime(2026, 11, 5, 10, 0, 0)),
+            Klick("d@x.test", new DateTime(2026, 11, 5, 10, 0, 0)),
+        };
+        var b = SoSafeAuswertung.Bericht(z, personen, Regeln(), new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30), 60, "x", "x");
+        Assert.Equal(2, b.Teams.Count);
+        var chef = b.Teams.Single(t => t.Vorgesetzter.Mail == "chef@x.test");
+        Assert.Equal(2, chef.Personen.Count);
+        Assert.True(chef.Personen.Single(p => p.Mail == "a@x.test").Wiederholt);
+        Assert.Equal("d@x.test", Assert.Single(b.OhneVorgesetzten).Mail);
+    }
+
+    // ---------------------------------------------------------------- Mail
+
+    [Fact]
+    public void Mailtext_Deutsch_Englisch_Und_Nur_Zaehlende_Klicks()
+    {
+        var de = Team(Person("a@x.test", "ACL-Test-CH-Mitarbeiter", Klick(fraglich: false), Klick(fraglich: true)));
+        var m = SoSafeMailText.Erstelle(de, new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29))!;
+        Assert.StartsWith("Phishing-Simulation", m.Betreff);
+        Assert.Contains("Ermahnung", m.Text);
+        Assert.Contains("Schulung", m.Text);
+        Assert.Equal(1, m.Klicks);   // fraglicher Klick zaehlt nicht
+
+        var en = SoSafeMailText.Erstelle(Team(Person("b@x.test", "ACL-Test-US-Mitarbeiter", Klick(false))), new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29))!;
+        Assert.StartsWith("Phishing simulation", en.Betreff);
+        Assert.Contains("training", en.Text);
+        Assert.DoesNotContain("Ermahnung", en.Text);
+
+        var gemischt = SoSafeMailText.Erstelle(Team(Person("a@x.test", "ACL-Test-AT-Mitarbeiter", Klick(false)), Person("b@x.test", "ACL-Test-IN-Mitarbeiter", Klick(false))),
+            new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29))!;
+        Assert.Contains("Ermahnung", gemischt.Text);
+        Assert.Contains("training", gemischt.Text);
+
+        Assert.Null(SoSafeMailText.Erstelle(Team(Person("c@x.test", "ACL-Test-CH-Mitarbeiter", Klick(true))), new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29)));
+        Assert.True(SoSafeAuswertung.IstDeutsch("ACL-SoSafe-MSATRDE"));
+        Assert.True(SoSafeAuswertung.IstDeutsch("ACL-SoSafe-DE-GFS-Mitarbeiter"));
+        Assert.False(SoSafeAuswertung.IstDeutsch("ACL-SoSafe-CZ-Mitarbeiter"));
+    }
+
+    [Fact]
+    public void Versand_Aus_Wirft_Test_Geht_An_Testempfaenger_Echt_Nur_Einmal()
+    {
+        var bericht = new SoSafeBericht(new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29), "KW:2026-11-23", "KW 48",
+            [Team(Person("a@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)))], []);
+        var gesendet = new List<MailMessage>();
+        void Send(MailMessage m) => gesendet.Add(m);
+        var jetzt = new DateTime(2026, 12, 1, 9, 0, 0);
+
+        var aus = new SoSafeMailOptions { Host = "smtp.test", Absender = "ict@x.test" };
+        Assert.Throws<InvalidOperationException>(() => SoSafeVersand.Versende(bericht, [], aus, "koi", jetzt, Send));
+
+        var test = new SoSafeMailOptions { Modus = "test", Host = "smtp.test", Absender = "ict@x.test", TestEmpfaenger = "tester@x.test" };
+        var t1 = SoSafeVersand.Versende(bericht, [], test, "koi", jetzt, Send);
+        Assert.Equal(SoSafeVersand.Test, Assert.Single(t1).Status);
+        Assert.Equal("tester@x.test", gesendet.Single().To.Single().Address);
+        Assert.StartsWith("[TEST]", gesendet.Single().Subject);
+
+        var echt = new SoSafeMailOptions { Modus = "smtp", Host = "smtp.test", Absender = "ict@x.test" };
+        var e1 = SoSafeVersand.Versende(bericht, t1, echt, "koi", jetzt, Send);   // Testversand blockiert nicht
+        Assert.Equal(SoSafeVersand.Gesendet, Assert.Single(e1).Status);
+        Assert.Equal("chef@x.test", gesendet.Last().To.Single().Address);
+        Assert.Empty(SoSafeVersand.Versende(bericht, e1, echt, "koi", jetzt, Send));               // einmal je Zeitraum
+        Assert.Single(SoSafeVersand.Versende(bericht, e1, echt, "koi", jetzt, Send, erneut: true));  // bewusst erneut
+
+        var fehler = SoSafeVersand.Versende(bericht, [], echt, "koi", jetzt, _ => throw new SmtpException("kaputt"));
+        Assert.Equal(SoSafeVersand.Fehler, Assert.Single(fehler).Status);
+    }
+
+    [Fact]
+    public void Mailoptionen_Melden_Was_Fehlt()
+    {
+        var o = new SoSafeMailOptions { Modus = "smtp", Host = "smtp.test", Absender = "ict@x.test", Benutzer = "ict@x.test" };
+        Assert.Contains(o.Fehlt(), f => f.Contains("SoSafe__Mail__Passwort"));
+        o.Passwort = "erfunden";
+        Assert.True(o.Bereit);
+        Assert.False(new SoSafeMailOptions().Bereit);
+        Assert.Contains(new SoSafeMailOptions { Modus = "test", Host = "h", Absender = "a@x.test" }.Fehlt(), f => f.Contains("Testempfaenger"));
+    }
+
+    // ---------------------------------------------------------------- Statistik
+
+    [Fact]
+    public void Statistik_Klickrate_Wiederholer_Und_Vorlagen()
+    {
+        var z = new List<SsZustellung>();
+        for (var i = 0; i < 25; i++)
+            z.Add(Zustellung($"p{i}@x.test", new DateTime(2026, 11, 2, 8, 0, 0), "T-A"));
+        z.Add(Zustellung("x@x.test", new DateTime(2026, 11, 2, 8, 0, 0), "T-B", status: "Unbekannt"));   // zaehlt nicht als zugestellt
+        // p0 zweimal echt, p1 einmal echt, p2 einmal fraglich
+        z[0].Geoeffnet = z[0].Gesendet.AddMinutes(5); z[0].Geklickt = z[0].Gesendet.AddMinutes(6);
+        z.Add(Zustellung("p0@x.test", new DateTime(2026, 11, 9, 8, 0, 0), "T-A", geklickt: true));
+        z[1].Geoeffnet = z[1].Gesendet.AddMinutes(5); z[1].Geklickt = z[1].Gesendet.AddMinutes(6);
+        z[2].Geklickt = z[2].Gesendet.AddSeconds(10);
+
+        var s = SoSafeStatistik.Rechne(z, Personen(), Regeln(), new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30), null, 60, 4);
+        Assert.Equal(26, s.Kennzahlen.Zustellungen);
+        Assert.Equal(3, s.Kennzahlen.Fehlklicks);
+        Assert.Equal(1, s.Kennzahlen.Fraglich);
+        Assert.Equal(3.0 / 26, s.Kennzahlen.Klickrate!.Value, 6);
+        Assert.Equal(2, s.Kennzahlen.PersonenMitFehlklick);
+        Assert.Equal(1, s.Kennzahlen.Wiederholer);
+        Assert.Equal(2, s.Kennzahlen.OhneVorgesetzten);
+        Assert.Equal(new[] { 1, 1, 0, 0, 0 }, s.Wiederholer.Select(w => w.Personen).ToArray());
+        Assert.Equal("T-A", Assert.Single(s.Vorlagen).Bezeichnung);   // T-B unter der Mindestzahl
+        Assert.Equal(4, s.Wochen.Count);
+        Assert.Equal(3, s.Heatmap.Cast<int>().Sum());
+    }
+
+    // ---------------------------------------------------------------- Zugang
+
+    [Fact]
+    public void Zugang_Nur_Mit_Gesetztem_Passwort()
+    {
+        var o = new SoSafeOptions();
+        var access = new SoSafeAccessService(new OptionsStub(o));
+        Assert.False(access.IsConfigured);
+        Assert.False(access.TryUnlock("Sosafe", "irgendwas"));
+        o.LoginPasswordHash = AccessPasswordSettingsWriter.HashPassword("erfunden-123");
+        Assert.True(access.IsConfigured);
+        Assert.False(access.TryUnlock("Sosafe", "falsch"));
+        Assert.True(access.TryUnlock("sosafe", "erfunden-123"));   // Benutzer ohne Gross/Klein
+        access.Lock();
+        Assert.False(access.IsUnlocked);
+    }
+
+    [Fact]
+    public async Task Ad_Aktualisierung_Und_Override()
+    {
+        await _service.ImportiereAsync(Csv(
+            Zeile("a@x.test", "2026-11-02T08:00:00", "2026-11-02T09:00:00", "2026-11-02T09:05:00"),
+            Zeile("b@x.test", "2026-11-02T08:00:00", "2026-11-02T09:00:00", "2026-11-02T09:05:00", gruppe: "ACL-Test-DE"),
+            Zeile("c@x.test", "2026-11-02T08:00:00")), "f.csv", "koi");
+        _ad.Treffer["a@x.test"] = new SoSafeAdTreffer("a", false, "Chef A", "chef.a@x.test");
+        var r = await _service.AktualisiereAdAsync(nurFehlende: true);
+        Assert.Equal((2, 1, 1, 0), r);   // nur Klicker, b nicht im AD
+        await _service.SetzeOverrideAsync("B@x.test", "Hand", "hand@x.test", "koi");
+        await _service.SpeichereRegelAsync("ACL-Test-CH-Mitarbeiter", "Regel", "regel@x.test", "koi");
+        var d = await _service.LadeAsync();
+        var b = SoSafeAuswertung.Bericht(d.Zustellungen, d.Personen, d.Regeln, new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30), 60, "x", "x");
+        Assert.Equal(SoSafeQuelle.Gruppe, b.AllePersonen.Single(p => p.Mail == "a@x.test").Vorgesetzter!.Quelle);
+        Assert.Equal(SoSafeQuelle.Override, b.AllePersonen.Single(p => p.Mail == "b@x.test").Vorgesetzter!.Quelle);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.SpeichereRegelAsync("G", "x", "keine-mail", "koi"));
+    }
+
+    // ---------------------------------------------------------------- Hilfen
+
+    private static SsZustellung Klick(string mail, DateTime geklickt)
+        => new() { Mail = mail, Vorname = mail, Nutzergruppe = "ACL-Test-CH-Mitarbeiter", MailStatus = "Ausgeliefert", Gesendet = geklickt.AddHours(-2), Geoeffnet = geklickt.AddMinutes(-1), Geklickt = geklickt, Betreff = "B" };
+
+    private static SsZustellung Zustellung(string mail, DateTime gesendet, string template, string status = "Ausgeliefert", bool geklickt = false)
+        => new() { Mail = mail, Nutzergruppe = "ACL-Test-CH-Mitarbeiter", MailStatus = status, Gesendet = gesendet, TemplateName = template,
+            Geoeffnet = geklickt ? gesendet.AddMinutes(5) : null, Geklickt = geklickt ? gesendet.AddMinutes(6) : null };
+
+    private static SoSafeKlick Klick(bool fraglich)
+        => new(1, new DateTime(2026, 11, 24, 8, 0, 0), new DateTime(2026, 11, 24, 9, 0, 0), null, "Paket wartet", fraglich, false, null);
+
+    private static SoSafeKlickPerson Person(string mail, string gruppe, params SoSafeKlick[] klicks)
+        => new(mail, "Person " + mail, gruppe, true, false, null, klicks.ToList());
+
+    private static SoSafeTeam Team(params SoSafeKlickPerson[] leute)
+        => new(new SoSafeVorgesetzter("Chef", "chef@x.test", SoSafeQuelle.AD), leute.ToList());
+
+    private static Dictionary<string, SsPerson> Personen(params SsPerson[] p) => p.ToDictionary(x => x.Mail, StringComparer.OrdinalIgnoreCase);
+    private static Dictionary<string, SsGruppenregel> Regeln() => new(StringComparer.Ordinal);
+
+    private sealed class Factory(string cs) : IDbContextFactory<SoSafeDbContext>
+    {
+        public SoSafeDbContext CreateDbContext() => new(new DbContextOptionsBuilder<SoSafeDbContext>().UseSqlite(cs).Options);
+    }
+
+    private sealed class OptionsStub(SoSafeOptions value) : IOptionsMonitor<SoSafeOptions>
+    {
+        public SoSafeOptions CurrentValue => value;
+        public SoSafeOptions Get(string? name) => value;
+        public IDisposable? OnChange(Action<SoSafeOptions, string?> listener) => null;
+    }
+
+    private sealed class FesteZeit(DateTimeOffset jetzt) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => jetzt;
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+    }
+
+    private sealed class FakeAd : ISoSafeAd
+    {
+        public Dictionary<string, SoSafeAdTreffer> Treffer { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public SoSafeAdTreffer? Suche(string mail) => Treffer.GetValueOrDefault(mail);
+    }
+}

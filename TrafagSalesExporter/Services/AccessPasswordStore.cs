@@ -20,6 +20,8 @@ public static class AccessPasswordAreas
     public const string Hr = "hr";
     public const string Operations = "operations";
     public const string Logistics = "logistik";
+    /// <summary>SoSafe Analytics (2026-12-01), Login-Benutzer SoSafe:LoginUsername.</summary>
+    public const string SoSafe = "sosafe";
 
     /// <summary>Zusatzkonten HR KPI (HrKpiAccess:AdminUsers), Schluessel "hr:&lt;benutzer&gt;".</summary>
     public const string HrUserPrefix = "hr:";
@@ -189,7 +191,8 @@ internal sealed class AccessPasswordPostConfigure :
     IPostConfigureOptions<FinanceCockpitAccessOptions>,
     IPostConfigureOptions<HrKpiAccessOptions>,
     IPostConfigureOptions<ShopfloorOptions>,
-    IPostConfigureOptions<LogisticsPeopleAccessOptions>
+    IPostConfigureOptions<LogisticsPeopleAccessOptions>,
+    IPostConfigureOptions<TrafagSalesExporter.Modules.SoSafe.SoSafeOptions>
 {
     private readonly IAccessPasswordStore _store;
 
@@ -231,6 +234,10 @@ internal sealed class AccessPasswordPostConfigure :
         if (Find(AccessPasswordAreas.Logistics) is { } hash) options.PasswordHash = hash;
     }
 
+    // SoSafe: der Hash kommt nur aus der DB (nie aus appsettings, Nachtrag 3 Ingo 2026-12-01).
+    public void PostConfigure(string? name, TrafagSalesExporter.Modules.SoSafe.SoSafeOptions options)
+        => options.LoginPasswordHash = Find(AccessPasswordAreas.SoSafe) ?? string.Empty;
+
     private string? Find(string area) => _store.ReadAll().TryGetValue(area, out var entry) ? entry.PasswordHash : null;
 }
 
@@ -260,6 +267,8 @@ public sealed class AccessPasswordAdministration : IAccessPasswordAdministration
     private readonly IOptionsMonitorCache<ShopfloorOptions> _shopfloorCache;
     private readonly IOptionsMonitor<LogisticsPeopleAccessOptions> _logistics;
     private readonly IOptionsMonitorCache<LogisticsPeopleAccessOptions> _logisticsCache;
+    private readonly IOptionsMonitor<TrafagSalesExporter.Modules.SoSafe.SoSafeOptions> _soSafe;
+    private readonly IOptionsMonitorCache<TrafagSalesExporter.Modules.SoSafe.SoSafeOptions> _soSafeCache;
 
     public AccessPasswordAdministration(
         IAccessPasswordStore store,
@@ -270,8 +279,12 @@ public sealed class AccessPasswordAdministration : IAccessPasswordAdministration
         IOptionsMonitor<ShopfloorOptions> shopfloor,
         IOptionsMonitorCache<ShopfloorOptions> shopfloorCache,
         IOptionsMonitor<LogisticsPeopleAccessOptions> logistics,
-        IOptionsMonitorCache<LogisticsPeopleAccessOptions> logisticsCache)
+        IOptionsMonitorCache<LogisticsPeopleAccessOptions> logisticsCache,
+        IOptionsMonitor<TrafagSalesExporter.Modules.SoSafe.SoSafeOptions> soSafe,
+        IOptionsMonitorCache<TrafagSalesExporter.Modules.SoSafe.SoSafeOptions> soSafeCache)
     {
+        _soSafe = soSafe;
+        _soSafeCache = soSafeCache;
         _store = store;
         _adminAccess = adminAccess;
         _admin = admin;
@@ -307,6 +320,8 @@ public sealed class AccessPasswordAdministration : IAccessPasswordAdministration
             .Select(u => Account(AccessPasswordAreas.HrUser(u.Username), "HR KPI", u.Username, HasPassword(u.PasswordHash, u.Password))));
         list.Add(Account(AccessPasswordAreas.Operations, "Operations", shopfloor.LoginUsername, !string.IsNullOrWhiteSpace(shopfloor.LoginPasswordHash)));
         list.Add(Account(AccessPasswordAreas.Logistics, "Logistik", logistics.Username, !string.IsNullOrWhiteSpace(logistics.PasswordHash)));
+        var soSafe = _soSafe.CurrentValue;
+        list.Add(Account(AccessPasswordAreas.SoSafe, "SoSafe Analytics", soSafe.LoginUsername, !string.IsNullOrWhiteSpace(soSafe.LoginPasswordHash)));
         return list;
     }
 
@@ -352,6 +367,8 @@ public sealed class AccessPasswordAdministration : IAccessPasswordAdministration
                 _shopfloorCache.TryRemove(Options.DefaultName); break;   // naechster Zugriff baut neu, PostConfigure liest die DB
             case AccessPasswordAreas.Logistics:
                 _logisticsCache.TryRemove(Options.DefaultName); break;
+            case AccessPasswordAreas.SoSafe:
+                _soSafeCache.TryRemove(Options.DefaultName); break;
             default:
                 var user = _hr.Value.AdminUsers.FirstOrDefault(u => AccessPasswordAreas.HrUser(u.Username) == area);
                 if (user is not null) { user.PasswordHash = hash; user.Password = string.Empty; }
@@ -371,6 +388,7 @@ public sealed class AccessPasswordAdministration : IAccessPasswordAdministration
         services.AddSingleton<IPostConfigureOptions<HrKpiAccessOptions>>(sp => sp.GetRequiredService<AccessPasswordPostConfigure>());
         services.AddSingleton<IPostConfigureOptions<ShopfloorOptions>>(sp => sp.GetRequiredService<AccessPasswordPostConfigure>());
         services.AddSingleton<IPostConfigureOptions<LogisticsPeopleAccessOptions>>(sp => sp.GetRequiredService<AccessPasswordPostConfigure>());
+        services.AddSingleton<IPostConfigureOptions<TrafagSalesExporter.Modules.SoSafe.SoSafeOptions>>(sp => sp.GetRequiredService<AccessPasswordPostConfigure>());
         services.AddScoped<IAccessPasswordAdministration, AccessPasswordAdministration>();
         return services;
     }

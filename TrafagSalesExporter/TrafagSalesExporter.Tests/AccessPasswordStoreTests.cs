@@ -95,7 +95,18 @@ public sealed class AccessPasswordStoreTests : IDisposable
         using var sp = Build();
         using var scope = sp.CreateScope();
         var areas = scope.ServiceProvider.GetRequiredService<IAccessPasswordAdministration>().ListAccounts().Select(a => a.Area).ToList();
-        Assert.Equal(["admin", "finance", "hr", "hr:hradmin", "operations", "logistik"], areas);
+        Assert.Equal(["admin", "finance", "hr", "hr:hradmin", "operations", "logistik", "sosafe"], areas);
+    }
+
+    [Fact]
+    public void SoSafe_Passwort_Nur_Aus_Der_Db_Und_Gilt_Sofort()
+    {
+        using var sp = Build();
+        var monitor = sp.GetRequiredService<IOptionsMonitor<TrafagSalesExporter.Modules.SoSafe.SoSafeOptions>>();
+        Assert.Equal(string.Empty, monitor.CurrentValue.LoginPasswordHash);   // ohne DB-Eintrag gesperrt
+        using var scope = sp.CreateScope();
+        Assert.True(scope.ServiceProvider.GetRequiredService<IAccessPasswordAdministration>().TrySetPassword(AccessPasswordAreas.SoSafe, "neusosafe1", "koi"));
+        Assert.Equal(Hash("neusosafe1"), monitor.CurrentValue.LoginPasswordHash);
     }
 
     [Fact]

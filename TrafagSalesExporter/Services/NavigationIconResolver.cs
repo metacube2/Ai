@@ -19,6 +19,7 @@ public static class NavigationIconResolver
         "Lan" => Icons.Material.Filled.Lan,
         "Timeline" => Icons.Material.Filled.Timeline,
         "Security" => Icons.Material.Filled.Security,
+        "Phishing" => Icons.Material.Filled.Phishing,
         "Wifi" => Icons.Material.Filled.Wifi,
         "Domain" => Icons.Material.Filled.Domain,
         "SyncAlt" => Icons.Material.Filled.SyncAlt,

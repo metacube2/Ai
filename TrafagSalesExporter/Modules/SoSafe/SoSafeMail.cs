@@ -1,0 +1,122 @@
+using System.Net;
+using System.Net.Mail;
+
+namespace TrafagSalesExporter.Modules.SoSafe;
+
+/// <summary>
+/// Mailversand an die Vorgesetzten (Entscheid Ingo 2026-12-01: automatisch per SMTP, Absender ict@trafag.com), appsettings
+/// <c>SoSafe:Mail</c>. Versendet wird nur per Knopf auf der Seite, nie im Hintergrund.
+/// Passwort nie ins Repository: nur auf dem Server, Umgebungsvariable <c>SoSafe__Mail__Passwort</c> im App-Pool.
+/// </summary>
+public sealed class SoSafeMailOptions
+{
+    /// <summary>„aus“ (Standard), „test“ (alles nur an <see cref="TestEmpfaenger"/>) oder „smtp“ (an die Vorgesetzten).</summary>
+    public string Modus { get; set; } = "aus";
+    public string Host { get; set; } = string.Empty;
+    public int Port { get; set; } = 587;
+    public bool Ssl { get; set; } = true;
+    public string Benutzer { get; set; } = string.Empty;
+    public string Passwort { get; set; } = string.Empty;
+    public string Absender { get; set; } = string.Empty;
+    public string AbsenderName { get; set; } = "Trafag ICT";
+    /// <summary>Im Modus „test“ gehen alle Mails nur an diese Adresse.</summary>
+    public string TestEmpfaenger { get; set; } = string.Empty;
+
+    public bool IstTest => string.Equals(Modus?.Trim(), "test", StringComparison.OrdinalIgnoreCase);
+    public bool IstSmtp => string.Equals(Modus?.Trim(), "smtp", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Was fehlt, damit versendet werden kann (leer = bereit).</summary>
+    public List<string> Fehlt()
+    {
+        var f = new List<string>();
+        if (!IstTest && !IstSmtp) f.Add("Modus ist „aus“ (SoSafe:Mail:Modus auf „test“ oder „smtp“ setzen)");
+        if (string.IsNullOrWhiteSpace(Host)) f.Add("Mailserver (SoSafe:Mail:Host)");
+        if (string.IsNullOrWhiteSpace(Absender)) f.Add("Absender (SoSafe:Mail:Absender)");
+        if (!string.IsNullOrWhiteSpace(Benutzer) && string.IsNullOrEmpty(Passwort)) f.Add("Passwort (Umgebungsvariable SoSafe__Mail__Passwort im App-Pool)");
+        if (IstTest && string.IsNullOrWhiteSpace(TestEmpfaenger)) f.Add("Testempfaenger (SoSafe:Mail:TestEmpfaenger)");
+        return f;
+    }
+
+    public bool Bereit => Fehlt().Count == 0;
+}
+
+public static class SoSafeVersand
+{
+    public const string Gesendet = "gesendet";
+    public const string Test = "test";
+    public const string Fehler = "fehler";
+
+    /// <summary>Wurde diesem Vorgesetzten fuer diesen Zeitraum schon echt (nicht im Test) versendet?</summary>
+    public static bool SchonGesendet(IEnumerable<SsMailProtokoll> protokoll, string zeitraum, string vorgesetzterMail)
+        => protokoll.Any(p => p.Status == Gesendet && p.Zeitraum == zeitraum
+                              && string.Equals(p.VorgesetzterMail, vorgesetzterMail, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Versendet je Team mit zaehlendem Fehlklick eine Mail und liefert die Protokollzeilen. Echt (Modus smtp) hoechstens einmal je
+    /// Vorgesetzter und Zeitraum, ausser <paramref name="erneut"/>. Im Modus test geht alles an den Testempfaenger.
+    /// <paramref name="nurVorgesetzte"/> (Mailadressen) beschraenkt den Versand, null = alle.
+    /// </summary>
+    public static List<SsMailProtokoll> Versende(SoSafeBericht bericht, IReadOnlyCollection<SsMailProtokoll> bisher, SoSafeMailOptions o,
+        string benutzer, DateTime jetzt, Action<MailMessage> send, bool erneut = false, IReadOnlySet<string>? nurVorgesetzte = null)
+    {
+        if (!o.Bereit)
+            throw new InvalidOperationException("Versand nicht bereit: " + string.Join("; ", o.Fehlt()));
+        var neu = new List<SsMailProtokoll>();
+        foreach (var team in bericht.Teams)
+        {
+            var vMail = team.Vorgesetzter.Mail;
+            if (nurVorgesetzte is not null && !nurVorgesetzte.Contains(vMail))
+                continue;
+            if (o.IstSmtp && !erneut && SchonGesendet(bisher, bericht.Schluessel, vMail))
+                continue;
+            var text = SoSafeMailText.Erstelle(team, bericht.Von, bericht.Bis, o.IstTest ? o.TestEmpfaenger : null);
+            if (text is null)
+                continue;
+            var empfaenger = o.IstTest ? o.TestEmpfaenger.Trim() : vMail;
+            var eintrag = new SsMailProtokoll
+            {
+                Zeitraum = bericht.Schluessel,
+                VorgesetzterName = team.Vorgesetzter.Name,
+                VorgesetzterMail = vMail,
+                Empfaenger = empfaenger,
+                Personen = text.Personen,
+                Klicks = text.Klicks,
+                Zeit = jetzt,
+                Benutzer = benutzer
+            };
+            try
+            {
+                using var m = new MailMessage
+                {
+                    From = new MailAddress(o.Absender.Trim(), o.AbsenderName),
+                    Subject = text.Betreff,
+                    Body = text.Text,
+                    IsBodyHtml = false,
+                    BodyEncoding = System.Text.Encoding.UTF8,
+                    SubjectEncoding = System.Text.Encoding.UTF8
+                };
+                m.To.Add(new MailAddress(empfaenger));
+                send(m);
+                eintrag.Status = o.IstTest ? Test : Gesendet;
+            }
+            catch (Exception ex)
+            {
+                eintrag.Status = Fehler;
+                eintrag.Fehler = ex.Message.Length > 500 ? ex.Message[..500] : ex.Message;
+            }
+            neu.Add(eintrag);
+        }
+        return neu;
+    }
+
+    public static Action<MailMessage> Smtp(SoSafeMailOptions o) => m =>
+    {
+        using var c = new SmtpClient(o.Host.Trim(), o.Port) { EnableSsl = o.Ssl, DeliveryMethod = SmtpDeliveryMethod.Network, Timeout = 30000 };
+        if (!string.IsNullOrWhiteSpace(o.Benutzer))
+        {
+            c.UseDefaultCredentials = false;
+            c.Credentials = new NetworkCredential(o.Benutzer.Trim(), o.Passwort);
+        }
+        c.Send(m);
+    };
+}

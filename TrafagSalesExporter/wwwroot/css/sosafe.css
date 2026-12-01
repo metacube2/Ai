@@ -1,0 +1,40 @@
+/* SoSafe Analytics 2026-12-01: Seite /sosafe. Farben ueber die MudBlazor-Palette, damit hell/dunkel stimmt.
+   Eine Reihenfarbe (Primaerfarbe) fuer Mengen, eine hellere Abstufung fuer „fraglich“; Text immer in Textfarbe. */
+.ss { max-width: 1400px; }
+.ss-kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.ss-kachel { border: 1px solid var(--mud-palette-lines-default); border-radius: 8px; padding: 10px 12px; background: var(--mud-palette-surface); }
+.ss-kachel .ss-k-wert { font-size: 1.6rem; font-weight: 600; color: var(--mud-palette-text-primary); line-height: 1.2; }
+.ss-kachel .ss-k-text { font-size: .8rem; color: var(--mud-palette-text-secondary); }
+.ss-grafiken { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; }
+.ss-karte { border: 1px solid var(--mud-palette-lines-default); border-radius: 8px; padding: 10px 12px; background: var(--mud-palette-surface); min-width: 0; }
+.ss-karte h4 { margin: 0 0 2px 0; font-size: .95rem; font-weight: 600; color: var(--mud-palette-text-primary); }
+.ss-karte .ss-hinweis { font-size: .75rem; color: var(--mud-palette-text-secondary); margin-bottom: 6px; }
+.ss-breit { grid-column: 1 / -1; }
+.ss-chart { width: 100%; height: auto; display: block; font-family: inherit; }
+.ss-chart .ss-grid { stroke: var(--mud-palette-lines-default); stroke-width: 1; opacity: .6; }
+.ss-chart .ss-axis { stroke: var(--mud-palette-lines-default); stroke-width: 1; }
+.ss-chart .ss-ax { fill: var(--mud-palette-text-secondary); font-size: 11px; }
+.ss-chart .ss-lbl { fill: var(--mud-palette-text-primary); font-size: 12px; }
+.ss-chart .ss-val { fill: var(--mud-palette-text-secondary); font-size: 11px; }
+.ss-chart .ss-line { fill: none; stroke: var(--mud-palette-primary); stroke-width: 2; }
+.ss-chart .ss-dot { fill: var(--mud-palette-primary); }
+.ss-chart .ss-dot:hover { r: 5; }
+.ss-chart .ss-a { fill: var(--mud-palette-primary); }
+.ss-chart .ss-b { fill: var(--mud-palette-primary); fill-opacity: .35; }
+.ss-chart .ss-heat { fill: var(--mud-palette-primary); }
+.ss-chart .ss-heat0 { fill: var(--mud-palette-lines-default); fill-opacity: .25; }
+.ss-chart .ss-hit { fill: transparent; }
+.ss-chart g:hover .ss-a, .ss-chart g:hover .ss-b { filter: brightness(1.15); }
+.ss-tab { font-size: .8rem; border-collapse: collapse; margin-top: 6px; }
+.ss-tab th, .ss-tab td { padding: 2px 8px; border-bottom: 1px solid var(--mud-palette-lines-default); text-align: right; }
+.ss-tab th:first-child, .ss-tab td:first-child { text-align: left; }
+.ss-tabelle { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.ss-tabelle th, .ss-tabelle td { padding: 4px 8px; border-bottom: 1px solid var(--mud-palette-lines-default); vertical-align: top; text-align: left; }
+.ss-tabelle th { color: var(--mud-palette-text-secondary); font-weight: 600; }
+.ss-wiederholt { font-weight: 600; }
+.ss-marke { display: inline-block; font-size: .7rem; padding: 0 6px; border-radius: 8px; border: 1px solid var(--mud-palette-lines-default); color: var(--mud-palette-text-secondary); margin-left: 4px; }
+.ss-marke-warn { border-color: var(--mud-palette-warning); color: var(--mud-palette-warning); }
+.ss-marke-fehler { border-color: var(--mud-palette-error); color: var(--mud-palette-error); }
+.ss-team { border: 1px solid var(--mud-palette-lines-default); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
+.ss-team h5 { margin: 0 0 6px 0; font-size: .95rem; }
+.ss-mailvorschau { white-space: pre-wrap; font-family: Consolas, monospace; font-size: .8rem; border: 1px dashed var(--mud-palette-lines-default); padding: 8px; margin-top: 6px; }

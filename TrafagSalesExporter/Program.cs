@@ -49,6 +49,8 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddShopfloor(builder.Configuration);
 // Handbestellwesen 2026-10-22: Plugin-Modul, Schalter Handbestellwesen:Enabled, docs/HANDBESTELLWESEN_KONZEPT_2026-10-22.md.
 TrafagSalesExporter.Modules.Handbestellwesen.HbRegistration.AddHandbestellwesen(builder.Services, builder.Configuration);
+// SoSafe Analytics 2026-12-01: Phishing-Simulation, eigene DB sosafe/, Schalter SoSafe:Enabled, docs/SOSAFE_ANALYTICS_2026-12-01.md.
+TrafagSalesExporter.Modules.SoSafe.SoSafeRegistration.AddSoSafe(builder.Services, builder.Configuration);
 // Lieferantenbewertung 2026-11-19: Eingabeteil Paket 2, eigene DB lbdaten/, Schalter Lieferantenbewertung:Enabled.
 TrafagSalesExporter.Modules.Lieferantenbewertung.LbRegistration.AddLieferantenbewertung(builder.Services, builder.Configuration);
 

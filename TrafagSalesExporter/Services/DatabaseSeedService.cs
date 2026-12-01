@@ -520,6 +520,8 @@ public class DatabaseSeedService : IDatabaseSeedService
         Link("network-migration", "network", "Migration", "Migration", "MoveUp", "netzwerk/migration", 52, "All"),
         Link("network-report", "network", "Bericht", "Report", "Summarize", "netzwerk/bericht", 53, "All"),
         Link("network-workplaces", "network", "Arbeitsplaetze", "Workplaces", "Wifi", "netzwerk/arbeitsplaetze", 50, "All"),
+        // SoSafe Analytics 2026-12-01 (Auftrag Ingo): Phishing-Simulation, passwortgeschuetzt, docs/SOSAFE_ANALYTICS_2026-12-01.md.
+        Link("network-sosafe", "network", "SoSafe Analytics", "SoSafe Analytics", "Phishing", "sosafe", 55, "Prefix"),
         // Weltlage 2026-10-05 (Wunsch Ingo, erster Wurf): externe Quellen gegen unser Geschaeft, offen fuer alle, Doku docs/WELTLAGE_2026-10-05.md.
         // Weltlage seit 2026-10-06 unter Finance Cockpit und hinter dem Finance-Passwort (Wunsch Ingo:
         // Rueckfragen landeten bei Andreas, der nicht Auftraggeber war).
