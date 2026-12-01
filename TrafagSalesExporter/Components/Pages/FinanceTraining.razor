@@ -6,27 +6,26 @@
 
 <MudText Typo="Typo.h4" Class="mb-2">@T("Finance Schulung", "Finance training")</MudText>
 <MudText Typo="Typo.body1" Class="mb-4 training-lead">
-    Ausführliche Anwenderunterlage für Finance-Keyuser, CFO/Finance-Leitung und Administratoren. Die Schulung beschreibt den
-    produktiven Ablauf vom manuellen Import bis zur zentralen Excel-Datei, inklusive Finance Summary, Finance Details und Soll/Ist Vergleich.
+    @T("Ausführliche Anwenderunterlage für Finance-Keyuser, CFO/Finance-Leitung und Administratoren. Die Schulung beschreibt den produktiven Ablauf vom manuellen Import bis zur zentralen Excel-Datei, inklusive Finance Summary, Finance Details und Soll/Ist Vergleich.", "Detailed user guide for finance key users, the CFO/finance management and administrators. The training describes the productive process from the manual import to the central Excel file, including Finance Summary, Finance Details and the target/actual comparison.")
 </MudText>
 
 <MudPaper Class="pa-4 mb-4" Elevation="1">
     <MudGrid>
         <MudItem xs="12" md="7">
-            <img class="training-hero-image" src="training/finance_cockpit_preview.png" alt="Finance Cockpit Vorschau" />
+            <img class="training-hero-image" src="training/finance_cockpit_preview.png" alt="@T("Finance Cockpit Vorschau", "Finance Cockpit preview")" />
         </MudItem>
         <MudItem xs="12" md="5">
             <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mb-3">
-                Verbindlich ist die Finance-Sicht: Finance Summary, Finance Details und Soll/Ist Vergleich müssen zusammen plausibel sein.
+                @T("Verbindlich ist die Finance-Sicht: Finance Summary, Finance Details und Soll/Ist Vergleich müssen zusammen plausibel sein.", "The finance view is binding: Finance Summary, Finance Details and the target/actual comparison must be plausible together.")
             </MudAlert>
             <MudSimpleTable Dense Hover>
                 <thead>
-                    <tr><th>Rolle</th><th>Aufgabe</th></tr>
+                    <tr><th>@T("Rolle", "Role")</th><th>@T("Aufgaben", "Tasks")</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td>Finance Keyuser</td><td>Importe bereitstellen, Standorte exportieren, Summen prüfen</td></tr>
-                    <tr><td>CFO/Finance Leitung</td><td>Soll/Ist-Abgleich freigeben und Abweichungen entscheiden</td></tr>
-                    <tr><td>Admin</td><td>Standorte, Mapping, Regeln, Settings und SharePoint konfigurieren</td></tr>
+                    <tr><td>Finance Keyuser</td><td>@T("Importe bereitstellen, Standorte exportieren, Summen prüfen", "Provide imports, export locations, check totals")</td></tr>
+                    <tr><td>@T("CFO/Finance Leitung", "CFO/Finance management")</td><td>@T("Soll/Ist-Abgleich freigeben und Abweichungen entscheiden", "Approve the target/actual reconciliation and decide on deviations")</td></tr>
+                    <tr><td>Admin</td><td>@T("Standorte, Mapping, Regeln, Settings und SharePoint konfigurieren", "Configure locations, mapping, rules, settings and SharePoint")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </MudItem>
@@ -34,51 +33,49 @@
 </MudPaper>
 
 <MudTabs Rounded Border>
-    <MudTabPanel Text="Prozess">
-        <TrainingSection Title="1. Ziel der Finance-Sicht">
-            <p>Das Finance Cockpit bereitet Sales- und Finance-Daten so auf, dass Länder, Systeme und unterschiedliche Spaltenlogiken in
-                einer zentralen Sicht vergleichbar werden. Die Rohdaten bleiben nachvollziehbar, die Finance-Spalten liefern die verbindliche
-                Abgrenzung für Summen und Soll/Ist-Vergleich.</p>
+    <MudTabPanel Text="@T("Prozess", "Process")">
+        <TrainingSection Title="@T("1. Ziel der Finance-Sicht", "1. Purpose of the finance view")">
+            <p>@T("Das Finance Cockpit bereitet Sales- und Finance-Daten so auf, dass Länder, Systeme und unterschiedliche Spaltenlogiken in einer zentralen Sicht vergleichbar werden. Die Rohdaten bleiben nachvollziehbar, die Finance-Spalten liefern die verbindliche Abgrenzung für Summen und Soll/Ist-Vergleich.", "The Finance Cockpit prepares sales and finance data so that countries, systems and different column logics become comparable in one central view. The raw data remains traceable; the finance columns provide the binding delimitation for totals and the target/actual comparison.")</p>
             <ul>
-                <li><strong>Finance Summary</strong> zeigt die aggregierten Summen nach Jahr, Land und Währung.</li>
-                <li><strong>Finance Details</strong> zeigt die Detailzeilen, die zu diesen Summen führen.</li>
-                <li><strong>Sales</strong> enthält die breitere Rohdatensicht inklusive Finance-Spaltenblock.</li>
-                <li><strong>Soll/Ist Vergleich</strong> prüft die App-Daten gegen die gepflegten Referenzwerte.</li>
+                <li><strong>Finance Summary</strong> @T("zeigt die aggregierten Summen nach Jahr, Land und Währung.", "shows the aggregated totals by year, country and currency.")</li>
+                <li><strong>Finance Details</strong> @T("zeigt die Detailzeilen, die zu diesen Summen führen.", "shows the detail rows that lead to these totals.")</li>
+                <li><strong>Sales</strong> @T("enthält die breitere Rohdatensicht inklusive Finance-Spaltenblock.", "contains the broader raw data view including the finance column block.")</li>
+                <li><strong>@T("Soll/Ist Vergleich", "Actual/reference comparison")</strong> @T("prüft die App-Daten gegen die gepflegten Referenzwerte.", "checks the app data against the maintained reference values.")</li>
             </ul>
         </TrainingSection>
 
-        <TrainingSection Title="2. Bedienreihenfolge im Tagesgeschäft">
+        <TrainingSection Title="@T("2. Bedienreihenfolge im Tagesgeschäft", "2. Operating sequence in daily business")">
             <div class="training-flow">
-                <div><span>1</span><strong>Dateien bereitstellen</strong><small>SharePoint, lokaler Pfad oder Quellsystem</small></div>
-                <div><span>2</span><strong>Standort exportieren</strong><small>CentralSalesRecords je Standort ersetzen</small></div>
-                <div><span>3</span><strong>Zentrale Excel erzeugen</strong><small>Sales, Summary und Details neu schreiben</small></div>
-                <div><span>4</span><strong>Summen prüfen</strong><small>Summary gegen Details aggregieren</small></div>
-                <div><span>5</span><strong>Soll/Ist freigeben</strong><small>Abweichungen dokumentieren</small></div>
+                <div><span>1</span><strong>@T("Dateien bereitstellen", "Provide files")</strong><small>@T("SharePoint, lokaler Pfad oder Quellsystem", "SharePoint, local path or source system")</small></div>
+                <div><span>2</span><strong>@T("Standort exportieren", "Export site")</strong><small>@T("CentralSalesRecords je Standort ersetzen", "Replace CentralSalesRecords per location")</small></div>
+                <div><span>3</span><strong>@T("Zentrale Excel erzeugen", "Build final Excel")</strong><small>@T("Sales, Summary und Details neu schreiben", "Rewrite Sales, Summary and Details")</small></div>
+                <div><span>4</span><strong>@T("Summen prüfen", "Check totals")</strong><small>@T("Summary gegen Details aggregieren", "Aggregate Summary against Details")</small></div>
+                <div><span>5</span><strong>@T("Soll/Ist freigeben", "Approve target/actual")</strong><small>@T("Abweichungen dokumentieren", "Document deviations")</small></div>
             </div>
-            <p>Nach jeder neuen Datei muss zuerst der betroffene Standort exportiert werden. Erst danach ist die zentrale Excel-Datei aktuell.</p>
+            <p>@T("Nach jeder neuen Datei muss zuerst der betroffene Standort exportiert werden. Erst danach ist die zentrale Excel-Datei aktuell.", "After every new file, the affected location must be exported first. Only then is the central Excel file up to date.")</p>
         </TrainingSection>
 
-        <TrainingSection Title="3. Prozessgrafik und Systembild">
+        <TrainingSection Title="@T("3. Prozessgrafik und Systembild", "3. Process diagram and system diagram")">
             <MudGrid>
                 <MudItem xs="12" md="6">
-                    <img class="training-doc-image" src="training/keyuser-prozess.svg" alt="Keyuser Prozess" />
+                    <img class="training-doc-image" src="training/keyuser-prozess.svg" alt="@T("Keyuser Prozess", "Key user process")" />
                 </MudItem>
                 <MudItem xs="12" md="6">
-                    <img class="training-doc-image" src="training/systemarchitektur.svg" alt="Systemarchitektur" />
+                    <img class="training-doc-image" src="training/systemarchitektur.svg" alt="@T("Systemarchitektur", "System architecture")" />
                 </MudItem>
             </MudGrid>
         </TrainingSection>
     </MudTabPanel>
 
-    <MudTabPanel Text="Prozessflow">
-        <TrainingSection Title="Datenfluss vom Import bis zur Freigabe">
-            <p>Der Prozessflow zeigt, wo die Daten fachlich liegen und wann sie fuer Dashboard, Excel und Finance-Freigabe verbindlich sind.</p>
+    <MudTabPanel Text="@T("Prozessflow", "Process flow")">
+        <TrainingSection Title="@T("Datenfluss vom Import bis zur Freigabe", "Data flow from import to approval")">
+            <p>@T("Der Prozessflow zeigt, wo die Daten fachlich liegen und wann sie fuer Dashboard, Excel und Finance-Freigabe verbindlich sind.", "The process flow shows where the data resides from a business perspective and when it is binding for the dashboard, Excel and finance approval.")</p>
 
             <div class="data-flow-diagram">
                 <div class="flow-node flow-source">
                     <MudIcon Icon="@Icons.Material.Filled.Source" Size="Size.Medium" />
-                    <strong>Quellsysteme</strong>
-                    <small>SAP, HANA, Sage, Alphaplan, manuelle Excel/CSV</small>
+                    <strong>@T("Quellsysteme", "Source systems")</strong>
+                    <small>@T("SAP, HANA, Sage, Alphaplan, manuelle Excel/CSV", "SAP, HANA, Sage, Alphaplan, manual Excel/CSV")</small>
                 </div>
 
                 <div class="flow-connector flow-down"></div>
@@ -86,13 +83,13 @@
                 <div class="flow-split">
                     <div class="flow-node">
                         <MudIcon Icon="@Icons.Material.Filled.UploadFile" Size="Size.Medium" />
-                        <strong>Lokaler Import</strong>
-                        <small>Keyuser bereitet Datei lokal vor</small>
+                        <strong>@T("Lokaler Import", "Local import")</strong>
+                        <small>@T("Keyuser bereitet Datei lokal vor", "Key user prepares the file locally")</small>
                     </div>
                     <div class="flow-node">
                         <MudIcon Icon="@Icons.Material.Filled.CloudQueue" Size="Size.Medium" />
-                        <strong>Direkte Quelle</strong>
-                        <small>Server liest SAP/HANA/Sage direkt</small>
+                        <strong>@T("Direkte Quelle", "Direct source")</strong>
+                        <small>@T("Server liest SAP/HANA/Sage direkt", "Server reads SAP/HANA/Sage directly")</small>
                     </div>
                 </div>
 
@@ -101,15 +98,15 @@
                 <div class="flow-node flow-file">
                     <MudIcon Icon="@Icons.Material.Filled.Description" Size="Size.Medium" />
                     <strong>Sales_ProcessedMergeInput_*.csv</strong>
-                    <small>Transformierte Pruefdatei je Land im SharePoint-Laenderordner</small>
+                    <small>@T("Transformierte Pruefdatei je Land im SharePoint-Laenderordner", "Transformed check file per country in the SharePoint country folder")</small>
                 </div>
 
                 <div class="flow-connector flow-down"></div>
 
                 <div class="flow-node flow-check">
                     <MudIcon Icon="@Icons.Material.Filled.FactCheck" Size="Size.Medium" />
-                    <strong>Export Dashboard: Datenstand</strong>
-                    <small>Vergleicht SharePoint-CSV, lokale CSV, DB und Export-Log</small>
+                    <strong>@T("Export Dashboard: Datenstand", "Export Dashboard: data status")</strong>
+                    <small>@T("Vergleicht SharePoint-CSV, lokale CSV, DB und Export-Log", "Compares SharePoint CSV, local CSV, DB and export log")</small>
                 </div>
 
                 <div class="flow-connector flow-down"></div>
@@ -117,7 +114,7 @@
                 <div class="flow-node flow-db">
                     <MudIcon Icon="@Icons.Material.Filled.Storage" Size="Size.Medium" />
                     <strong>CentralSalesRecords</strong>
-                    <small>Verbindlicher DB-Stand nach Standortexport</small>
+                    <small>@T("Verbindlicher DB-Stand nach Standortexport", "Binding DB status after location export")</small>
                 </div>
 
                 <div class="flow-connector flow-down"></div>
@@ -126,17 +123,17 @@
                     <div class="flow-node">
                         <MudIcon Icon="@Icons.Material.Filled.Dashboard" Size="Size.Medium" />
                         <strong>Finance Cockpit</strong>
-                        <small>Summary, Details, Soll/Ist, Spartenanalyse</small>
+                        <small>@T("Summary, Details, Soll/Ist, Spartenanalyse", "Summary, details, target/actual, division analysis")</small>
                     </div>
                     <div class="flow-node">
                         <MudIcon Icon="@Icons.Material.Filled.TableView" Size="Size.Medium" />
-                        <strong>Zentrale Excel</strong>
-                        <small>Sales, Finance Summary, Finance Details, Nachweis</small>
+                        <strong>@T("Zentrale Excel", "Central Excel")</strong>
+                        <small>@T("Sales, Finance Summary, Finance Details, Nachweis", "Sales, Finance Summary, Finance Details, evidence")</small>
                     </div>
                     <div class="flow-node">
                         <MudIcon Icon="@Icons.Material.Filled.Rule" Size="Size.Medium" />
-                        <strong>Audit-Nachweis</strong>
-                        <small>Formeln und Detailblaetter fuer Finance-Pruefung</small>
+                        <strong>@T("Audit-Nachweis", "Audit evidence")</strong>
+                        <small>@T("Formeln und Detailblaetter fuer Finance-Pruefung", "Formulas and detail sheets for finance review")</small>
                     </div>
                 </div>
 
@@ -144,358 +141,332 @@
 
                 <div class="flow-node flow-release">
                     <MudIcon Icon="@Icons.Material.Filled.DoneAll" Size="Size.Medium" />
-                    <strong>Finance-Freigabe</strong>
-                    <small>Erst nach aktueller DB, neuer zentraler Excel und geklaertem Soll/Ist</small>
+                    <strong>@T("Finance-Freigabe", "Finance approval")</strong>
+                    <small>@T("Erst nach aktueller DB, neuer zentraler Excel und geklaertem Soll/Ist", "Only after a current DB, a new central Excel and a clarified target/actual")</small>
                 </div>
             </div>
         </TrainingSection>
 
-        <TrainingSection Title="Was die Statusanzeigen bedeuten">
+        <TrainingSection Title="@T("Was die Statusanzeigen bedeuten", "What the status indicators mean")">
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Anzeige</th><th>Bedeutung</th><th>Naechster Schritt</th></tr></thead>
+                <thead><tr><th>@T("Anzeige", "Indicator")</th><th>@T("Bedeutung", "Meaning")</th><th>@T("Naechster Schritt", "Next step")</th></tr></thead>
                 <tbody>
-                    <tr><td>DB</td><td>Der aktuellste Datenstand liegt in <code>CentralSalesRecords</code>.</td><td>Zentrale Excel erzeugen oder Abgleich pruefen.</td></tr>
-                    <tr><td>SharePoint-CSV</td><td>Im SharePoint-Laenderordner liegt eine neuere <code>Sales_ProcessedMergeInput_*.csv</code>.</td><td>Standortexport starten, damit die DB nachgezogen wird.</td></tr>
-                    <tr><td>Lokale CSV</td><td>Im lokalen Export-/Auditordner liegt eine neuere ProcessedMergeInput-CSV.</td><td>Pruefen, ob diese Datei hochgeladen oder importiert werden soll.</td></tr>
-                    <tr><td>CSV neuer als DB</td><td>Die vorbereitete CSV ist neuer als der zentrale DB-Stand.</td><td>Land neu exportieren, danach zentrale Excel neu erzeugen.</td></tr>
-                    <tr><td>Export-Log</td><td>Es gibt noch keinen belastbaren DB-/CSV-Datenstand; Anzeige faellt auf das technische Log zurueck.</td><td>Importpfad und Standortexport pruefen.</td></tr>
+                    <tr><td>DB</td><td>@T("Der aktuellste Datenstand liegt in", "The latest data status is in") <code>CentralSalesRecords</code>.</td><td>@T("Zentrale Excel erzeugen oder Abgleich pruefen.", "Create the central Excel or check the reconciliation.")</td></tr>
+                    <tr><td>SharePoint-CSV</td><td>@T("Im SharePoint-Laenderordner liegt eine neuere", "The SharePoint country folder contains a newer") <code>Sales_ProcessedMergeInput_*.csv</code>.</td><td>@T("Standortexport starten, damit die DB nachgezogen wird.", "Start the location export so that the DB is brought up to date.")</td></tr>
+                    <tr><td>@T("Lokale CSV", "Local CSV")</td><td>@T("Im lokalen Export-/Auditordner liegt eine neuere ProcessedMergeInput-CSV.", "The local export/audit folder contains a newer ProcessedMergeInput CSV.")</td><td>@T("Pruefen, ob diese Datei hochgeladen oder importiert werden soll.", "Check whether this file should be uploaded or imported.")</td></tr>
+                    <tr><td>@T("CSV neuer als DB", "CSV newer than DB")</td><td>@T("Die vorbereitete CSV ist neuer als der zentrale DB-Stand.", "The prepared CSV is newer than the central DB status.")</td><td>@T("Land neu exportieren, danach zentrale Excel neu erzeugen.", "Re-export the country, then recreate the central Excel.")</td></tr>
+                    <tr><td>Export-Log</td><td>@T("Es gibt noch keinen belastbaren DB-/CSV-Datenstand; Anzeige faellt auf das technische Log zurueck.", "There is no reliable DB/CSV data status yet; the display falls back to the technical log.")</td><td>@T("Importpfad und Standortexport pruefen.", "Check the import path and the location export.")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>
 
-        <TrainingSection Title="Entscheidungsregel fuer Keyuser">
+        <TrainingSection Title="@T("Entscheidungsregel fuer Keyuser", "Decision rule for key users")">
             <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mb-3">
-                Wenn im Export Dashboard <strong>CSV neuer als DB</strong> steht, ist die Datei bereits neuer als die zentrale Datenbank.
-                Dann zuerst den betroffenen Standort exportieren und danach die zentrale Datei neu erzeugen.
+                @T("Wenn im Export Dashboard", "If the Export Dashboard shows") <strong>@T("CSV neuer als DB", "CSV newer than DB")</strong> @T("steht, ist die Datei bereits neuer als die zentrale Datenbank.", "the file is already newer than the central database.")
+                @T("Dann zuerst den betroffenen Standort exportieren und danach die zentrale Datei neu erzeugen.", "In that case, first export the affected location and then recreate the central file.")
             </MudAlert>
             <ul>
-                <li><strong>Nur Datei hochgeladen:</strong> Noch keine Finance-Zahlen freigeben, weil die DB noch alt sein kann.</li>
-                <li><strong>Standortexport erfolgreich:</strong> Land ist in der zentralen DB aktualisiert.</li>
-                <li><strong>Zentrale Excel neu erzeugt:</strong> Excel, Nachweis und Dashboard-Auswertung verwenden denselben Stand.</li>
-                <li><strong>Soll/Ist OK:</strong> CFO-/Finance-Freigabe kann auf Basis der Finance-Sicht erfolgen.</li>
+                <li><strong>@T("Nur Datei hochgeladen:", "File uploaded only:")</strong> @T("Noch keine Finance-Zahlen freigeben, weil die DB noch alt sein kann.", "Do not approve any finance figures yet, because the DB may still be outdated.")</li>
+                <li><strong>@T("Standortexport erfolgreich:", "Location export successful:")</strong> @T("Land ist in der zentralen DB aktualisiert.", "The country is updated in the central DB.")</li>
+                <li><strong>@T("Zentrale Excel neu erzeugt:", "Central Excel recreated:")</strong> @T("Excel, Nachweis und Dashboard-Auswertung verwenden denselben Stand.", "Excel, evidence and dashboard analysis use the same status.")</li>
+                <li><strong>@T("Soll/Ist OK:", "Target/actual OK:")</strong> @T("CFO-/Finance-Freigabe kann auf Basis der Finance-Sicht erfolgen.", "CFO/finance approval can be given on the basis of the finance view.")</li>
             </ul>
         </TrainingSection>
 
-        <TrainingSection Title="Zentrale Dateien und SharePoint-Ablage">
-            <p>Der Button <strong>Zentrale Datei neu erzeugen</strong> erstellt die zentralen Finance-Dateien lokal auf dem Server und laedt sie
-                danach in den zentralen SharePoint-Ordner <code>/Import/Finance/Alle</code> hoch.</p>
+        <TrainingSection Title="@T("Zentrale Dateien und SharePoint-Ablage", "Central files and SharePoint storage")">
+            <p>@T("Der Button", "The button") <strong>@T("Zentrale Datei neu erzeugen", "Rebuild consolidated file")</strong> @T("erstellt die zentralen Finance-Dateien lokal auf dem Server und laedt sie danach in den zentralen SharePoint-Ordner", "creates the central finance files locally on the server and then uploads them to the central SharePoint folder") <code>/Import/Finance/Alle</code> @T("hoch.", "up.")</p>
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Datei</th><th>Inhalt</th><th>SharePoint-Ziel</th></tr></thead>
+                <thead><tr><th>@T("Datei", "File")</th><th>@T("Inhalt", "Content")</th><th>@T("SharePoint-Ziel", "SharePoint target")</th></tr></thead>
                 <tbody>
-                    <tr><td><code>Sales_All_&lt;Datum&gt;.xlsx</code></td><td>Konsolidierter Export mit Sales, Finance Summary und Finance Details.</td><td><code>/Import/Finance/Alle</code></td></tr>
-                    <tr><td><code>Finance_Dashboard_Nachweis_&lt;Datum&gt;.xlsx</code></td><td>Nachweis-Excel mit Formeln, <strong>Sparten Details</strong> und <strong>Sparten Summary</strong>.</td><td><code>/Import/Finance/Alle</code></td></tr>
-                    <tr><td><code>Finance_Dashboard_Audit_All_&lt;Datum&gt;.csv</code></td><td>Zentrale Audit-CSV aller Laender mit aufbereiteten Merge- und Spartenfeldern.</td><td><code>/Import/Finance/Alle</code></td></tr>
+                    <tr><td><code>Sales_All_&lt;Datum&gt;.xlsx</code></td><td>@T("Konsolidierter Export mit Sales, Finance Summary und Finance Details.", "Consolidated export with Sales, Finance Summary and Finance Details.")</td><td><code>/Import/Finance/Alle</code></td></tr>
+                    <tr><td><code>Finance_Dashboard_Nachweis_&lt;Datum&gt;.xlsx</code></td><td>@T("Nachweis-Excel mit Formeln,", "Evidence Excel with formulas,") <strong>@T("Sparten Details", "Division Details")</strong> @T("und", "and") <strong>@T("Sparten Summary", "Division Summary")</strong>.</td><td><code>/Import/Finance/Alle</code></td></tr>
+                    <tr><td><code>Finance_Dashboard_Audit_All_&lt;Datum&gt;.csv</code></td><td>@T("Zentrale Audit-CSV aller Laender mit aufbereiteten Merge- und Spartenfeldern.", "Central audit CSV of all countries with prepared merge and division fields.")</td><td><code>/Import/Finance/Alle</code></td></tr>
                 </tbody>
             </MudSimpleTable>
             <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mt-3">
-                Die Spalte <strong>Letzte Aenderung</strong> in der Tabelle <strong>Zentrale Datei</strong> zeigt den lokalen Datei-Zeitstempel auf dem Server.
-                Sie ist nicht der SharePoint-Modified-Zeitstempel.
+                @T("Die Spalte", "The column") <strong>@T("Letzte Aenderung", "Last modified")</strong> @T("in der Tabelle", "in the table") <strong>@T("Zentrale Datei", "Consolidated file")</strong> @T("zeigt den lokalen Datei-Zeitstempel auf dem Server.", "shows the local file timestamp on the server.")
+                @T("Sie ist nicht der SharePoint-Modified-Zeitstempel.", "It is not the SharePoint modified timestamp.")
             </MudAlert>
         </TrainingSection>
     </MudTabPanel>
 
-    <MudTabPanel Text="Importe">
-        <TrainingSection Title="4. Manuelle Importe und Delta-Regeln">
-            <p>Manuelle Importe ersetzen beim Standortexport den aktuellen Datenstand dieses Standorts in <code>CentralSalesRecords</code>.
-                Deshalb darf eine Delta-Datei nur dann verwendet werden, wenn die App sie zusammen mit einer Basisdatei liest.</p>
+    <MudTabPanel Text="@T("Importe", "Imports")">
+        <TrainingSection Title="@T("4. Manuelle Importe und Delta-Regeln", "4. Manual imports and delta rules")">
+            <p>@T("Manuelle Importe ersetzen beim Standortexport den aktuellen Datenstand dieses Standorts in", "During the location export, manual imports replace the current data status of this location in") <code>CentralSalesRecords</code>. @T("Deshalb darf eine Delta-Datei nur dann verwendet werden, wenn die App sie zusammen mit einer Basisdatei liest.", "Therefore a delta file may only be used if the app reads it together with a base file.")</p>
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Land</th><th>Quelle</th><th>Lieferlogik</th><th>Konsequenz</th></tr></thead>
+                <thead><tr><th>@T("Land", "Country")</th><th>@T("Quelle", "Source")</th><th>@T("Lieferlogik", "Delivery logic")</th><th>@T("Konsequenz", "Consequence")</th></tr></thead>
                 <tbody>
-                    <tr><td>UK / England</td><td>Sage Excel/CSV im Ordner UK_B1</td><td>Jahresdatei plus Deltas</td><td>Delta-fähig, weil Basis und Deltas zusammen gelesen werden</td></tr>
-                    <tr><td>Spanien</td><td>Sage CSV / Manual Excel</td><td>Vollfile erforderlich</td><td>Keine Delta-Dateien verwenden</td></tr>
-                    <tr><td>Deutschland</td><td>Alphaplan Excel</td><td>Vollfile/Jahresfile erforderlich</td><td>Keine Delta-Dateien verwenden</td></tr>
-                    <tr><td>CH/AT</td><td>SAP OData</td><td>Quellsystem wird neu gelesen</td><td>Kein manueller Delta-Prozess</td></tr>
-                    <tr><td>FR/IT/US/IN</td><td>HANA/SAP B1/Sage</td><td>direkte Quelle</td><td>Standortdaten werden aus Quelle aufgebaut</td></tr>
+                    <tr><td>@T("UK / England", "UK / England")</td><td>@T("Sage Excel/CSV im Ordner UK_B1", "Sage Excel/CSV in the folder UK_B1")</td><td>@T("Jahresdatei plus Deltas", "Annual file plus deltas")</td><td>@T("Delta-fähig, weil Basis und Deltas zusammen gelesen werden", "Delta-capable, because base and deltas are read together")</td></tr>
+                    <tr><td>@T("Spanien", "Spain")</td><td>@T("Sage CSV / Manual Excel", "Sage CSV / Manual Excel")</td><td>@T("Vollfile erforderlich", "Full file required")</td><td>@T("Keine Delta-Dateien verwenden", "Do not use delta files")</td></tr>
+                    <tr><td>@T("Deutschland", "Germany")</td><td>@T("Alphaplan Excel", "Alphaplan Excel")</td><td>@T("Vollfile/Jahresfile erforderlich", "Full file/annual file required")</td><td>@T("Keine Delta-Dateien verwenden", "Do not use delta files")</td></tr>
+                    <tr><td>CH/AT</td><td>SAP OData</td><td>@T("Quellsystem wird neu gelesen", "Source system is read again")</td><td>@T("Kein manueller Delta-Prozess", "No manual delta process")</td></tr>
+                    <tr><td>FR/IT/US/IN</td><td>HANA/SAP B1/Sage</td><td>@T("direkte Quelle", "Direct source")</td><td>@T("Standortdaten werden aus Quelle aufgebaut", "Location data is built from the source")</td></tr>
                 </tbody>
             </MudSimpleTable>
             <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mt-3">
-                Spanien und Deutschland müssen vollständige Dateien liefern. Eine einzelne Delta-Datei würde technisch den bisherigen Stand ersetzen und damit unvollständig werden.
+                @T("Spanien und Deutschland müssen vollständige Dateien liefern. Eine einzelne Delta-Datei würde technisch den bisherigen Stand ersetzen und damit unvollständig werden.", "Spain and Germany must deliver complete files. A single delta file would technically replace the existing status and thus become incomplete.")
             </MudAlert>
         </TrainingSection>
 
-        <TrainingSection Title="5. Standortexport verstehen">
-            <p>Der Standortexport ist der Schritt, der Rohdaten aus der jeweiligen Quelle in die zentrale Datenbank schreibt. Er liest nicht nur
-                eine Datei, sondern wendet auch Mapping, Transformationen und Finance-Regeln an.</p>
+        <TrainingSection Title="@T("5. Standortexport verstehen", "5. Understanding the location export")">
+            <p>@T("Der Standortexport ist der Schritt, der Rohdaten aus der jeweiligen Quelle in die zentrale Datenbank schreibt. Er liest nicht nur eine Datei, sondern wendet auch Mapping, Transformationen und Finance-Regeln an.", "The location export is the step that writes raw data from the respective source into the central database. It does not just read a file, but also applies mapping, transformations and finance rules.")</p>
             <ul>
-                <li>Bei SAP/HANA wird die definierte Quelle abgefragt.</li>
-                <li>Bei manuellen Excel-/CSV-Importen wird die hinterlegte Datei oder der hinterlegte Ordner verwendet.</li>
-                <li>Bestehende Zeilen des Standorts werden ersetzt, damit keine veralteten Dubletten stehen bleiben.</li>
-                <li>Fehler stehen in den Logs und müssen vor der zentralen Excel-Erzeugung geklärt werden.</li>
+                <li>@T("Bei SAP/HANA wird die definierte Quelle abgefragt.", "For SAP/HANA, the defined source is queried.")</li>
+                <li>@T("Bei manuellen Excel-/CSV-Importen wird die hinterlegte Datei oder der hinterlegte Ordner verwendet.", "For manual Excel/CSV imports, the stored file or folder is used.")</li>
+                <li>@T("Bestehende Zeilen des Standorts werden ersetzt, damit keine veralteten Dubletten stehen bleiben.", "Existing rows of the location are replaced so that no outdated duplicates remain.")</li>
+                <li>@T("Fehler stehen in den Logs und müssen vor der zentralen Excel-Erzeugung geklärt werden.", "Errors appear in the logs and must be resolved before the central Excel is created.")</li>
             </ul>
         </TrainingSection>
 
-        <TrainingSection Title="6. Zentrale Excel-Datei">
+        <TrainingSection Title="@T("6. Zentrale Excel-Datei", "6. Central Excel file")">
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Blatt</th><th>Zweck</th><th>Prüfung</th></tr></thead>
+                <thead><tr><th>@T("Blatt", "Sheet")</th><th>@T("Zweck", "Purpose")</th><th>@T("Prüfung", "Check")</th></tr></thead>
                 <tbody>
-                    <tr><td>Sales</td><td>Rohdaten plus normalisierte Spalten</td><td>Land, TSC, Beleg, Kunde, Wert, Währung</td></tr>
-                    <tr><td>Finance Summary</td><td>verbindliche Aggregation</td><td>Jahr, Land, Währung, Net Sales Actual</td></tr>
-                    <tr><td>Finance Details</td><td>Detailzeilen zur Summary</td><td>Summe je Land muss Summary ergeben</td></tr>
-                    <tr><td>Finance Filter Hilfe</td><td>Hinweise zur Excel-Prüfung</td><td>Filter und Pivot-Anleitung</td></tr>
+                    <tr><td>Sales</td><td>@T("Rohdaten plus normalisierte Spalten", "Raw data plus normalized columns")</td><td>@T("Land, TSC, Beleg, Kunde, Wert, Währung", "Country, TSC, document, customer, value, currency")</td></tr>
+                    <tr><td>Finance Summary</td><td>@T("verbindliche Aggregation", "binding aggregation")</td><td>@T("Jahr, Land, Währung, Net Sales Actual", "Year, country, currency, Net Sales Actual")</td></tr>
+                    <tr><td>Finance Details</td><td>@T("Detailzeilen zur Summary", "Detail rows for the Summary")</td><td>@T("Summe je Land muss Summary ergeben", "The total per country must match the Summary")</td></tr>
+                    <tr><td>Finance Filter Hilfe</td><td>@T("Hinweise zur Excel-Prüfung", "Notes on the Excel check")</td><td>@T("Filter und Pivot-Anleitung", "Filter and pivot instructions")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>
 
-        <TrainingSection Title="7. Journal Import (Hauptbuch, neu)">
-            <p>Zusätzlich zum Verkaufs-/Umsatzimport gibt es einen eigenen Import der Hauptbuch-Buchungszeilen.
-                Er ist bewusst vom Umsatzfluss getrennt: er schreibt <b>nicht</b> in <code>CentralSalesRecords</code>,
-                sondern in die separate Tabelle <code>FinancialJournalEntries</code>. Die Verkaufszahlen, Finance Summary
-                und der Soll/Ist-Abgleich ändern sich dadurch nicht. Zweck ist die Grundlage für Konsolidierung und
-                buchhalterische Analysen (Sachkonten, Soll/Haben, Kostenstellen).</p>
-            <p>Aufruf: <code>Finance Cockpit &gt; Journal Import</code> (Seite <code>/finance-journal-import</code>).
-                Dort je Gesellschaft <b>Laden</b> oder alle zusammen. Die Tabelle zeigt Zeilenanzahl,
-                Buchungsdatum von/bis und den letzten Load.</p>
+        <TrainingSection Title="@T("7. Journal Import (Hauptbuch, neu)", "7. Journal import (general ledger, new)")">
+            <p>@T("Zusätzlich zum Verkaufs-/Umsatzimport gibt es einen eigenen Import der Hauptbuch-Buchungszeilen. Er ist bewusst vom Umsatzfluss getrennt: er schreibt", "In addition to the sales/revenue import, there is a separate import of the general ledger posting lines. It is deliberately separate from the revenue flow: it does") <b>@T("nicht", "not")</b> @T("in", "write to") <code>CentralSalesRecords</code>, @T("sondern in die separate Tabelle", "but to the separate table") <code>FinancialJournalEntries</code>. @T("Die Verkaufszahlen, Finance Summary und der Soll/Ist-Abgleich ändern sich dadurch nicht. Zweck ist die Grundlage für Konsolidierung und buchhalterische Analysen (Sachkonten, Soll/Haben, Kostenstellen).", "The sales figures, Finance Summary and the target/actual reconciliation are therefore not affected. The purpose is to provide the basis for consolidation and accounting analyses (G/L accounts, debit/credit, cost centers).")</p>
+            <p>@T("Aufruf:", "Access:") <code>Finance Cockpit &gt; Journal Import</code> (@T("Seite", "Page") <code>/finance-journal-import</code>). @T("Dort je Gesellschaft", "There, for each company, use") <b>@T("Laden", "Load")</b> @T("oder alle zusammen. Die Tabelle zeigt Zeilenanzahl, Buchungsdatum von/bis und den letzten Load.", "or load all together. The table shows the row count, posting date from/to and the last load.")</p>
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Punkt</th><th>Verhalten</th></tr></thead>
+                <thead><tr><th>@T("Punkt", "Item")</th><th>@T("Verhalten", "Behavior")</th></tr></thead>
                 <tbody>
-                    <tr><td>Umfang</td><td>B1-Gesellschaften über HANA: Frankreich, Italien, USA und Indien (Indien ist fachlich SAP B1, historisch als 'SAGE' angeschrieben). Zusätzlich CH/AT über SAP OData. Die Excel-Länder DE/UK/ES sind nicht enthalten.</td></tr>
-                    <tr><td>Quelle B1</td><td>Volles Hauptbuch aus OJDT/JDT1 (plus Kontoname und Hauswährung) — ohne den Umsatzkontenfilter der Sales-Strecke.</td></tr>
-                    <tr><td>Quelle CH/AT</td><td>SAP ECC BKPF/BSEG über das OData-EntitySet <code>FinanzJournalSet</code>. Der Buchungskreis trennt die Schweizer und die österreichische Gesellschaft. Voraussetzung: Das EntitySet muss auf SAP-Seite bereitgestellt sein — bis dahin meldet der Lauf eine klare Fehlermeldung.</td></tr>
-                    <tr><td>Zeitraum</td><td>Folgt dem Datumsfilter aus den Export-Einstellungen (angewendet auf das Buchungsdatum).</td></tr>
-                    <tr><td>Ein Lauf</td><td>Ersetzt den Journalbestand der Gesellschaft komplett (Full Load). Liefert die Quelle 0 Zeilen, bleibt der bisherige Bestand erhalten (Warnung im Log).</td></tr>
-                    <tr><td>Felder</td><td>Journalnummer/-zeile, Buchungsdatum, Geschäftsjahr/-periode, Sachkonto + Bezeichnung, Soll/Haben, Betrag mit Vorzeichen, lokale + Transaktionswährung, Kostenstelle/Dimension, Buchungstext, Belegart, Quellbeleg, Kennzeichen manuell/Storno; bei CH/AT zusätzlich der Buchungskreis.</td></tr>
+                    <tr><td>@T("Umfang", "Scope")</td><td>@T("B1-Gesellschaften über HANA: Frankreich, Italien, USA und Indien (Indien ist fachlich SAP B1, historisch als 'SAGE' angeschrieben). Zusätzlich CH/AT über SAP OData. Die Excel-Länder DE/UK/ES sind nicht enthalten.", "B1 companies via HANA: France, Italy, USA and India (India is functionally SAP B1, historically labeled 'SAGE'). Additionally CH/AT via SAP OData. The Excel countries DE/UK/ES are not included.")</td></tr>
+                    <tr><td>@T("Quelle B1", "Source B1")</td><td>@T("Volles Hauptbuch aus OJDT/JDT1 (plus Kontoname und Hauswährung) — ohne den Umsatzkontenfilter der Sales-Strecke.", "Full general ledger from OJDT/JDT1 (plus account name and home currency) — without the revenue account filter of the sales stream.")</td></tr>
+                    <tr><td>@T("Quelle CH/AT", "Source CH/AT")</td><td>@T("SAP ECC BKPF/BSEG über das OData-EntitySet", "SAP ECC BKPF/BSEG via the OData EntitySet") <code>FinanzJournalSet</code>. @T("Der Buchungskreis trennt die Schweizer und die österreichische Gesellschaft. Voraussetzung: Das EntitySet muss auf SAP-Seite bereitgestellt sein — bis dahin meldet der Lauf eine klare Fehlermeldung.", "The company code separates the Swiss and the Austrian company. Prerequisite: the EntitySet must be provided on the SAP side — until then the run reports a clear error message.")</td></tr>
+                    <tr><td>@T("Zeitraum", "Period")</td><td>@T("Folgt dem Datumsfilter aus den Export-Einstellungen (angewendet auf das Buchungsdatum).", "Follows the date filter from the export settings (applied to the posting date).")</td></tr>
+                    <tr><td>@T("Ein Lauf", "One run")</td><td>@T("Ersetzt den Journalbestand der Gesellschaft komplett (Full Load). Liefert die Quelle 0 Zeilen, bleibt der bisherige Bestand erhalten (Warnung im Log).", "Completely replaces the journal data of the company (full load). If the source returns 0 rows, the existing data is retained (warning in the log).")</td></tr>
+                    <tr><td>@T("Felder", "Fields")</td><td>@T("Journalnummer/-zeile, Buchungsdatum, Geschäftsjahr/-periode, Sachkonto + Bezeichnung, Soll/Haben, Betrag mit Vorzeichen, lokale + Transaktionswährung, Kostenstelle/Dimension, Buchungstext, Belegart, Quellbeleg, Kennzeichen manuell/Storno; bei CH/AT zusätzlich der Buchungskreis.", "Journal number/line, posting date, fiscal year/period, G/L account + description, debit/credit, signed amount, local + transaction currency, cost center/dimension, posting text, document type, source document, manual/reversal indicator; for CH/AT additionally the company code.")</td></tr>
                 </tbody>
             </MudSimpleTable>
             <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mt-3">
-                Der Journal-Import protokolliert in den App-Ereignissen (Kategorie „Journal"), nicht in den Export-Logs.
-                Der Daten-Heartbeat der Verkaufsstrecke wird dadurch bewusst nicht beeinflusst. Feld-Details:
-                <code>docs/FINANCE_B1_JOURNAL_IMPORT_2026-07-14.md</code> und
+                @T("Der Journal-Import protokolliert in den App-Ereignissen (Kategorie „Journal“), nicht in den Export-Logs.", "The journal import logs to the app events (category “Journal”), not to the export logs.")
+                @T("Der Daten-Heartbeat der Verkaufsstrecke wird dadurch bewusst nicht beeinflusst. Feld-Details:", "The data heartbeat of the sales stream is deliberately not affected by this. Field details:")
+                <code>docs/FINANCE_B1_JOURNAL_IMPORT_2026-07-14.md</code> @T("und", "and")
                 <code>docs/FINANCE_JOURNAL_SAP_ODATA_SPEZ_2026-07-14.md</code>.
             </MudAlert>
         </TrainingSection>
     </MudTabPanel>
 
-    <MudTabPanel Text="Abgleich">
-        <TrainingSection Title="7. Finance Summary lesen">
-            <p>Finance Summary ist die kompakte Sicht für Finance. Sie enthält nur Zeilen, die nach Finance-Regel eingeschlossen sind.
-                Entscheidend sind Finance-Jahr, Country Key, Währung und Net Sales Actual.</p>
+    <MudTabPanel Text="@T("Abgleich", "Reconciliation")">
+        <TrainingSection Title="@T("7. Finance Summary lesen", "7. Reading the Finance Summary")">
+            <p>@T("Finance Summary ist die kompakte Sicht für Finance. Sie enthält nur Zeilen, die nach Finance-Regel eingeschlossen sind. Entscheidend sind Finance-Jahr, Country Key, Währung und Net Sales Actual.", "The Finance Summary is the compact view for finance. It contains only rows that are included according to the finance rule. Decisive are the finance year, Country Key, currency and Net Sales Actual.")</p>
             <ul>
-                <li>Immer zuerst nach Jahr 2025 filtern, wenn der 2025-Abgleich geprüft wird.</li>
-                <li>Country Key ist die Finance-Länderlogik, nicht zwingend nur der sichtbare Rohdaten-Ländername.</li>
-                <li>Währung muss zum Referenzwert passen, zum Beispiel GBP für UK oder INR für Indien.</li>
-                <li>Included Rows zeigt, wie viele Detailzeilen in die Summe geflossen sind.</li>
+                <li>@T("Immer zuerst nach Jahr 2025 filtern, wenn der 2025-Abgleich geprüft wird.", "Always filter by year 2025 first when the 2025 reconciliation is being checked.")</li>
+                <li>@T("Country Key ist die Finance-Länderlogik, nicht zwingend nur der sichtbare Rohdaten-Ländername.", "Country Key is the finance country logic, not necessarily just the visible raw data country name.")</li>
+                <li>@T("Währung muss zum Referenzwert passen, zum Beispiel GBP für UK oder INR für Indien.", "The currency must match the reference value, for example GBP for UK or INR for India.")</li>
+                <li>@T("Included Rows zeigt, wie viele Detailzeilen in die Summe geflossen sind.", "Included Rows shows how many detail rows went into the total.")</li>
             </ul>
         </TrainingSection>
 
-        <TrainingSection Title="8. Finance Details gegen Summary prüfen">
-            <p>Finance Details ist das Kontrollblatt für Rückfragen. Die Summe über <code>Net Sales Actual</code> in Finance Details muss
-                je Jahr, Land und Währung exakt mit Finance Summary übereinstimmen.</p>
+        <TrainingSection Title="@T("8. Finance Details gegen Summary prüfen", "8. Checking Finance Details against the Summary")">
+            <p>@T("Finance Details ist das Kontrollblatt für Rückfragen. Die Summe über", "Finance Details is the control sheet for queries. The total of") <code>Net Sales Actual</code> @T("in Finance Details muss je Jahr, Land und Währung exakt mit Finance Summary übereinstimmen.", "in Finance Details must match Finance Summary exactly per year, country and currency.")</p>
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Prüfung</th><th>Vorgehen</th><th>Erwartung</th></tr></thead>
+                <thead><tr><th>@T("Prüfung", "Check")</th><th>@T("Vorgehen", "Procedure")</th><th>@T("Erwartung", "Expectation")</th></tr></thead>
                 <tbody>
-                    <tr><td>Landessumme</td><td>Details nach Year, Country Key und Currency aggregieren</td><td>identisch zu Finance Summary</td></tr>
-                    <tr><td>Einzelbeleg</td><td>Invoice Number, Position und Document Entry suchen</td><td>Beleg nachvollziehbar</td></tr>
-                    <tr><td>Ausschluss</td><td>Sales-Blatt mit Finance Include vergleichen</td><td>Regelgrund sichtbar</td></tr>
-                    <tr><td>Dubletten</td><td>Belegkopfwerte und Positionen prüfen</td><td>B1-Kopflogik wird nicht doppelt gezählt</td></tr>
+                    <tr><td>@T("Landessumme", "Country total")</td><td>@T("Details nach Year, Country Key und Currency aggregieren", "Aggregate details by Year, Country Key and Currency")</td><td>@T("identisch zu Finance Summary", "identical to Finance Summary")</td></tr>
+                    <tr><td>@T("Einzelbeleg", "Single document")</td><td>@T("Invoice Number, Position und Document Entry suchen", "Search for Invoice Number, Position and Document Entry")</td><td>@T("Beleg nachvollziehbar", "Document is traceable")</td></tr>
+                    <tr><td>@T("Ausschluss", "Exclusion")</td><td>@T("Sales-Blatt mit Finance Include vergleichen", "Compare the Sales sheet with Finance Include")</td><td>@T("Regelgrund sichtbar", "Rule reason visible")</td></tr>
+                    <tr><td>@T("Dubletten", "Duplicates")</td><td>@T("Belegkopfwerte und Positionen prüfen", "Check document header values and items")</td><td>@T("B1-Kopflogik wird nicht doppelt gezählt", "B1 header logic is not counted twice")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>
 
-        <TrainingSection Title="9. Soll/Ist Vergleich">
-            <p>Der Soll/Ist Vergleich nutzt dieselbe Finance-Reconciliation-Logik wie die zentrale Finance-Sicht. Er ist die Seite für
-                Freigabe, Abweichungsanalyse und Status je Land.</p>
+        <TrainingSection Title="@T("9. Soll/Ist Vergleich", "9. Target/actual comparison")">
+            <p>@T("Der Soll/Ist Vergleich nutzt dieselbe Finance-Reconciliation-Logik wie die zentrale Finance-Sicht. Er ist die Seite für Freigabe, Abweichungsanalyse und Status je Land.", "The target/actual comparison uses the same finance reconciliation logic as the central finance view. It is the page for approval, deviation analysis and status per country.")</p>
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Status</th><th>Bedeutung</th><th>Aktion</th></tr></thead>
+                <thead><tr><th>Status</th><th>@T("Bedeutung", "Meaning")</th><th>@T("Aktion", "Action")</th></tr></thead>
                 <tbody>
-                    <tr><td>OK</td><td>Istwert passt gegen Referenz innerhalb Toleranz</td><td>für Freigabe vormerken</td></tr>
-                    <tr><td>Prüfen</td><td>Differenz vorhanden oder Regel noch nicht final</td><td>Details und Länderregel prüfen</td></tr>
-                    <tr><td>Keine Daten</td><td>Kein aktueller Stand in CentralSalesRecords</td><td>Standortexport oder Import prüfen</td></tr>
+                    <tr><td>OK</td><td>@T("Istwert passt gegen Referenz innerhalb Toleranz", "Actual value matches the reference within tolerance")</td><td>@T("für Freigabe vormerken", "mark for approval")</td></tr>
+                    <tr><td>@T("Prüfen", "Check")</td><td>@T("Differenz vorhanden oder Regel noch nicht final", "Difference present or rule not yet final")</td><td>@T("Details und Länderregel prüfen", "Check details and country rule")</td></tr>
+                    <tr><td>@T("Keine Daten", "No data")</td><td>@T("Kein aktueller Stand in CentralSalesRecords", "No current status in CentralSalesRecords")</td><td>@T("Standortexport oder Import prüfen", "Check the location export or import")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>
 
-        <TrainingSection Title="10. Länderlogik kompakt">
+        <TrainingSection Title="@T("10. Länderlogik kompakt", "10. Country logic at a glance")">
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Land</th><th>Aktuelle Hauptlogik</th><th>Hinweis</th></tr></thead>
+                <thead><tr><th>@T("Land", "Country")</th><th>@T("Aktuelle Hauptlogik", "Current main logic")</th><th>@T("Hinweis", "Note")</th></tr></thead>
                 <tbody>
-                    <tr><td>DE</td><td>Alphaplan NettoPreisGesamtX, GS negativ, Finance-Ausschlüsse</td><td>Vollfile erforderlich</td></tr>
-                    <tr><td>ES</td><td>Sage ImporteNeto, REC/Credit negativ</td><td>Vollfile erforderlich</td></tr>
-                    <tr><td>IT</td><td>B1 Positions-Netto, Trafag Italia ausgeschlossen, Dublettenlogik</td><td>Detailprüfung wichtig</td></tr>
-                    <tr><td>UK</td><td>Sage Netto in GBP, Credit Notes negativ</td><td>Basis plus Deltas möglich</td></tr>
-                    <tr><td>FR/US</td><td>B1 Sales Price/Value bevorzugt</td><td>gegen CheckValue prüfen</td></tr>
-                    <tr><td>IN</td><td>Hauswährung INR</td><td>Referenz in Local Currency</td></tr>
-                    <tr><td>CH/AT</td><td>SAP OData NetwrHc</td><td>AT hat Referenz, CH aktuell ohne Sollwert</td></tr>
+                    <tr><td>DE</td><td>@T("Alphaplan NettoPreisGesamtX, GS negativ, Finance-Ausschlüsse", "Alphaplan NettoPreisGesamtX, GS negative, finance exclusions")</td><td>@T("Vollfile erforderlich", "Full file required")</td></tr>
+                    <tr><td>ES</td><td>@T("Sage ImporteNeto, REC/Credit negativ", "Sage ImporteNeto, REC/Credit negative")</td><td>@T("Vollfile erforderlich", "Full file required")</td></tr>
+                    <tr><td>IT</td><td>@T("B1 Positions-Netto, Trafag Italia ausgeschlossen, Dublettenlogik", "B1 item net, Trafag Italia excluded, duplicate logic")</td><td>@T("Detailprüfung wichtig", "Detailed check important")</td></tr>
+                    <tr><td>UK</td><td>@T("Sage Netto in GBP, Credit Notes negativ", "Sage net in GBP, credit notes negative")</td><td>@T("Basis plus Deltas möglich", "Base plus deltas possible")</td></tr>
+                    <tr><td>FR/US</td><td>@T("B1 Sales Price/Value bevorzugt", "B1 Sales Price/Value preferred")</td><td>@T("gegen CheckValue prüfen", "check against CheckValue")</td></tr>
+                    <tr><td>IN</td><td>@T("Hauswährung INR", "Home currency INR")</td><td>@T("Referenz in Local Currency", "Reference in Local Currency")</td></tr>
+                    <tr><td>CH/AT</td><td>SAP OData NetwrHc</td><td>@T("AT hat Referenz, CH aktuell ohne Sollwert", "AT has a reference, CH currently has no target value")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>
     </MudTabPanel>
 
-    <MudTabPanel Text="Spartenanalyse">
-        <TrainingSection Title="11. Spartenanalyse oeffnen">
-            <p>Die Spartenanalyse liegt unter <strong>Management Analyse</strong>. Im linken Menue kann Management Analyse aufgeklappt werden.
-                Dort fuehren die Punkte <strong>Sparten-Finanzanalyse</strong> und <strong>Zentrale Spartenzuordnung</strong> direkt in die passende Sicht.</p>
+    <MudTabPanel Text="@T("Spartenanalyse", "Division analysis")">
+        <TrainingSection Title="@T("11. Spartenanalyse oeffnen", "11. Opening the division analysis")">
+            <p>@T("Die Spartenanalyse liegt unter", "The division analysis is located under") <strong>Management Analyse</strong>. @T("Im linken Menue kann Management Analyse aufgeklappt werden.", "In the left menu, Management Analyse can be expanded.")
+                @T("Dort fuehren die Punkte", "There, the items") <strong>@T("Sparten-Finanzanalyse", "Division financial analysis")</strong> @T("und", "and") <strong>@T("Zentrale Spartenzuordnung", "Central division assignment")</strong> @T("direkt in die passende Sicht.", "lead directly to the appropriate view.")</p>
             <ul>
-                <li><strong>Sparten-Finanzanalyse</strong> zeigt Umsatz, Anteil, Materialien, Zeilen und Laender nach Produktspartenlogik.</li>
-                <li><strong>Zentrale Spartenzuordnung</strong> prueft lokale Materialnummern gegen die fuehrende TR-AG-Referenz.</li>
-                <li>Die lokalen ERP-Produktsparten werden fuer diese Fuehrungssicht nicht verwendet; massgebend ist die TR-AG-Referenz aus SAP.</li>
+                <li><strong>@T("Sparten-Finanzanalyse", "Division financial analysis")</strong> @T("zeigt Umsatz, Anteil, Materialien, Zeilen und Laender nach Produktspartenlogik.", "shows revenue, share, materials, rows and countries by product division logic.")</li>
+                <li><strong>@T("Zentrale Spartenzuordnung", "Central division assignment")</strong> @T("prueft lokale Materialnummern gegen die fuehrende TR-AG-Referenz.", "checks local material numbers against the leading TR-AG reference.")</li>
+                <li>@T("Die lokalen ERP-Produktsparten werden fuer diese Fuehrungssicht nicht verwendet; massgebend ist die TR-AG-Referenz aus SAP.", "The local ERP product divisions are not used for this management view; the TR-AG reference from SAP is authoritative.")</li>
             </ul>
         </TrainingSection>
 
-        <TrainingSection Title="12. Gruppierung, Top 10 und Laender">
+        <TrainingSection Title="@T("12. Gruppierung, Top 10 und Laender", "12. Grouping, Top 10 and countries")">
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Funktion</th><th>Zweck</th><th>Pruefung</th></tr></thead>
+                <thead><tr><th>@T("Funktion", "Function")</th><th>@T("Zweck", "Purpose")</th><th>@T("Pruefung", "Check")</th></tr></thead>
                 <tbody>
-                    <tr><td>Gruppierung PAPH1 Detail</td><td>Feinste Sicht auf einzelne Produkt-Hierarchie-Codes</td><td>Geeignet fuer Detailanalyse und auffaellige Einzelgruppen</td></tr>
-                    <tr><td>Gruppierung Produktfamilie</td><td>Fasst mehrere PAPH1-Zeilen zusammen, z.B. Gas Density Monitor</td><td>Geeignet fuer Managementsicht und Portfolioanalyse</td></tr>
-                    <tr><td>Gruppierung Produktsparte</td><td>Verdichtet auf die oberste Spartenebene</td><td>Geeignet fuer schnelle Umsatzverteilung nach Sparten</td></tr>
-                    <tr><td>Top 10 anzeigen</td><td>Reduziert die Tabelle auf die groessten Umsatzbloecke</td><td>Hilft, die wichtigsten Sparten ohne lange Detailliste zu beurteilen</td></tr>
-                    <tr><td>Flaggen bei Laendern</td><td>Zeigt Landkuerzel optisch schneller erkennbar an</td><td>Bei mehreren Laendern werden die Laender kommasepariert angezeigt</td></tr>
+                    <tr><td>@T("Gruppierung PAPH1 Detail", "Grouping PAPH1 detail")</td><td>@T("Feinste Sicht auf einzelne Produkt-Hierarchie-Codes", "Finest view of individual product hierarchy codes")</td><td>@T("Geeignet fuer Detailanalyse und auffaellige Einzelgruppen", "Suitable for detailed analysis and conspicuous individual groups")</td></tr>
+                    <tr><td>@T("Gruppierung Produktfamilie", "Grouping product family")</td><td>@T("Fasst mehrere PAPH1-Zeilen zusammen, z.B. Gas Density Monitor", "Combines several PAPH1 rows, e.g. Gas Density Monitor")</td><td>@T("Geeignet fuer Managementsicht und Portfolioanalyse", "Suitable for management view and portfolio analysis")</td></tr>
+                    <tr><td>@T("Gruppierung Produktsparte", "Grouping product division")</td><td>@T("Verdichtet auf die oberste Spartenebene", "Condenses to the top division level")</td><td>@T("Geeignet fuer schnelle Umsatzverteilung nach Sparten", "Suitable for a quick revenue distribution by division")</td></tr>
+                    <tr><td>@T("Top 10 anzeigen", "Show top 10")</td><td>@T("Reduziert die Tabelle auf die groessten Umsatzbloecke", "Reduces the table to the largest revenue blocks")</td><td>@T("Hilft, die wichtigsten Sparten ohne lange Detailliste zu beurteilen", "Helps to assess the most important divisions without a long detail list")</td></tr>
+                    <tr><td>@T("Flaggen bei Laendern", "Flags for countries")</td><td>@T("Zeigt Landkuerzel optisch schneller erkennbar an", "Displays country codes so they are visually easier to recognize")</td><td>@T("Bei mehreren Laendern werden die Laender kommasepariert angezeigt", "For several countries, the countries are displayed comma-separated")</td></tr>
                 </tbody>
             </MudSimpleTable>
             <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mt-3">
-                Die Umsaetze und Anteile werden je Gruppierung neu aggregiert. Top 10 filtert nur die Anzeige, nicht die Berechnungsbasis.
+                @T("Die Umsaetze und Anteile werden je Gruppierung neu aggregiert. Top 10 filtert nur die Anzeige, nicht die Berechnungsbasis.", "Revenues and shares are re-aggregated for each grouping. Top 10 filters only the display, not the calculation basis.")
             </MudAlert>
         </TrainingSection>
 
-        <TrainingSection Title="13. Sparten-Icons lesen">
-            <p>Die Icons neben der Produktsparte sind eine visuelle Orientierung. Sie werden aus Sparten-, Familien- und PAPH1-Texten abgeleitet
-                und aendern keine Zahlen oder Zuordnung.</p>
+        <TrainingSection Title="@T("13. Sparten-Icons lesen", "13. Reading the division icons")">
+            <p>@T("Die Icons neben der Produktsparte sind eine visuelle Orientierung. Sie werden aus Sparten-, Familien- und PAPH1-Texten abgeleitet und aendern keine Zahlen oder Zuordnung.", "The icons next to the product division are a visual aid. They are derived from division, family and PAPH1 texts and do not change any figures or assignments.")</p>
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Textmuster</th><th>Icon</th><th>Bedeutung</th></tr></thead>
+                <thead><tr><th>@T("Textmuster", "Text pattern")</th><th>Icon</th><th>@T("Bedeutung", "Meaning")</th></tr></thead>
                 <tbody>
-                    <tr><td>Gas / Density</td><td>Sensors</td><td>Gas-Density-Produkte</td></tr>
-                    <tr><td>Pressure / Druck</td><td>Compress</td><td>Druckprodukte</td></tr>
-                    <tr><td>Temp / Thermostat</td><td>DeviceThermostat</td><td>Temperatur und Thermostate</td></tr>
-                    <tr><td>Switch / Schalter</td><td>ToggleOn</td><td>Schalterbasierte Produkte</td></tr>
-                    <tr><td>Access / Zubehoer</td><td>Extension</td><td>Zubehoer</td></tr>
-                    <tr><td>UNASS / Nicht zugeordnet</td><td>HelpOutline</td><td>TR-AG-Referenz vorhanden, aber ohne gueltige Sparte</td></tr>
-                    <tr><td>Sonstige Texte</td><td>Category</td><td>Keine spezifische Icon-Regel getroffen</td></tr>
+                    <tr><td>Gas / Density</td><td>Sensors</td><td>@T("Gas-Density-Produkte", "Gas density products")</td></tr>
+                    <tr><td>Pressure / Druck</td><td>Compress</td><td>@T("Druckprodukte", "Pressure products")</td></tr>
+                    <tr><td>Temp / Thermostat</td><td>DeviceThermostat</td><td>@T("Temperatur und Thermostate", "Temperature and thermostats")</td></tr>
+                    <tr><td>Switch / Schalter</td><td>ToggleOn</td><td>@T("Schalterbasierte Produkte", "Switch-based products")</td></tr>
+                    <tr><td>Access / Zubehoer</td><td>Extension</td><td>@T("Zubehoer", "Accessories")</td></tr>
+                    <tr><td>UNASS / Nicht zugeordnet</td><td>HelpOutline</td><td>@T("TR-AG-Referenz vorhanden, aber ohne gueltige Sparte", "TR-AG reference present, but without a valid division")</td></tr>
+                    <tr><td>@T("Sonstige Texte", "Other texts")</td><td>Category</td><td>@T("Keine spezifische Icon-Regel getroffen", "No specific icon rule applied")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>
 
-        <TrainingSection Title="14. Interpretation fuer Finance">
+        <TrainingSection Title="@T("14. Interpretation fuer Finance", "14. Interpretation for finance")">
             <ul>
-                <li><strong>Zugeordnet</strong>: Material wurde im TR-AG-Stamm gefunden und hat eine verwertbare Sparteninformation.</li>
-                <li><strong>Nicht zugeordnet</strong>: Material wurde gefunden, aber die TR-AG-Referenz ist unassigned oder leer.</li>
-                <li><strong>Nicht im TR-AG-Stamm</strong>: Lokale Materialnummer konnte nicht gegen die TR-AG-Referenz gematcht werden.</li>
-                <li><strong>Material fehlt</strong>: In der Finance-Zeile fehlt die Materialnummer; diese Zeilen koennen nicht zugeordnet werden.</li>
+                <li><strong>@T("Zugeordnet", "mapped")</strong>: @T("Material wurde im TR-AG-Stamm gefunden und hat eine verwertbare Sparteninformation.", "The material was found in the TR-AG master and has usable division information.")</li>
+                <li><strong>@T("Nicht zugeordnet", "Unassigned")</strong>: @T("Material wurde gefunden, aber die TR-AG-Referenz ist unassigned oder leer.", "The material was found, but the TR-AG reference is unassigned or empty.")</li>
+                <li><strong>@T("Nicht im TR-AG-Stamm", "Not in the TR-AG master")</strong>: @T("Lokale Materialnummer konnte nicht gegen die TR-AG-Referenz gematcht werden.", "The local material number could not be matched against the TR-AG reference.")</li>
+                <li><strong>@T("Material fehlt", "Material missing")</strong>: @T("In der Finance-Zeile fehlt die Materialnummer; diese Zeilen koennen nicht zugeordnet werden.", "The material number is missing in the finance row; these rows cannot be assigned.")</li>
             </ul>
-            <p>Fuer Finanzfragen ist die wichtigste Sicht zuerst die aggregierte Produktfamilie oder Produktsparte. PAPH1 Detail wird genutzt,
-                wenn eine Abweichung oder ein auffaelliger Umsatzblock genauer erklaert werden muss.</p>
+            <p>@T("Fuer Finanzfragen ist die wichtigste Sicht zuerst die aggregierte Produktfamilie oder Produktsparte. PAPH1 Detail wird genutzt, wenn eine Abweichung oder ein auffaelliger Umsatzblock genauer erklaert werden muss.", "For finance questions, the most important view is first the aggregated product family or product division. PAPH1 detail is used when a deviation or a conspicuous revenue block needs to be explained in more detail.")</p>
         </TrainingSection>
     </MudTabPanel>
 
-    <MudTabPanel Text="Standardkosten & Marge">
-        <TrainingSection Title="Prozessgrafik: Standardkosten und Gruppenmarge">
-            <p>Die Grafik zeigt den gesamten Ablauf: aus welcher Quelle die Standardkosten je Land kommen, wie daraus die Kostenbasis
-                und die Marge berechnet werden, welchen Status Zeilen mit fehlenden Feldern bekommen und wo das Ergebnis im Dashboard
-                und im zentralen Excel erscheint.</p>
-            <img class="training-doc-image" src="training/standardkosten-margenfluss.svg" alt="Standardkosten- und Margenfluss" />
+    <MudTabPanel Text="@T("Standardkosten & Marge", "Standard costs & margin")">
+        <TrainingSection Title="@T("Prozessgrafik: Standardkosten und Gruppenmarge", "Process diagram: standard costs and group margin")">
+            <p>@T("Die Grafik zeigt den gesamten Ablauf: aus welcher Quelle die Standardkosten je Land kommen, wie daraus die Kostenbasis und die Marge berechnet werden, welchen Status Zeilen mit fehlenden Feldern bekommen und wo das Ergebnis im Dashboard und im zentralen Excel erscheint.", "The diagram shows the entire process: which source the standard costs come from per country, how the cost basis and the margin are calculated from them, which status rows with missing fields receive, and where the result appears in the dashboard and in the central Excel.")</p>
+            <img class="training-doc-image" src="training/standardkosten-margenfluss.svg" alt="@T("Standardkosten- und Margenfluss", "Standard cost and margin flow")" />
         </TrainingSection>
 
-        <TrainingSection Title="Woher die Standardkosten kommen">
-            <p>Die Gruppenmarge rechnet je Verkaufszeile <strong>Umsatz minus Kostenbasis</strong>. Die Kostenbasis stammt aus dem Feld
-                <code>StandardCost</code> (immer ein <strong>Stückpreis</strong>) und wird je Land aus einer anderen Quelle gefüllt:</p>
+        <TrainingSection Title="@T("Woher die Standardkosten kommen", "Where the standard costs come from")">
+            <p>@T("Die Gruppenmarge rechnet je Verkaufszeile", "The group margin calculates per sales row") <strong>@T("Umsatz minus Kostenbasis", "revenue minus cost basis")</strong>. @T("Die Kostenbasis stammt aus dem Feld", "The cost basis comes from the field")
+                <code>StandardCost</code> (@T("immer ein", "always a") <strong>@T("Stückpreis", "unit price")</strong>) @T("und wird je Land aus einer anderen Quelle gefüllt:", "and is filled from a different source per country:")</p>
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Land</th><th>Quelle der Standardkosten</th><th>Währung</th></tr></thead>
+                <thead><tr><th>@T("Land", "Country")</th><th>@T("Quelle der Standardkosten", "Source of the standard costs")</th><th>@T("Währung", "Currency")</th></tr></thead>
                 <tbody>
-                    <tr><td>CH/AT</td><td>SAP-Verkaufsbeleg: <code>VBRP-WAVWR</code> (Verrechneter Wareneinsatz) geteilt durch die Menge; ohne Lieferbezug Rückfall auf den Materialstamm-Standardpreis <code>MBEW-STPRS</code>.</td><td>Belegwährung bzw. Hauswährung</td></tr>
-                    <tr><td>DE</td><td>Abgeleitet aus dem Alphaplan-Export: <code>NettoPreisGesamt − RohertragGesamt</code>, geteilt durch die Menge.</td><td>EUR</td></tr>
-                    <tr><td>FR / IT / US / IN</td><td>SAP B1 Positionsfeld <code>StockPrice</code> (Lagerpreis der Verkaufszeile).</td><td>Hauswährung der Gesellschaft</td></tr>
-                    <tr><td>ES</td><td>Kostenspalte aus dem Sage-Export, sofern geliefert.</td><td>EUR</td></tr>
-                    <tr><td>UK</td><td>Aktuell keine Kostenquelle im Export — Kostenbasis fehlt durchgängig (offener Punkt).</td><td>—</td></tr>
-                    <tr><td>Von TR AG gelieferte Artikel</td><td>Zusätzlich: echte Konzern-Herstellkosten aus <code>MBEW-STPRS</code> der Trafag AG (Tabelle <code>GroupStandardCosts</code>) — ersetzen die lokale Kostenbasis, egal welches Land verkauft.</td><td>CHF</td></tr>
+                    <tr><td>CH/AT</td><td>@T("SAP-Verkaufsbeleg:", "SAP sales document:") <code>VBRP-WAVWR</code> (@T("Verrechneter Wareneinsatz", "charged cost of goods sold")) @T("geteilt durch die Menge; ohne Lieferbezug Rückfall auf den Materialstamm-Standardpreis", "divided by the quantity; without a delivery reference, fallback to the material master standard price") <code>MBEW-STPRS</code>.</td><td>@T("Belegwährung bzw. Hauswährung", "Document currency or home currency")</td></tr>
+                    <tr><td>DE</td><td>@T("Abgeleitet aus dem Alphaplan-Export:", "Derived from the Alphaplan export:") <code>NettoPreisGesamt − RohertragGesamt</code>, @T("geteilt durch die Menge.", "divided by the quantity.")</td><td>EUR</td></tr>
+                    <tr><td>FR / IT / US / IN</td><td>@T("SAP B1 Positionsfeld", "SAP B1 item field") <code>StockPrice</code> (@T("Lagerpreis der Verkaufszeile", "stock price of the sales row")).</td><td>@T("Hauswährung der Gesellschaft", "Home currency of the company")</td></tr>
+                    <tr><td>ES</td><td>@T("Kostenspalte aus dem Sage-Export, sofern geliefert.", "Cost column from the Sage export, if delivered.")</td><td>EUR</td></tr>
+                    <tr><td>UK</td><td>@T("Aktuell keine Kostenquelle im Export — Kostenbasis fehlt durchgängig (offener Punkt).", "Currently no cost source in the export — the cost basis is missing throughout (open item).")</td><td>—</td></tr>
+                    <tr><td>@T("Von TR AG gelieferte Artikel", "Items supplied by TR AG")</td><td>@T("Zusätzlich: echte Konzern-Herstellkosten aus", "In addition: actual group manufacturing costs from") <code>MBEW-STPRS</code> @T("der Trafag AG", "of Trafag AG") (@T("Tabelle", "table") <code>GroupStandardCosts</code>) @T("— ersetzen die lokale Kostenbasis, egal welches Land verkauft.", "— replace the local cost basis, regardless of which country sells.")</td><td>CHF</td></tr>
                 </tbody>
             </MudSimpleTable>
             <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mt-3">
-                Faustregel: Die Standardkosten sind der im Quellsystem hinterlegte Bewertungspreis pro Stück — kein Einkaufspreis des
-                einzelnen Belegs und keine Nachkalkulation.
+                @T("Faustregel: Die Standardkosten sind der im Quellsystem hinterlegte Bewertungspreis pro Stück — kein Einkaufspreis des einzelnen Belegs und keine Nachkalkulation.", "Rule of thumb: the standard costs are the valuation price per unit stored in the source system — not the purchase price of the individual document and not a post-calculation.")
             </MudAlert>
         </TrainingSection>
 
-        <TrainingSection Title="Wie gerechnet wird">
+        <TrainingSection Title="@T("Wie gerechnet wird", "How it is calculated")">
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Größe</th><th>Formel</th><th>Hinweis</th></tr></thead>
+                <thead><tr><th>@T("Größe", "Measure")</th><th>@T("Formel", "Formula")</th><th>@T("Hinweis", "Note")</th></tr></thead>
                 <tbody>
-                    <tr><td>Kostenbasis</td><td>Menge × Standardkosten (Stückpreis)</td><td>Bei Gutschriften/Retouren folgt das Vorzeichen dem Umsatz: Umsatz −100 und Kosten 60 ergeben Marge −40, nicht −160.</td></tr>
-                    <tr><td>Marge</td><td>Umsatz − Kostenbasis</td><td>Nur wenn die Kostenbasis der Zeile vollständig geklärt ist; sonst bleibt die Marge offen (<code>-</code>).</td></tr>
-                    <tr><td>Marge %</td><td>Marge ÷ Umsatz</td><td>Gleiche Bedingung wie Marge.</td></tr>
-                    <tr><td>Marge CHF</td><td>Umsatz CHF − Kostenbasis CHF, jeweils mit dem Jahreskurs (31.12. des Finance-Jahres) umgerechnet</td><td>Jede Zeile nutzt den Kurs ihres eigenen Finance-Jahres.</td></tr>
-                    <tr><td>Abweichende Kostenwährung</td><td>Schalter <em>Einstellungen &gt; Export Einstellungen &gt; Gruppenmarge bei abweichender Kostenwährung</em></td><td><strong>Mask</strong> (Standard): Marge bleibt offen mit Status „Kostenwährung abweichend". <strong>Convert</strong>: Kostenbasis wird mit dem Jahreskurs in die Verkaufswährung umgerechnet.</td></tr>
+                    <tr><td>@T("Kostenbasis", "Cost basis")</td><td>@T("Menge × Standardkosten (Stückpreis)", "Quantity × standard costs (unit price)")</td><td>@T("Bei Gutschriften/Retouren folgt das Vorzeichen dem Umsatz: Umsatz −100 und Kosten 60 ergeben Marge −40, nicht −160.", "For credit notes/returns, the sign follows the revenue: revenue −100 and costs 60 result in a margin of −40, not −160.")</td></tr>
+                    <tr><td>@T("Marge", "Margin")</td><td>@T("Umsatz − Kostenbasis", "Revenue − cost basis")</td><td>@T("Nur wenn die Kostenbasis der Zeile vollständig geklärt ist; sonst bleibt die Marge offen", "Only if the cost basis of the row is fully clarified; otherwise the margin stays open") (<code>-</code>).</td></tr>
+                    <tr><td>@T("Marge %", "Margin %")</td><td>@T("Marge ÷ Umsatz", "Margin ÷ revenue")</td><td>@T("Gleiche Bedingung wie Marge.", "Same condition as margin.")</td></tr>
+                    <tr><td>@T("Marge CHF", "Margin CHF")</td><td>@T("Umsatz CHF − Kostenbasis CHF, jeweils mit dem Jahreskurs (31.12. des Finance-Jahres) umgerechnet", "Revenue CHF − cost basis CHF, each converted at the annual rate (31.12. of the finance year)")</td><td>@T("Jede Zeile nutzt den Kurs ihres eigenen Finance-Jahres.", "Each row uses the rate of its own finance year.")</td></tr>
+                    <tr><td>@T("Abweichende Kostenwährung", "Deviating cost currency")</td><td>@T("Schalter", "Switch") <em>@T("Einstellungen > Export Einstellungen > Gruppenmarge bei abweichender Kostenwährung", "Settings > Export settings > Group margin with deviating cost currency")</em></td><td><strong>Mask</strong> @T("(Standard): Marge bleibt offen mit Status „Kostenwährung abweichend“.", "(default): the margin stays open with the status “Cost currency deviating”.") <strong>Convert</strong>: @T("Kostenbasis wird mit dem Jahreskurs in die Verkaufswährung umgerechnet.", "the cost basis is converted into the sales currency at the annual rate.")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>
 
-        <TrainingSection Title="Was passiert, wenn Felder fehlen">
-            <p>Grundregel (mit Finance abgestimmt): <strong>Fehlende Daten werden nie geschätzt.</strong> Die Zeile bekommt einen Status,
-                und Marge/% bleiben offen, bis die Ursache geklärt ist. Enthält ein Land oder eine Sparte auch nur eine offene Zeile,
-                zeigt die Aggregation ebenfalls <code>-</code>.</p>
+        <TrainingSection Title="@T("Was passiert, wenn Felder fehlen", "What happens when fields are missing")">
+            <p>@T("Grundregel (mit Finance abgestimmt):", "Basic rule (agreed with finance):") <strong>@T("Fehlende Daten werden nie geschätzt.", "Missing data is never estimated.")</strong> @T("Die Zeile bekommt einen Status, und Marge/% bleiben offen, bis die Ursache geklärt ist. Enthält ein Land oder eine Sparte auch nur eine offene Zeile, zeigt die Aggregation ebenfalls", "The row receives a status, and margin/% stay open until the cause is clarified. If a country or division contains even a single open row, the aggregation also shows") <code>-</code>.</p>
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Status</th><th>Ursache</th><th>Bedeutung für Finance</th></tr></thead>
+                <thead><tr><th>Status</th><th>@T("Ursache", "Cause")</th><th>@T("Bedeutung für Finance", "Meaning for finance")</th></tr></thead>
                 <tbody>
-                    <tr><td>Standardpreis fehlt</td><td>Kostenbasis der Zeile ist 0 — Quellsystem hat keinen Standardpreis geliefert.</td><td>Zeile trägt Umsatz bei, aber keine belastbare Marge. Keinesfalls als 100%-Marge interpretieren.</td></tr>
-                    <tr><td>Lokal</td><td>Lieferantenfelder und Sales Type sind leer, der Artikel wurde aber gegen den geladenen CH-Werkstamm geprüft und ist dort nicht enthalten.</td><td>Die Standardkosten der jeweiligen lokalen Gesellschaft werden verwendet; die Marge ist berechenbar.</td></tr>
-                    <tr><td>Lieferant unklar</td><td>Lieferantenfelder und Sales Type sind leer und der CH-Werkstammvergleich ist wegen fehlender Materialnummer oder leerem Cache nicht belastbar.</td><td>Marge bleibt offen, auch wenn ein Standardkostenwert vorhanden ist.</td></tr>
-                    <tr><td>Konzernkosten fehlen</td><td>Zeile eines Standorts, der als Vertriebsgesellschaft verkauft (Indien: Sales Type <code>LRD</code>), aber es gibt keine Schweizer Konzern-Standardkosten zur Trafag-Sachnummer.</td><td>Der lokal vorhandene Standardpreis ist der konzerninterne Einkaufspreis — als Herstellkostenbasis unbrauchbar, er würde die Konzernmarge zu klein zeigen. Deshalb bleibt die Marge offen, statt eine plausible, aber falsche Zahl auszuweisen. Zu unterscheiden von „Standardpreis fehlt": dort ist gar kein Preis da.</td></tr>
-                    <tr><td>Kostenwährung abweichend</td><td>Standardkostenwährung ≠ Verkaufswährung und der Schalter steht auf Mask.</td><td>Verhindert das Mischen von Währungen in einer Zahl. Mit Convert wird stattdessen umgerechnet.</td></tr>
-                    <tr><td>Kurs fehlt</td><td>Für Jahr/Währung ist kein CHF-Kurs gepflegt.</td><td>Zeile bleibt in Lokalwährung und wird per Hinweis ausgewiesen, statt still falsch summiert zu werden.</td></tr>
-                    <tr><td>Umsatz fehlt</td><td>Zeile hat Wert 0.</td><td>Diagnosefall, z. B. reine Mengen-/Korrekturzeile.</td></tr>
+                    <tr><td>@T("Standardpreis fehlt", "Standard price missing")</td><td>@T("Kostenbasis der Zeile ist 0 — Quellsystem hat keinen Standardpreis geliefert.", "The cost basis of the row is 0 — the source system did not deliver a standard price.")</td><td>@T("Zeile trägt Umsatz bei, aber keine belastbare Marge. Keinesfalls als 100%-Marge interpretieren.", "The row contributes revenue, but no reliable margin. Never interpret it as a 100% margin.")</td></tr>
+                    <tr><td>@T("Lokal", "Local")</td><td>@T("Lieferantenfelder und Sales Type sind leer, der Artikel wurde aber gegen den geladenen CH-Werkstamm geprüft und ist dort nicht enthalten.", "Supplier fields and Sales Type are empty, but the item was checked against the loaded CH plant master and is not contained there.")</td><td>@T("Die Standardkosten der jeweiligen lokalen Gesellschaft werden verwendet; die Marge ist berechenbar.", "The standard costs of the respective local company are used; the margin can be calculated.")</td></tr>
+                    <tr><td>@T("Lieferant unklar", "Supplier unclear")</td><td>@T("Lieferantenfelder und Sales Type sind leer und der CH-Werkstammvergleich ist wegen fehlender Materialnummer oder leerem Cache nicht belastbar.", "Supplier fields and Sales Type are empty and the CH plant master comparison is not reliable because of a missing material number or an empty cache.")</td><td>@T("Marge bleibt offen, auch wenn ein Standardkostenwert vorhanden ist.", "The margin stays open, even if a standard cost value is available.")</td></tr>
+                    <tr><td>@T("Konzernkosten fehlen", "Group costs missing")</td><td>@T("Zeile eines Standorts, der als Vertriebsgesellschaft verkauft (Indien: Sales Type", "Row of a location that sells as a sales company (India: Sales Type") <code>LRD</code>), @T("aber es gibt keine Schweizer Konzern-Standardkosten zur Trafag-Sachnummer.", "but there are no Swiss group standard costs for the Trafag part number.")</td><td>@T("Der lokal vorhandene Standardpreis ist der konzerninterne Einkaufspreis — als Herstellkostenbasis unbrauchbar, er würde die Konzernmarge zu klein zeigen. Deshalb bleibt die Marge offen, statt eine plausible, aber falsche Zahl auszuweisen. Zu unterscheiden von „Standardpreis fehlt“: dort ist gar kein Preis da.", "The locally available standard price is the intercompany purchase price — unusable as a manufacturing cost basis, it would show the group margin too low. Therefore the margin stays open instead of reporting a plausible but wrong figure. To be distinguished from “Standard price missing”: there, no price is available at all.")</td></tr>
+                    <tr><td>@T("Kostenwährung abweichend", "Cost currency deviating")</td><td>@T("Standardkostenwährung ≠ Verkaufswährung und der Schalter steht auf Mask.", "Standard cost currency ≠ sales currency and the switch is set to Mask.")</td><td>@T("Verhindert das Mischen von Währungen in einer Zahl. Mit Convert wird stattdessen umgerechnet.", "Prevents mixing currencies in one figure. With Convert, the amount is converted instead.")</td></tr>
+                    <tr><td>@T("Kurs fehlt", "Rate missing")</td><td>@T("Für Jahr/Währung ist kein CHF-Kurs gepflegt.", "No CHF rate is maintained for the year/currency.")</td><td>@T("Zeile bleibt in Lokalwährung und wird per Hinweis ausgewiesen, statt still falsch summiert zu werden.", "The row stays in local currency and is flagged with a note instead of being silently summed incorrectly.")</td></tr>
+                    <tr><td>@T("Umsatz fehlt", "Revenue missing")</td><td>@T("Zeile hat Wert 0.", "The row has value 0.")</td><td>@T("Diagnosefall, z. B. reine Mengen-/Korrekturzeile.", "Diagnostic case, e.g. a pure quantity/correction row.")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>
 
-        <TrainingSection Title="Wo es im Dashboard und im zentralen Excel steht">
+        <TrainingSection Title="@T("Wo es im Dashboard und im zentralen Excel steht", "Where to find it in the dashboard and the central Excel")">
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Ort</th><th>Inhalt</th></tr></thead>
+                <thead><tr><th>@T("Ort", "Location")</th><th>@T("Inhalt", "Content")</th></tr></thead>
                 <tbody>
-                    <tr><td>Management Analyse &gt; Experten &gt; Gruppenmarge</td><td>Umsatz, bekannte Kostenbasis, Marge und offene Zeilen je Land, Sparte und Detailzeile.</td></tr>
-                    <tr><td>Management Analyse &gt; Experten &gt; Finance Prüfbuch</td><td>Zeilenweise Prüfsicht: Originalbetrag, CHF-Kurs, Lieferant, Standardkosten, Kostenbasis, Marge, Prüfstatus. Eigener Excel-Export mit den Blättern <em>Finance Prüfbuch</em> und <em>Gruppenmarge Detail</em>.</td></tr>
-                    <tr><td>Zentrale Datei <code>Sales_All_&lt;Datum&gt;.xlsx</code></td><td>Enthält zusätzlich die Blätter <strong>Gruppenmarge Summary</strong> und <strong>Gruppenmarge Details</strong> — gleiche Berechnung wie das Dashboard, damit Finance alles in einer Datei gegenprüfen kann.</td></tr>
-                    <tr><td>Nachweis-Excel <code>Finance_Dashboard_Nachweis_*.xlsx</code></td><td>Formelbasierte Summaries (<code>SUMIFS</code>/<code>COUNTIFS</code>) und Detailblätter inkl. Gruppenmarge für die Excel-Gegenprobe.</td></tr>
+                    <tr><td>@T("Management Analyse > Experten > Gruppenmarge", "Management Analyse > Experts > Group margin")</td><td>@T("Umsatz, bekannte Kostenbasis, Marge und offene Zeilen je Land, Sparte und Detailzeile.", "Revenue, known cost basis, margin and open rows per country, division and detail row.")</td></tr>
+                    <tr><td>@T("Management Analyse > Experten > Finance Prüfbuch", "Management Analyse > Experts > Finance audit book")</td><td>@T("Zeilenweise Prüfsicht: Originalbetrag, CHF-Kurs, Lieferant, Standardkosten, Kostenbasis, Marge, Prüfstatus. Eigener Excel-Export mit den Blättern", "Row-by-row review view: original amount, CHF rate, supplier, standard costs, cost basis, margin, review status. Separate Excel export with the sheets") <em>Finance Prüfbuch</em> @T("und", "and") <em>@T("Gruppenmarge Detail", "Group margin detail")</em>.</td></tr>
+                    <tr><td>@T("Zentrale Datei", "Consolidated file") <code>Sales_All_&lt;Datum&gt;.xlsx</code></td><td>@T("Enthält zusätzlich die Blätter", "Additionally contains the sheets") <strong>@T("Gruppenmarge Summary", "Group margin Summary")</strong> @T("und", "and") <strong>@T("Gruppenmarge Details", "Group margin Details")</strong> @T("— gleiche Berechnung wie das Dashboard, damit Finance alles in einer Datei gegenprüfen kann.", "— same calculation as the dashboard, so that finance can cross-check everything in one file.")</td></tr>
+                    <tr><td>@T("Nachweis-Excel", "Evidence Excel") <code>Finance_Dashboard_Nachweis_*.xlsx</code></td><td>@T("Formelbasierte Summaries", "Formula-based summaries") (<code>SUMIFS</code>/<code>COUNTIFS</code>) @T("und Detailblätter inkl. Gruppenmarge für die Excel-Gegenprobe.", "and detail sheets incl. group margin for the Excel cross-check.")</td></tr>
                 </tbody>
             </MudSimpleTable>
             <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mt-3">
-                Dashboard und zentrales Excel rechnen bewusst mit derselben Logik. Weicht eine Zahl ab, ist die erste Frage immer:
-                Wurde nach dem letzten Standortexport die zentrale Datei neu erzeugt?
+                @T("Dashboard und zentrales Excel rechnen bewusst mit derselben Logik. Weicht eine Zahl ab, ist die erste Frage immer: Wurde nach dem letzten Standortexport die zentrale Datei neu erzeugt?", "The dashboard and the central Excel deliberately calculate with the same logic. If a figure deviates, the first question is always: was the central file recreated after the last location export?")
             </MudAlert>
         </TrainingSection>
 
-        <TrainingSection Title="Fachlicher Hintergrund: Deckungsbeitrag (Input Finance/Andreas)">
-            <p>Einordnung aus Finance-Sicht: Interessant ist der <strong>Deckungsbeitrag im zweiten Schritt</strong> — was bleibt nach Abzug
-                aller <em>variablen</em> Kosten? Die Trennung fix/variabel ist entscheidend: Fixkosten bleiben bestehen bzw. werden bei
-                Wegfall eines Artikels auf andere Produkte umgelegt, variable Kosten entfallen tatsächlich. Positiv: Die in SAP gefundene
-                Kostenstruktur enthält Fix- und Variabelanteile getrennt (bis hin zum Planpreis fix/variabel).</p>
+        <TrainingSection Title="@T("Fachlicher Hintergrund: Deckungsbeitrag (Input Finance/Andreas)", "Business background: contribution margin (input from Finance/Andreas)")">
+            <p>@T("Einordnung aus Finance-Sicht: Interessant ist der", "Classification from a finance perspective: of interest is the") <strong>@T("Deckungsbeitrag im zweiten Schritt", "contribution margin in the second step")</strong> @T("— was bleibt nach Abzug aller", "— what remains after deducting all") <em>@T("variablen", "variable")</em> @T("Kosten? Die Trennung fix/variabel ist entscheidend: Fixkosten bleiben bestehen bzw. werden bei Wegfall eines Artikels auf andere Produkte umgelegt, variable Kosten entfallen tatsächlich. Positiv: Die in SAP gefundene Kostenstruktur enthält Fix- und Variabelanteile getrennt (bis hin zum Planpreis fix/variabel).", "costs? The split between fixed and variable is decisive: fixed costs remain or are allocated to other products when an item is discontinued, whereas variable costs actually disappear. Positive: the cost structure found in SAP contains fixed and variable portions separately (down to the planned price fixed/variable).")</p>
             <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mb-3">
-                <strong>Stand heute:</strong> Die App ist dafür <strong>vorbereitet</strong>: Der Gruppenmarge-Reiter und das zentrale
-                Excel (Blätter <em>Gruppenmarge Details/Summary</em>) haben zusätzliche DB-Spalten (Variable Kosten, Deckungsbeitrag,
-                DB %). Sie bleiben <strong>leer</strong>, solange die Quellsysteme den fix/variabel-Split nicht liefern — es wird
-                nichts geschätzt. Die bestehende „Marge" bleibt unverändert eine Bruttomarge auf Basis der vollen Standardkosten.
+                <strong>@T("Stand heute:", "Status today:")</strong> @T("Die App ist dafür", "The app is") <strong>@T("vorbereitet", "prepared")</strong>: @T("Der Gruppenmarge-Reiter und das zentrale Excel (Blätter", "The group margin tab and the central Excel (sheets") <em>@T("Gruppenmarge Details/Summary", "Group margin Details/Summary")</em>) @T("haben zusätzliche DB-Spalten (Variable Kosten, Deckungsbeitrag, DB %). Sie bleiben", "have additional CM columns (variable costs, contribution margin, CM %). They remain") <strong>@T("leer", "empty")</strong>, @T("solange die Quellsysteme den fix/variabel-Split nicht liefern — es wird nichts geschätzt. Die bestehende „Marge“ bleibt unverändert eine Bruttomarge auf Basis der vollen Standardkosten.", "as long as the source systems do not deliver the fixed/variable split — nothing is estimated. The existing “margin” remains unchanged a gross margin based on the full standard costs.")
             </MudAlert>
             <ul>
-                <li><strong>Was fehlt noch:</strong> Die Quellsysteme müssen den Variabelanteil liefern (neue Felder <code>StandardCostVariable</code>/<code>StandardCostFixed</code>; bei CH/AT wäre das eine SAP-Erweiterung analog WAVWR/STPRS, z. B. aus der Plankalkulation). Sobald eine Zeile den Split hat, erscheinen DB und DB % automatisch — je Zeile, je Land und in der Summe.</li>
-                <li>DB-Regeln entsprechen der Marge: Vorzeichen folgt dem Umsatz bei Gutschriften; abweichende Kostenwährung folgt dem Mask/Convert-Schalter; Summen werden nur über Zeilen mit Split gebildet (Anzahl wird ausgewiesen).</li>
-                <li>Bis der Split geliefert wird, gilt: Aussagen über „was entfällt, wenn ein Artikel wegfällt" sind mit der Bruttomarge nur eingeschränkt möglich, weil der Fixkostenanteil mit abgezogen wird.</li>
-                <li>Datenquelle, Freigabe und Interpretation liegen bei Finance/Andreas.</li>
+                <li><strong>@T("Was fehlt noch:", "What is still missing:")</strong> @T("Die Quellsysteme müssen den Variabelanteil liefern (neue Felder", "The source systems must deliver the variable portion (new fields") <code>StandardCostVariable</code>/<code>StandardCostFixed</code>; @T("bei CH/AT wäre das eine SAP-Erweiterung analog WAVWR/STPRS, z. B. aus der Plankalkulation). Sobald eine Zeile den Split hat, erscheinen DB und DB % automatisch — je Zeile, je Land und in der Summe.", "for CH/AT this would be an SAP enhancement analogous to WAVWR/STPRS, e.g. from the planned costing). As soon as a row has the split, CM and CM % appear automatically — per row, per country and in the total.")</li>
+                <li>@T("DB-Regeln entsprechen der Marge: Vorzeichen folgt dem Umsatz bei Gutschriften; abweichende Kostenwährung folgt dem Mask/Convert-Schalter; Summen werden nur über Zeilen mit Split gebildet (Anzahl wird ausgewiesen).", "CM rules correspond to the margin: the sign follows the revenue for credit notes; a deviating cost currency follows the Mask/Convert switch; totals are formed only over rows with a split (the count is shown).")</li>
+                <li>@T("Bis der Split geliefert wird, gilt: Aussagen über „was entfällt, wenn ein Artikel wegfällt“ sind mit der Bruttomarge nur eingeschränkt möglich, weil der Fixkostenanteil mit abgezogen wird.", "Until the split is delivered: statements about “what is eliminated when an item is discontinued” are only possible to a limited extent with the gross margin, because the fixed cost portion is deducted as well.")</li>
+                <li>@T("Datenquelle, Freigabe und Interpretation liegen bei Finance/Andreas.", "Data source, approval and interpretation lie with Finance/Andreas.")</li>
             </ul>
         </TrainingSection>
     </MudTabPanel>
 
-    <MudTabPanel Text="Fehler & Freigabe">
-        <TrainingSection Title="15. Typische Fehler und Massnahmen">
+    <MudTabPanel Text="@T("Fehler & Freigabe", "Errors & approval")">
+        <TrainingSection Title="@T("15. Typische Fehler und Massnahmen", "15. Typical errors and measures")">
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Fehler</th><th>Ursache</th><th>Massnahme</th></tr></thead>
+                <thead><tr><th>@T("Fehler", "Error")</th><th>@T("Ursache", "Cause")</th><th>@T("Massnahme", "Mitigation")</th></tr></thead>
                 <tbody>
-                    <tr><td>Zentrale Datei konnte nicht erzeugt werden</td><td>Excel/SharePoint-Datei gesperrt oder Uploadfehler</td><td>Datei schliessen, Logs prüfen, ggf. Zeitstempeldatei verwenden</td></tr>
-                    <tr><td>Land fehlt in Summary</td><td>Standort nicht exportiert oder keine Finance Include Zeilen</td><td>Standortexport und Finance-Regeln prüfen</td></tr>
-                    <tr><td>Summe passt nicht zum Soll</td><td>falsche Datei, falsches Jahr, Länderregel offen</td><td>Finance Details aggregieren und Länderlogik prüfen</td></tr>
-                    <tr><td>Zu wenige Zeilen nach Import</td><td>Delta statt Vollfile verwendet</td><td>bei ES/DE vollständige Datei neu liefern lassen</td></tr>
-                    <tr><td>Keine Verbindung zur Quelle</td><td>Credentials, Netzwerk, HANA/SAP nicht erreichbar</td><td>Settings und Logs prüfen</td></tr>
+                    <tr><td>@T("Zentrale Datei konnte nicht erzeugt werden", "Central file could not be created")</td><td>@T("Excel/SharePoint-Datei gesperrt oder Uploadfehler", "Excel/SharePoint file locked or upload error")</td><td>@T("Datei schliessen, Logs prüfen, ggf. Zeitstempeldatei verwenden", "Close the file, check the logs, use a timestamped file if necessary")</td></tr>
+                    <tr><td>@T("Land fehlt in Summary", "Country missing in Summary")</td><td>@T("Standort nicht exportiert oder keine Finance Include Zeilen", "Location not exported or no Finance Include rows")</td><td>@T("Standortexport und Finance-Regeln prüfen", "Check the location export and finance rules")</td></tr>
+                    <tr><td>@T("Summe passt nicht zum Soll", "Total does not match the target")</td><td>@T("falsche Datei, falsches Jahr, Länderregel offen", "wrong file, wrong year, country rule open")</td><td>@T("Finance Details aggregieren und Länderlogik prüfen", "Aggregate Finance Details and check the country logic")</td></tr>
+                    <tr><td>@T("Zu wenige Zeilen nach Import", "Too few rows after import")</td><td>@T("Delta statt Vollfile verwendet", "Delta used instead of a full file")</td><td>@T("bei ES/DE vollständige Datei neu liefern lassen", "for ES/DE, have the complete file delivered again")</td></tr>
+                    <tr><td>@T("Keine Verbindung zur Quelle", "No connection to the source")</td><td>@T("Credentials, Netzwerk, HANA/SAP nicht erreichbar", "Credentials, network, HANA/SAP not reachable")</td><td>@T("Settings und Logs prüfen", "Check settings and logs")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>
 
-        <TrainingSection Title="16. Freigabe-Checkliste">
+        <TrainingSection Title="@T("16. Freigabe-Checkliste", "16. Approval checklist")">
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Nr.</th><th>Prüfpunkt</th><th>OK</th></tr></thead>
+                <thead><tr><th>@T("Nr.", "No.")</th><th>@T("Prüfpunkt", "Check item")</th><th>OK</th></tr></thead>
                 <tbody>
-                    <tr><td>1</td><td>Alle relevanten Standorte wurden nach letzter Dateiänderung exportiert</td><td></td></tr>
-                    <tr><td>2</td><td>Zentrale Excel wurde danach neu erzeugt</td><td></td></tr>
-                    <tr><td>3</td><td>Finance Summary stimmt aggregiert mit Finance Details überein</td><td></td></tr>
-                    <tr><td>4</td><td>Soll/Ist Vergleich enthält keine unerwarteten Abweichungen</td><td></td></tr>
-                    <tr><td>5</td><td>ES und DE wurden als Vollfile geliefert</td><td></td></tr>
-                    <tr><td>6</td><td>Offene Länder- oder Regelentscheidungen sind dokumentiert</td><td></td></tr>
-                    <tr><td>7</td><td>SharePoint/Excel-Datei ist nicht mehr gesperrt</td><td></td></tr>
+                    <tr><td>1</td><td>@T("Alle relevanten Standorte wurden nach letzter Dateiänderung exportiert", "All relevant locations were exported after the last file change")</td><td></td></tr>
+                    <tr><td>2</td><td>@T("Zentrale Excel wurde danach neu erzeugt", "The central Excel was recreated afterwards")</td><td></td></tr>
+                    <tr><td>3</td><td>@T("Finance Summary stimmt aggregiert mit Finance Details überein", "Finance Summary matches Finance Details when aggregated")</td><td></td></tr>
+                    <tr><td>4</td><td>@T("Soll/Ist Vergleich enthält keine unerwarteten Abweichungen", "The target/actual comparison contains no unexpected deviations")</td><td></td></tr>
+                    <tr><td>5</td><td>@T("ES und DE wurden als Vollfile geliefert", "ES and DE were delivered as a full file")</td><td></td></tr>
+                    <tr><td>6</td><td>@T("Offene Länder- oder Regelentscheidungen sind dokumentiert", "Open country or rule decisions are documented")</td><td></td></tr>
+                    <tr><td>7</td><td>@T("SharePoint/Excel-Datei ist nicht mehr gesperrt", "The SharePoint/Excel file is no longer locked")</td><td></td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>

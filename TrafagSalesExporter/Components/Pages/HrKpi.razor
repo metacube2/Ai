@@ -151,7 +151,7 @@ else
                 <MudSelect T="string" @bind-Value="_fluktuationFilter" Label="@T("Fluktuation", "Turnover")" Dense>
                     @foreach (var option in _fluktuationOptions)
                     {
-                        <MudSelectItem Value="@option.Key">@option.Label</MudSelectItem>
+                        <MudSelectItem Value="@option.Key">@T(option.Label, option.Label)</MudSelectItem>
                     }
                 </MudSelect>
             </MudItem>

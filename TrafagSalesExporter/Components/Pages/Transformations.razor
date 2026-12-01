@@ -62,7 +62,7 @@
             <MudTd>
                 @if (IsRecordScope(context))
                 {
-                    <MudChip T="string" Color="Color.Default" Variant="Variant.Outlined" Size="Size.Small" Text="Record-Regel" />
+                    <MudChip T="string" Color="Color.Default" Variant="Variant.Outlined" Size="Size.Small" Text="@T("Record-Regel", "Record rule")" />
                 }
                 else
                 {
@@ -94,13 +94,13 @@
                            HelperText="@GetTypeHelperText(context)">
                     @foreach (var type in availableTypes)
                     {
-                        <MudSelectItem Value="@type.Key">@(IsRecordScope(context) ? $"Klasse: {type.Key}" : type.Key)</MudSelectItem>
+                        <MudSelectItem Value="@type.Key">@(IsRecordScope(context) ? T("Klasse:", "Class:") + " " + type.Key : type.Key)</MudSelectItem>
                     }
                 </MudSelect>
                 @if (IsRecordScope(context))
                 {
                     <MudText Typo="Typo.caption" Class="mt-1">
-                        Hier waehlt man die registrierte C#-Strategie.
+                        @T("Hier waehlt man die registrierte C#-Strategie.", "Here you select the registered C# strategy.")
                     </MudText>
                 }
             </MudTd>
@@ -145,7 +145,7 @@
                 <MudText Typo="Typo.body2">@_selectedCatalogItem.Description</MudText>
                 <MudText Typo="Typo.caption">@T("Klasse:", "Class:") @_selectedCatalogItem.TypeName</MudText>
                 <MudText Typo="Typo.caption">
-                    Datei:
+                    @T("Datei:", "File:")
                     <MudLink Href="@GetSourceViewerUrl(_selectedCatalogItem.SourceFile, _selectedCatalogItem.TypeName)" Target="_blank">
                         @_selectedCatalogItem.SourceFile
                     </MudLink>

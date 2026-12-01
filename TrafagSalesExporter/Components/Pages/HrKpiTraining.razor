@@ -6,27 +6,26 @@
 
 <MudText Typo="Typo.h4" Class="mb-2">@T("HR KPI Schulung", "HR KPI training")</MudText>
 <MudText Typo="Typo.body1" Class="mb-4 training-lead">
-    Ausführliche Anwenderunterlage für HR-Keyuser, HR-Leitung und Stellvertretungen. Die Seite erklärt nicht nur die Bedienung,
-    sondern auch die Reihenfolge, die Prüfpflichten und die fachliche Interpretation der wichtigsten Kennzahlen.
+    @T("Ausführliche Anwenderunterlage für HR-Keyuser, HR-Leitung und Stellvertretungen. Die Seite erklärt nicht nur die Bedienung, sondern auch die Reihenfolge, die Prüfpflichten und die fachliche Interpretation der wichtigsten Kennzahlen.", "Detailed user guide for HR key users, HR management and deputies. The page explains not only how to operate the cockpit, but also the sequence of steps, the checks required and the business interpretation of the most important KPIs.")
 </MudText>
 
 <MudPaper Class="pa-4 mb-4" Elevation="1">
     <MudGrid>
         <MudItem xs="12" md="7">
-            <img class="training-hero-image" src="training/hr_kpi_cockpit_preview.png" alt="HR KPI Cockpit Vorschau" />
+            <img class="training-hero-image" src="training/hr_kpi_cockpit_preview.png" alt="@T("HR KPI Cockpit Vorschau", "HR KPI cockpit preview")" />
         </MudItem>
         <MudItem xs="12" md="5">
             <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mb-3">
-                Diese Schulung ist als Arbeitsanleitung gedacht: erst Datenstatus prüfen, dann filtern, danach Kennzahlen interpretieren.
+                @T("Diese Schulung ist als Arbeitsanleitung gedacht: erst Datenstatus prüfen, dann filtern, danach Kennzahlen interpretieren.", "This training is meant as a working guide: first check the data status, then filter, then interpret the KPIs.")
             </MudAlert>
             <MudSimpleTable Dense Hover>
                 <thead>
-                    <tr><th>Rolle</th><th>Schwerpunkt</th></tr>
+                    <tr><th>@T("Rolle", "Role")</th><th>@T("Schwerpunkt", "Focus")</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td>HR Keyuser</td><td>Daten bereitstellen, Plausibilität prüfen, Monatsauswertung erstellen</td></tr>
-                    <tr><td>HR Leitung</td><td>Kennzahlen bewerten, Managementsicht freigeben, Massnahmen ableiten</td></tr>
-                    <tr><td>IT/Admin</td><td>Zugriff, Pfad, Konfiguration und technische Fehler klären</td></tr>
+                    <tr><td>@T("HR Keyuser", "HR key user")</td><td>@T("Daten bereitstellen, Plausibilität prüfen, Monatsauswertung erstellen", "Provide data, check plausibility, prepare the monthly report")</td></tr>
+                    <tr><td>@T("HR Leitung", "HR management")</td><td>@T("Kennzahlen bewerten, Managementsicht freigeben, Massnahmen ableiten", "Assess KPIs, approve the management view, derive measures")</td></tr>
+                    <tr><td>IT/Admin</td><td>@T("Zugriff, Pfad, Konfiguration und technische Fehler klären", "Clarify access, path, configuration and technical errors")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </MudItem>
@@ -34,137 +33,130 @@
 </MudPaper>
 
 <MudTabs Rounded Border>
-    <MudTabPanel Text="Überblick">
-        <TrainingSection Title="1. Zweck und Grundprinzip">
-            <p>Das HR KPI Cockpit bündelt operative HR-Auswertungen in einer geschützten Oberfläche. Es ersetzt keine fachliche Freigabe,
-                sondern liefert eine nachvollziehbare Sicht auf Headcount, Fluktuation, Absenzen, GLZ, Restferien und Datenqualität.</p>
-            <p>Die wichtigste Regel lautet: Eine Kennzahl ist nur so belastbar wie die Quelldateien, Filter und fachlichen Ausschlüsse,
-                die zu ihrer Berechnung verwendet wurden. Deshalb beginnt jede Auswertung mit dem Datenstatus.</p>
+    <MudTabPanel Text="@T("Überblick", "Overview")">
+        <TrainingSection Title="@T("1. Zweck und Grundprinzip", "1. Purpose and basic principle")">
+            <p>@T("Das HR KPI Cockpit bündelt operative HR-Auswertungen in einer geschützten Oberfläche. Es ersetzt keine fachliche Freigabe, sondern liefert eine nachvollziehbare Sicht auf Headcount, Fluktuation, Absenzen, GLZ, Restferien und Datenqualität.", "The HR KPI cockpit bundles operational HR reports in a protected interface. It does not replace a business approval, but provides a traceable view of headcount, turnover, absences, flextime balance, remaining vacation and data quality.")</p>
+            <p>@T("Die wichtigste Regel lautet: Eine Kennzahl ist nur so belastbar wie die Quelldateien, Filter und fachlichen Ausschlüsse, die zu ihrer Berechnung verwendet wurden. Deshalb beginnt jede Auswertung mit dem Datenstatus.", "The most important rule: a KPI is only as reliable as the source files, filters and business exclusions used to calculate it. That is why every analysis starts with the data status.")</p>
             <ul>
-                <li>Vor jeder Weitergabe den Reiter <strong>Datenstatus</strong> öffnen.</li>
-                <li>Rote Datenqualitätsmeldungen zuerst klären.</li>
-                <li>Filter und Zeitraum in Bericht oder E-Mail nennen.</li>
-                <li>Für Managementberichte personenbezogene Detailtabellen vermeiden.</li>
+                <li>@T("Vor jeder Weitergabe den Reiter", "Before sharing anything, open the") <strong>@T("Datenstatus", "Data status")</strong> @T("öffnen.", "tab.")</li>
+                <li>@T("Rote Datenqualitätsmeldungen zuerst klären.", "Resolve red data quality messages first.")</li>
+                <li>@T("Filter und Zeitraum in Bericht oder E-Mail nennen.", "State the filters and period in the report or e-mail.")</li>
+                <li>@T("Für Managementberichte personenbezogene Detailtabellen vermeiden.", "Avoid person-level detail tables in management reports.")</li>
             </ul>
         </TrainingSection>
 
-        <TrainingSection Title="2. Bedienreihenfolge">
+        <TrainingSection Title="@T("2. Bedienreihenfolge", "2. Operating sequence")">
             <div class="training-flow">
-                <div><span>1</span><strong>Dateien exportieren</strong><small>Rexx/SAP-Quellen aktualisieren</small></div>
-                <div><span>2</span><strong>Datenordner prüfen</strong><small>Pfad und Dateistand kontrollieren</small></div>
-                <div><span>3</span><strong>Laden</strong><small>Cockpit neu aufbauen</small></div>
-                <div><span>4</span><strong>Datenqualität</strong><small>Warnungen und Fehler lesen</small></div>
-                <div><span>5</span><strong>KPI freigeben</strong><small>Interpretieren und dokumentieren</small></div>
+                <div><span>1</span><strong>@T("Dateien exportieren", "Export files")</strong><small>@T("Rexx/SAP-Quellen aktualisieren", "Update Rexx/SAP sources")</small></div>
+                <div><span>2</span><strong>@T("Datenordner prüfen", "Check data folder")</strong><small>@T("Pfad und Dateistand kontrollieren", "Verify path and file date")</small></div>
+                <div><span>3</span><strong>@T("Laden", "Load")</strong><small>@T("Cockpit neu aufbauen", "Rebuild the cockpit")</small></div>
+                <div><span>4</span><strong>@T("Datenqualität", "Data quality")</strong><small>@T("Warnungen und Fehler lesen", "Read warnings and errors")</small></div>
+                <div><span>5</span><strong>@T("KPI freigeben", "Approve KPIs")</strong><small>@T("Interpretieren und dokumentieren", "Interpret and document")</small></div>
             </div>
-            <p>Diese Reihenfolge verhindert, dass alte Dateien, leere Filter oder unvollständige Exporte als Managementzahlen verwendet werden.</p>
+            <p>@T("Diese Reihenfolge verhindert, dass alte Dateien, leere Filter oder unvollständige Exporte als Managementzahlen verwendet werden.", "This sequence prevents old files, empty filters or incomplete exports from being used as management figures.")</p>
         </TrainingSection>
 
-        <TrainingSection Title="3. Datenquellen und Dateistatus">
+        <TrainingSection Title="@T("3. Datenquellen und Dateistatus", "3. Data sources and file status")">
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Datei</th><th>Inhalt</th><th>Prüfung</th></tr></thead>
+                <thead><tr><th>@T("Datei", "File")</th><th>@T("Inhalt", "Content")</th><th>@T("Prüfung", "Check")</th></tr></thead>
                 <tbody>
-                    <tr><td>Hrcockpitgesamtdashboard.xlsx (seit 04.11.2026)</td><td>Rexx-Abfrage #775: eine Zeile je Person mit Stamm, Status, Austritt, Saldo, Ferien, Sollzeit und den Summen Krankheit, Unfall, Ferien, Kompensation, Militär vom 01.01. bis zum Exporttag; ersetzt die vier Rexx-Dateien darunter</td><td>Mit Zeitraum 01.01. bis heute exportieren; Hinweis im Cockpit, wenn älter als 7 Tage</td></tr>
-                    <tr><td>Hr-cockpit-absenzen-je-fall.xlsx (seit 04.11.2026)</td><td>Rexx-Antragsliste #777: jede Abwesenheit mit Von, Bis, Art, Status und Sollzeit; ergänzt die SAP-Fälle mit Datum für Krankheitskalender, Fit &amp; Wohl und Ferien am Stück</td><td>Ohne Datumsfilter exportieren; Hinweis im Cockpit nennt die Zahl der ergänzten Fälle</td></tr>
-                    <tr><td>Saldiperstichdatum.xlsx</td><td>Aktive Mitarbeitende, Saldi, Ferien, Organisation, Kostenstelle</td><td>Zeilenanzahl, Alter, Organisationsabdeckung</td></tr>
-                    <tr><td>Exportkommengehen.xlsx</td><td>Arbeitszeitmodell, Sollzeit, Geburtsdatum</td><td>FTE-/Sollzeit-Fallback prüfen</td></tr>
-                    <tr><td>HR_KPI_Export.xlsx</td><td>SAP-HR-Felder, Beschäftigungsgrad, Geschlecht, BU/NBU (laufender Monat), Planstelle</td><td>Join auf Personalnummer plausibilisieren</td></tr>
-                    <tr><td>Abwesenheitinstunden.xlsx</td><td>Krankheit kurz/lang, Unfall, Stundenwerte</td><td>Stunden-zu-Tage-Logik und Zeitraum prüfen</td></tr>
-                    <tr><td>Personalausgeschieden.xlsx</td><td>Austritte, Austrittsart, Austrittsdatum</td><td>Austrittsarten und Ausschlüsse kontrollieren</td></tr>
+                    <tr><td>@T("Hrcockpitgesamtdashboard.xlsx (seit 04.11.2026)", "Hrcockpitgesamtdashboard.xlsx (since 04.11.2026)")</td><td>@T("Rexx-Abfrage #775: eine Zeile je Person mit Stamm, Status, Austritt, Saldo, Ferien, Sollzeit und den Summen Krankheit, Unfall, Ferien, Kompensation, Militär vom 01.01. bis zum Exporttag; ersetzt die vier Rexx-Dateien darunter", "Rexx query #775: one row per person with master data, status, exit, balance, vacation, target time and the totals for illness, accident, vacation, compensation and military service from 01.01. to the export day; replaces the four Rexx files below")</td><td>@T("Mit Zeitraum 01.01. bis heute exportieren; Hinweis im Cockpit, wenn älter als 7 Tage", "Export with the period 01.01. to today; the cockpit shows a notice if older than 7 days")</td></tr>
+                    <tr><td>@T("Hr-cockpit-absenzen-je-fall.xlsx (seit 04.11.2026)", "Hr-cockpit-absenzen-je-fall.xlsx (since 04.11.2026)")</td><td>@T("Rexx-Antragsliste #777: jede Abwesenheit mit Von, Bis, Art, Status und Sollzeit; ergänzt die SAP-Fälle mit Datum für Krankheitskalender, Fit & Wohl und Ferien am Stück", "Rexx request list #777: every absence with from, to, type, status and target time; supplements the SAP cases with dates for the sickness calendar, Fit & Wohl and consecutive vacation")</td><td>@T("Ohne Datumsfilter exportieren; Hinweis im Cockpit nennt die Zahl der ergänzten Fälle", "Export without a date filter; the notice in the cockpit states the number of supplemented cases")</td></tr>
+                    <tr><td>Saldiperstichdatum.xlsx</td><td>@T("Aktive Mitarbeitende, Saldi, Ferien, Organisation, Kostenstelle", "Active employees, balances, vacation, organization, cost center")</td><td>@T("Zeilenanzahl, Alter, Organisationsabdeckung", "Row count, age, organization coverage")</td></tr>
+                    <tr><td>Exportkommengehen.xlsx</td><td>@T("Arbeitszeitmodell, Sollzeit, Geburtsdatum", "Working time model, target time, date of birth")</td><td>@T("FTE-/Sollzeit-Fallback prüfen", "Check FTE/target time fallback")</td></tr>
+                    <tr><td>HR_KPI_Export.xlsx</td><td>@T("SAP-HR-Felder, Beschäftigungsgrad, Geschlecht, BU/NBU (laufender Monat), Planstelle", "SAP HR fields, employment rate, gender, occupational/non-occupational accidents (current month), position")</td><td>@T("Join auf Personalnummer plausibilisieren", "Check the join on personnel number for plausibility")</td></tr>
+                    <tr><td>Abwesenheitinstunden.xlsx</td><td>@T("Krankheit kurz/lang, Unfall, Stundenwerte", "Short/long illness, accident, hour values")</td><td>@T("Stunden-zu-Tage-Logik und Zeitraum prüfen", "Check hours-to-days logic and period")</td></tr>
+                    <tr><td>Personalausgeschieden.xlsx</td><td>@T("Austritte, Austrittsart, Austrittsdatum", "Exits, exit type, exit date")</td><td>@T("Austrittsarten und Ausschlüsse kontrollieren", "Check exit types and exclusions")</td></tr>
                 </tbody>
             </MudSimpleTable>
             <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mt-3">
-                PDF-Dateien sind für diese Auswertung ungeeignet. Die Dateien müssen als strukturierte Excel-Dateien vorliegen.
+                @T("PDF-Dateien sind für diese Auswertung ungeeignet. Die Dateien müssen als strukturierte Excel-Dateien vorliegen.", "PDF files are not suitable for this analysis. The files must be available as structured Excel files.")
             </MudAlert>
         </TrainingSection>
     </MudTabPanel>
 
-    <MudTabPanel Text="Auswertung">
-        <TrainingSection Title="4. Filter richtig verwenden">
-            <p>Filter sind fachliche Eingriffe in die Sicht. Deshalb muss bei jeder Auswertung klar sein, ob ein Filter nur aktive Mitarbeitende,
-                Austritte oder beide Datenbereiche betrifft.</p>
+    <MudTabPanel Text="@T("Auswertung", "Analysis")">
+        <TrainingSection Title="@T("4. Filter richtig verwenden", "4. Using filters correctly")">
+            <p>@T("Filter sind fachliche Eingriffe in die Sicht. Deshalb muss bei jeder Auswertung klar sein, ob ein Filter nur aktive Mitarbeitende, Austritte oder beide Datenbereiche betrifft.", "Filters are business interventions in the view. It must therefore be clear for every analysis whether a filter affects only active employees, exits or both data areas.")</p>
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Filter</th><th>Wirkung</th><th>Hinweis</th></tr></thead>
+                <thead><tr><th>@T("Filter", "Filter")</th><th>@T("Wirkung", "Effect")</th><th>@T("Hinweis", "Note")</th></tr></thead>
                 <tbody>
-                    <tr><td>Austrittsjahr</td><td>grenzt Austritte nach Jahr ein</td><td>Leer bedeutet alle verfügbaren Jahre</td></tr>
-                    <tr><td>Von/Bis Austritt</td><td>hat Vorrang vor Austrittsjahr</td><td>Für Quartals- und Sonderauswertungen verwenden</td></tr>
-                    <tr><td>Organisation</td><td>wirkt auf aktive Mitarbeitende und passende Austrittsdaten</td><td>Leere Organisationen sind Datenqualitätsthema</td></tr>
-                    <tr><td>Kostenstelle</td><td>wirkt stabil auf aktive Mitarbeitende</td><td>Nicht jede Austrittsquelle enthält Kostenstellen sauber</td></tr>
-                    <tr><td>GLZ/Restferien Ampel</td><td>fokussiert operative Prüffälle</td><td>Nicht als Fluktuationsfilter interpretieren</td></tr>
-                    <tr><td>Managementsicht</td><td>reduziert personenbezogene Details</td><td>Für Weitergabe und Ausdruck bevorzugen</td></tr>
+                    <tr><td>@T("Austrittsjahr", "Exit year")</td><td>@T("grenzt Austritte nach Jahr ein", "limits exits by year")</td><td>@T("Leer bedeutet alle verfügbaren Jahre", "Empty means all available years")</td></tr>
+                    <tr><td>@T("Von/Bis Austritt", "Exit from/to")</td><td>@T("hat Vorrang vor Austrittsjahr", "takes precedence over exit year")</td><td>@T("Für Quartals- und Sonderauswertungen verwenden", "Use for quarterly and special analyses")</td></tr>
+                    <tr><td>@T("Organisation", "Organization")</td><td>@T("wirkt auf aktive Mitarbeitende und passende Austrittsdaten", "applies to active employees and matching exit data")</td><td>@T("Leere Organisationen sind Datenqualitätsthema", "Empty organizations are a data quality issue")</td></tr>
+                    <tr><td>@T("Kostenstelle", "Cost center")</td><td>@T("wirkt stabil auf aktive Mitarbeitende", "applies reliably to active employees")</td><td>@T("Nicht jede Austrittsquelle enthält Kostenstellen sauber", "Not every exit source contains cost centers cleanly")</td></tr>
+                    <tr><td>@T("GLZ/Restferien Ampel", "Flextime/remaining vacation traffic light")</td><td>@T("fokussiert operative Prüffälle", "focuses on operational review cases")</td><td>@T("Nicht als Fluktuationsfilter interpretieren", "Do not interpret as a turnover filter")</td></tr>
+                    <tr><td>@T("Managementsicht", "Management view")</td><td>@T("reduziert personenbezogene Details", "reduces person-level details")</td><td>@T("Für Weitergabe und Ausdruck bevorzugen", "Prefer for sharing and printing")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>
 
-        <TrainingSection Title="5. Headcount und Mitarbeitende">
-            <p>Headcount ist die Basis fast aller HR-Kennzahlen. Sprünge gegenüber Vormonat oder Vorjahr müssen erklärbar sein,
-                zum Beispiel durch Eintritte, Austritte, Organisationswechsel oder geänderte Quelldateien.</p>
+        <TrainingSection Title="@T("5. Headcount und Mitarbeitende", "5. Headcount and employees")">
+            <p>@T("Headcount ist die Basis fast aller HR-Kennzahlen. Sprünge gegenüber Vormonat oder Vorjahr müssen erklärbar sein, zum Beispiel durch Eintritte, Austritte, Organisationswechsel oder geänderte Quelldateien.", "Headcount is the basis of almost all HR KPIs. Changes compared with the previous month or year must be explainable, for example by hires, exits, organizational changes or modified source files.")</p>
             <ul>
-                <li>Headcount nach Organisation zählt eindeutige Personalnummern.</li>
-                <li>Leere Personalnummern werden nicht als verlässlicher Distinct-Headcount verwendet.</li>
-                <li>FTE kann aus SAP-Beschäftigungsgrad oder aus Arbeitszeitmodell/Sollzeit abgeleitet werden.</li>
-                <li>Bei unerwarteten Sprüngen zuerst Datenstatus und Join-Hinweise prüfen.</li>
+                <li>@T("Headcount nach Organisation zählt eindeutige Personalnummern.", "Headcount by organization counts unique personnel numbers.")</li>
+                <li>@T("Leere Personalnummern werden nicht als verlässlicher Distinct-Headcount verwendet.", "Empty personnel numbers are not used as a reliable distinct headcount.")</li>
+                <li>@T("FTE kann aus SAP-Beschäftigungsgrad oder aus Arbeitszeitmodell/Sollzeit abgeleitet werden.", "FTE can be derived from the SAP employment rate or from the working time model/target time.")</li>
+                <li>@T("Bei unerwarteten Sprüngen zuerst Datenstatus und Join-Hinweise prüfen.", "In case of unexpected jumps, first check the data status and join notices.")</li>
             </ul>
         </TrainingSection>
 
-        <TrainingSection Title="6. Fluktuation fachlich lesen">
-            <p>Die Fluktuation wird aus ausgeschiedenen Personen berechnet. Relevant sind vor allem Arbeitnehmerkündigungen.
-                Praktikanten, befristete Verträge, Pensionierungen und Arbeitgeberkündigungen werden für die relevante Fluktuation ausgeschlossen.</p>
+        <TrainingSection Title="@T("6. Fluktuation fachlich lesen", "6. Reading turnover correctly")">
+            <p>@T("Die Fluktuation wird aus ausgeschiedenen Personen berechnet. Relevant sind vor allem Arbeitnehmerkündigungen. Praktikanten, befristete Verträge, Pensionierungen und Arbeitgeberkündigungen werden für die relevante Fluktuation ausgeschlossen.", "Turnover is calculated from people who have left. Resignations by employees are the main relevant case. Interns, fixed-term contracts, retirements and terminations by the employer are excluded from the relevant turnover.")</p>
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Kennzahl</th><th>Berechnung</th><th>Interpretation</th></tr></thead>
+                <thead><tr><th>@T("Kennzahl", "KPI")</th><th>@T("Berechnung", "Calculation")</th><th>@T("Interpretation", "Interpretation")</th></tr></thead>
                 <tbody>
-                    <tr><td>Monatsfluktuation</td><td>relevante Austritte im Monat / Headcount des Monats</td><td>Operativer Frühindikator</td></tr>
-                    <tr><td>Quartalsfluktuation</td><td>relevante Austritte im Quartal / durchschnittlicher Quartals-Headcount</td><td>Stabiler als Monatswert</td></tr>
-                    <tr><td>Jahresfluktuation</td><td>relevante Austritte im Jahr / durchschnittlicher Jahres-Headcount</td><td>Management-KPI</td></tr>
-                    <tr><td>Hochrechnung</td><td>aktuelle Quartalsfluktuation x 4; ein laufendes Quartal wird vorher auf seine volle Länge hochgerechnet</td><td>Nur als Prognose lesen, kurz nach Quartalsbeginn unruhig</td></tr>
+                    <tr><td>@T("Monatsfluktuation", "Monthly turnover")</td><td>@T("relevante Austritte im Monat / Headcount des Monats", "relevant exits in the month / headcount of the month")</td><td>@T("Operativer Frühindikator", "Operational early indicator")</td></tr>
+                    <tr><td>@T("Quartalsfluktuation", "Quarterly turnover")</td><td>@T("relevante Austritte im Quartal / durchschnittlicher Quartals-Headcount", "relevant exits in the quarter / average quarterly headcount")</td><td>@T("Stabiler als Monatswert", "More stable than the monthly value")</td></tr>
+                    <tr><td>@T("Jahresfluktuation", "Annual turnover")</td><td>@T("relevante Austritte im Jahr / durchschnittlicher Jahres-Headcount", "relevant exits in the year / average annual headcount")</td><td>@T("Management-KPI", "Management KPI")</td></tr>
+                    <tr><td>@T("Hochrechnung", "Projection")</td><td>@T("aktuelle Quartalsfluktuation x 4; ein laufendes Quartal wird vorher auf seine volle Länge hochgerechnet", "current quarterly turnover x 4; a running quarter is first extrapolated to its full length")</td><td>@T("Nur als Prognose lesen, kurz nach Quartalsbeginn unruhig", "Read as a forecast only; volatile shortly after the start of a quarter")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>
 
-        <TrainingSection Title="7. Absenzen, GLZ und Restferien">
-            <p>Absenzen werden nach Stunden/Tagen und Organisation ausgewertet. Die Krankenquote nutzt Krankheitstage im Verhältnis
-                zu FTE und Arbeitstagen; wer im Zeitraum eintritt, zählt erst ab dem Eintrittstag. Unfalltage (BU/NBU) kommen aus SAP und zeigen nur den laufenden Monat bis heute, unabhängig vom Zeitraumfilter; am Monatsanfang sind sie deshalb fast 0.</p>
+        <TrainingSection Title="@T("7. Absenzen, GLZ und Restferien", "7. Absences, flextime and remaining vacation")">
+            <p>@T("Absenzen werden nach Stunden/Tagen und Organisation ausgewertet. Die Krankenquote nutzt Krankheitstage im Verhältnis zu FTE und Arbeitstagen; wer im Zeitraum eintritt, zählt erst ab dem Eintrittstag. Unfalltage (BU/NBU) kommen aus SAP und zeigen nur den laufenden Monat bis heute, unabhängig vom Zeitraumfilter; am Monatsanfang sind sie deshalb fast 0.", "Absences are analyzed by hours/days and organization. The sickness rate uses sick days in relation to FTE and working days; anyone who joins during the period counts only from the start date. Accident days (occupational/non-occupational) come from SAP and show only the current month up to today, regardless of the period filter; at the beginning of the month they are therefore almost 0.")</p>
             <ul>
-                <li>Top-Absenzen dienen der operativen Prüfung, nicht der direkten Weitergabe.</li>
-                <li>Kritische Restferien zeigen Planungsbedarf oder Datenfehler.</li>
-                <li>Kritische GLZ-Saldi sollten mit Linienverantwortlichen geprüft werden.</li>
-                <li>Gelbe Ampeln sind Beobachtungspunkte, rote Ampeln brauchen aktive Klärung.</li>
+                <li>@T("Top-Absenzen dienen der operativen Prüfung, nicht der direkten Weitergabe.", "Top absences serve operational review, not direct distribution.")</li>
+                <li>@T("Kritische Restferien zeigen Planungsbedarf oder Datenfehler.", "Critical remaining vacation indicates a planning need or data errors.")</li>
+                <li>@T("Kritische GLZ-Saldi sollten mit Linienverantwortlichen geprüft werden.", "Critical flextime balances should be reviewed with line managers.")</li>
+                <li>@T("Gelbe Ampeln sind Beobachtungspunkte, rote Ampeln brauchen aktive Klärung.", "Yellow lights are points to watch; red lights require active follow-up.")</li>
             </ul>
         </TrainingSection>
     </MudTabPanel>
 
-    <MudTabPanel Text="Qualität & Freigabe">
-        <TrainingSection Title="8. Datenqualität systematisch prüfen">
+    <MudTabPanel Text="@T("Qualität & Freigabe", "Quality & approval")">
+        <TrainingSection Title="@T("8. Datenqualität systematisch prüfen", "8. Checking data quality systematically")">
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Fehlerbild</th><th>Mögliche Ursache</th><th>Massnahme</th></tr></thead>
+                <thead><tr><th>@T("Fehlerbild", "Symptom")</th><th>@T("Mögliche Ursache", "Possible cause")</th><th>@T("Massnahme", "Measure")</th></tr></thead>
                 <tbody>
-                    <tr><td>Keine Daten</td><td>Datei fehlt, falscher Ordner, falscher Dateiname</td><td>Pfad korrigieren und neu laden</td></tr>
-                    <tr><td>Alter Dateistand</td><td>Export wurde nicht erneuert</td><td>Quelle neu exportieren</td></tr>
-                    <tr><td>Leere Organisation</td><td>Join oder Stammdatenfeld fehlt</td><td>Quelldaten und Personalnummer prüfen</td></tr>
-                    <tr><td>Sprung im Headcount</td><td>neuer Export, Filter, Stichtagswechsel</td><td>Vorperiode und Dateistatus vergleichen</td></tr>
-                    <tr><td>Ungewöhnliche Absenzen</td><td>Stundenlogik, Zeitraum, Doppelerfassung</td><td>Einzelzeilen und Quelle prüfen</td></tr>
+                    <tr><td>@T("Keine Daten", "No data")</td><td>@T("Datei fehlt, falscher Ordner, falscher Dateiname", "File missing, wrong folder, wrong file name")</td><td>@T("Pfad korrigieren und neu laden", "Correct the path and reload")</td></tr>
+                    <tr><td>@T("Alter Dateistand", "Old file date")</td><td>@T("Export wurde nicht erneuert", "Export was not renewed")</td><td>@T("Quelle neu exportieren", "Export the source again")</td></tr>
+                    <tr><td>@T("Leere Organisation", "Empty organization")</td><td>@T("Join oder Stammdatenfeld fehlt", "Join or master data field is missing")</td><td>@T("Quelldaten und Personalnummer prüfen", "Check source data and personnel number")</td></tr>
+                    <tr><td>@T("Sprung im Headcount", "Jump in headcount")</td><td>@T("neuer Export, Filter, Stichtagswechsel", "new export, filter, key date change")</td><td>@T("Vorperiode und Dateistatus vergleichen", "Compare the previous period and file status")</td></tr>
+                    <tr><td>@T("Ungewöhnliche Absenzen", "Unusual absences")</td><td>@T("Stundenlogik, Zeitraum, Doppelerfassung", "Hours logic, period, duplicate entry")</td><td>@T("Einzelzeilen und Quelle prüfen", "Check individual rows and source")</td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>
 
-        <TrainingSection Title="9. Managementsicht und Datenschutz">
-            <p>HR-Daten enthalten personenbezogene Informationen. Für Berichte an Management oder Dritte ist die Managementsicht zu bevorzugen.
-                Detailtabellen mit Namen, Personalnummern oder Einzelfällen dürfen nur an berechtigte Personen gehen.</p>
+        <TrainingSection Title="@T("9. Managementsicht und Datenschutz", "9. Management view and data protection")">
+            <p>@T("HR-Daten enthalten personenbezogene Informationen. Für Berichte an Management oder Dritte ist die Managementsicht zu bevorzugen. Detailtabellen mit Namen, Personalnummern oder Einzelfällen dürfen nur an berechtigte Personen gehen.", "HR data contains personal information. For reports to management or third parties, the management view should be preferred. Detail tables with names, personnel numbers or individual cases may only go to authorized persons.")</p>
             <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">
-                Keine HR-Dateien per E-Mail weiterleiten und keine Kopien in ungeschützten Ordnern liegen lassen.
+                @T("Keine HR-Dateien per E-Mail weiterleiten und keine Kopien in ungeschützten Ordnern liegen lassen.", "Do not forward HR files by e-mail and do not leave copies in unprotected folders.")
             </MudAlert>
         </TrainingSection>
 
-        <TrainingSection Title="10. Monatsabschluss-Checkliste">
+        <TrainingSection Title="@T("10. Monatsabschluss-Checkliste", "10. Month-end checklist")">
             <MudSimpleTable Dense Hover>
-                <thead><tr><th>Nr.</th><th>Prüfpunkt</th><th>Erledigt</th></tr></thead>
+                <thead><tr><th>@T("Nr.", "No.")</th><th>@T("Prüfpunkt", "Check item")</th><th>@T("Erledigt", "Done")</th></tr></thead>
                 <tbody>
-                    <tr><td>1</td><td>Alle HR-Quelldateien neu exportiert und im richtigen Ordner abgelegt</td><td></td></tr>
-                    <tr><td>2</td><td>Cockpit neu geladen, keine roten Dateistatusmeldungen</td><td></td></tr>
-                    <tr><td>3</td><td>Headcount gegen Vorperiode plausibilisiert</td><td></td></tr>
-                    <tr><td>4</td><td>Fluktuationsausschlüsse fachlich geprüft</td><td></td></tr>
-                    <tr><td>5</td><td>Absenzen, GLZ und Restferien auf Ausreisser geprüft</td><td></td></tr>
-                    <tr><td>6</td><td>Filter, Zeitraum und Datenstand im Bericht dokumentiert</td><td></td></tr>
-                    <tr><td>7</td><td>Managementsicht für Weitergabe verwendet</td><td></td></tr>
+                    <tr><td>1</td><td>@T("Alle HR-Quelldateien neu exportiert und im richtigen Ordner abgelegt", "All HR source files exported again and stored in the correct folder")</td><td></td></tr>
+                    <tr><td>2</td><td>@T("Cockpit neu geladen, keine roten Dateistatusmeldungen", "Cockpit reloaded, no red file status messages")</td><td></td></tr>
+                    <tr><td>3</td><td>@T("Headcount gegen Vorperiode plausibilisiert", "Headcount checked for plausibility against the previous period")</td><td></td></tr>
+                    <tr><td>4</td><td>@T("Fluktuationsausschlüsse fachlich geprüft", "Turnover exclusions reviewed from a business perspective")</td><td></td></tr>
+                    <tr><td>5</td><td>@T("Absenzen, GLZ und Restferien auf Ausreisser geprüft", "Absences, flextime and remaining vacation checked for outliers")</td><td></td></tr>
+                    <tr><td>6</td><td>@T("Filter, Zeitraum und Datenstand im Bericht dokumentiert", "Filters, period and data status documented in the report")</td><td></td></tr>
+                    <tr><td>7</td><td>@T("Managementsicht für Weitergabe verwendet", "Management view used for distribution")</td><td></td></tr>
                 </tbody>
             </MudSimpleTable>
         </TrainingSection>

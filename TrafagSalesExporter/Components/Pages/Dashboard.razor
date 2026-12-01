@@ -20,7 +20,7 @@
         @* Manometer seit 2026-10-14 per Admin-Schalter (Admin Bereich > Aktive Logins > Startseite), Standard aus. *@
         @if (LandingSettings.ShowManometer)
         {
-        <svg class="home-manometer" viewBox="0 0 600 340" role="img" aria-label="Trafag cockpit manometer">
+        <svg class="home-manometer" viewBox="0 0 600 340" role="img" aria-label="@T("Trafag-Cockpit-Manometer", "Trafag cockpit manometer")">
             <rect x="0" y="0" width="600" height="340" style="fill:var(--mud-palette-background)" />
             <path d="M70 260 A230 230 0 0 1 530 260" class="gauge-outer" />
             <path d="M115 260 A185 185 0 0 1 485 260" class="gauge-inner" />
@@ -51,7 +51,7 @@
         <SiteNetworkGraphic />
         @if (LandingSettings.ShowWalkingLabFigure)
         {
-            <div class="walking-stage" aria-label="Walking lab figure">
+            <div class="walking-stage" aria-label="@T("Laufende Laborfigur", "Walking lab figure")">
                 <div class="walking-person">
                     <span class="head"></span>
                     <span class="body"></span>

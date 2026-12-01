@@ -179,7 +179,7 @@
         </MudSelect>
         @if (UsesSapGateway(_editingSourceSystem))
         {
-            <MudTextField @bind-Value="_editingSourceSystem.CentralServiceUrl" Label="Zentrale SAP Service URL"
+            <MudTextField @bind-Value="_editingSourceSystem.CentralServiceUrl" Label="@T("Zentrale SAP Service URL", "Central SAP service URL")"
                           HelperText="@T("Zentrale Standard-URL fuer SAP Gateway. Ein Standort darf sie nur bei Bedarf ueberschreiben.", "Central default URL for SAP Gateway. A site may override it only if needed.")" />
         }
         <MudTextField @bind-Value="_editingSourceSystem.CentralUsername" Label="@T("Zentraler Username", "Central username")" />

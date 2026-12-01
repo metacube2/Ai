@@ -1,6 +1,7 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @inject NavigationManager Navigation
 @inject TrafagSalesExporter.Services.IFinanceCockpitAccessService FinanceAccess
+@inject TrafagSalesExporter.Services.IUiTextService UiText
 
 <CascadingAuthenticationState>
     <Router AppAssembly="typeof(Program).Assembly">
@@ -17,7 +18,7 @@
                     <NotAuthorized>
                         <LayoutView Layout="typeof(Layout.MainLayout)">
                             <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">
-                                Zugriff verweigert. Bitte mit einem berechtigten Windows-/Domain-Benutzer anmelden.
+                                @T("Zugriff verweigert. Bitte mit einem berechtigten Windows-/Domain-Benutzer anmelden.", "Access denied. Please sign in with an authorised Windows/domain user.")
                             </MudAlert>
                         </LayoutView>
                     </NotAuthorized>
@@ -37,6 +38,8 @@
 </CascadingAuthenticationState>
 
 @code {
+    private string T(string german, string english) => UiText.Text(german, english);
+
     private bool RequiresFinanceUnlock()
     {
         var path = Navigation.ToBaseRelativePath(Navigation.Uri)

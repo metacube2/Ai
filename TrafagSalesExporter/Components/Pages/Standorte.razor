@@ -10,29 +10,30 @@
 @inject IStandorteSapEditorService SapEditorService
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
+@inject IUiTextService UiText
 
-<PageTitle>Standorte</PageTitle>
+<PageTitle>@T("Standorte", "Sites")</PageTitle>
 
-<MudText Typo="Typo.h4" Class="mb-4">Standorte</MudText>
+<MudText Typo="Typo.h4" Class="mb-4">@T("Standorte", "Sites")</MudText>
 
-<MudText Typo="Typo.h5" Class="mb-2">Zentrale HANA-Technik</MudText>
+<MudText Typo="Typo.h5" Class="mb-2">@T("Zentrale HANA-Technik", "Central HANA configuration")</MudText>
 <MudPaper Class="pa-4 mb-6" Elevation="1">
     <MudAlert Severity="Severity.Info" Dense="true" Variant="Variant.Outlined" Class="mb-3">
-        Hier erscheinen nur Quellsysteme mit Anschlussart HANA. SAP wird zentral unter Settings -> Quellsysteme gepflegt.
-        Standorte mit `BI1` oder `SAGE` verwenden diese technischen HANA-Werte automatisch. Im Standort selbst bleiben nur Schema, TSC, Land und optionale Username-/Password-Overrides.
+        @T("Hier erscheinen nur Quellsysteme mit Anschlussart HANA. SAP wird zentral unter Settings -> Quellsysteme gepflegt.", "Only source systems with connection type HANA appear here. SAP is maintained centrally under Settings -> Source systems.")
+        @T("Standorte mit `BI1` oder `SAGE` verwenden diese technischen HANA-Werte automatisch. Im Standort selbst bleiben nur Schema, TSC, Land und optionale Username-/Password-Overrides.", "Sites with `BI1` or `SAGE` use these technical HANA values automatically. Only schema, TSC, country and optional username/password overrides remain in the site itself.")
     </MudAlert>
     <MudText Typo="Typo.body2" Class="mb-3">
-        Neue HANA-Zeilen entstehen aus den zentral gepflegten Quellsystemen. Falls hier etwas fehlt, lege das Quellsystem in Settings -> Quellsysteme mit Anschlussart `HANA` an.
+        @T("Neue HANA-Zeilen entstehen aus den zentral gepflegten Quellsystemen. Falls hier etwas fehlt, lege das Quellsystem in Settings -> Quellsysteme mit Anschlussart `HANA` an.", "New HANA rows are created from the centrally maintained source systems. If something is missing here, create the source system under Settings -> Source systems with connection type `HANA`.")
     </MudText>
 
     <MudTable Items="_servers" Dense Hover Striped>
         <HeaderContent>
-            <MudTh>Quellsystem</MudTh>
-            <MudTh>Name</MudTh>
+            <MudTh>@T("Quellsystem", "Source system")</MudTh>
+            <MudTh>@T("Name", "Name")</MudTh>
             <MudTh>Host</MudTh>
             <MudTh>Port</MudTh>
-            <MudTh>Verbindungsstatus</MudTh>
-            <MudTh>Aktionen</MudTh>
+            <MudTh>@T("Verbindungsstatus", "Connection status")</MudTh>
+            <MudTh>@T("Aktionen", "Actions")</MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd>@context.SourceSystem</MudTd>
@@ -44,13 +45,13 @@
                 {
                     <MudTooltip Text="@BuildStatusTooltip(status)">
                         <MudChip T="string" Color="@(status.Success ? Color.Success : Color.Error)" Variant="Variant.Filled" Size="Size.Small">
-                            @(status.Success ? "OK" : "Fehler") - @status.Stage
+                            @(status.Success ? "OK" : T("Fehler", "Error")) - @status.Stage
                         </MudChip>
                     </MudTooltip>
                 }
                 else
                 {
-                    <MudChip T="string" Color="Color.Default" Variant="Variant.Outlined" Size="Size.Small">Nicht getestet</MudChip>
+                    <MudChip T="string" Color="Color.Default" Variant="Variant.Outlined" Size="Size.Small">@T("Nicht getestet", "Not tested")</MudChip>
                 }
             </MudTd>
             <MudTd>
@@ -65,22 +66,22 @@
     </MudTable>
 </MudPaper>
 
-<MudText Typo="Typo.h5" Class="mb-2">Standorte (Sites)</MudText>
+<MudText Typo="Typo.h5" Class="mb-2">@T("Standorte (Sites)", "Sites")</MudText>
 <MudPaper Class="pa-4" Elevation="1">
     <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
                OnClick="AddSite" Class="mb-3">
-        Neuen Standort hinzufÃ¼gen
+        @T("Neuen Standort hinzufügen", "Add new site")
     </MudButton>
 
     <MudTable Items="_sites" Dense Hover Striped>
         <HeaderContent>
-            <MudTh>Land</MudTh>
+            <MudTh>@T("Land", "Country")</MudTh>
             <MudTh>TSC</MudTh>
             <MudTh>Schema</MudTh>
-            <MudTh>Quellsystem</MudTh>
-            <MudTh>Quelle</MudTh>
-            <MudTh>Aktiv</MudTh>
-            <MudTh>Aktionen</MudTh>
+            <MudTh>@T("Quellsystem", "Source system")</MudTh>
+            <MudTh>@T("Quelle", "Source")</MudTh>
+            <MudTh>@T("Aktiv", "Active")</MudTh>
+            <MudTh>@T("Aktionen", "Actions")</MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd>@context.Land</MudTd>
@@ -124,32 +125,32 @@
 
 <MudDialog @bind-Visible="_serverDialogVisible" Options="_dialogOptions">
     <TitleContent>
-        <MudText Typo="Typo.h6">Zentrale HANA-Technik bearbeiten</MudText>
+        <MudText Typo="Typo.h6">@T("Zentrale HANA-Technik bearbeiten", "Edit central HANA configuration")</MudText>
     </TitleContent>
     <DialogContent>
-        <MudTextField Value="_editingServer.SourceSystem" Label="Quellsystem" ReadOnly />
-        <MudTextField @bind-Value="_editingServer.Name" Label="Name" Required />
+        <MudTextField Value="_editingServer.SourceSystem" Label="@T("Quellsystem", "Source system")" ReadOnly />
+        <MudTextField @bind-Value="_editingServer.Name" Label="@T("Name", "Name")" Required />
         <MudTextField @bind-Value="_editingServer.Host" Label="Host" Required
-                      HelperText="IP oder Hostname (ohne Protokoll)" />
+                      HelperText="@T("IP oder Hostname (ohne Protokoll)", "IP address or hostname (without protocol)")" />
         <MudNumericField @bind-Value="_editingServer.Port" Label="Port"
-                         HelperText="Typisch 30015 (Tenant), 30013 (SystemDB), 3xx15 fÃ¼r Instanz xx" />
+                         HelperText="@T("Typisch 30015 (Tenant), 30013 (SystemDB), 3xx15 für Instanz xx", "Typically 30015 (tenant), 30013 (SystemDB), 3xx15 for instance xx")" />
         <MudTextField @bind-Value="_editingServer.DatabaseName" Label="Database Name (MDC)"
-                      HelperText="Nur bei Multi-Tenant Setup angeben, sonst leer lassen" />
-        <MudSwitch @bind-Value="_editingServer.UseSsl" Label="SSL/TLS verwenden (encrypt=true)" Color="Color.Primary" />
-        <MudSwitch @bind-Value="_editingServer.ValidateCertificate" Label="SSL-Zertifikat validieren" Color="Color.Primary"
+                      HelperText="@T("Nur bei Multi-Tenant Setup angeben, sonst leer lassen", "Only specify for a multi-tenant setup, otherwise leave empty")" />
+        <MudSwitch @bind-Value="_editingServer.UseSsl" Label="@T("SSL/TLS verwenden (encrypt=true)", "Use SSL/TLS (encrypt=true)")" Color="Color.Primary" />
+        <MudSwitch @bind-Value="_editingServer.ValidateCertificate" Label="@T("SSL-Zertifikat validieren", "Validate SSL certificate")" Color="Color.Primary"
                    Disabled="!_editingServer.UseSsl" />
-        <MudTextField @bind-Value="_editingServer.AdditionalParams" Label="ZusÃ¤tzliche Parameter"
-                      HelperText="Optional, z.B. sslCryptoProvider=openssl;communicationTimeout=0" />
+        <MudTextField @bind-Value="_editingServer.AdditionalParams" Label="@T("Zusätzliche Parameter", "Additional parameters")"
+                      HelperText="@T("Optional, z.B. sslCryptoProvider=openssl;communicationTimeout=0", "Optional, e.g. sslCryptoProvider=openssl;communicationTimeout=0")" />
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="CloseServerDialog">Abbrechen</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveServer" Disabled="_savingServer">Speichern</MudButton>
+        <MudButton OnClick="CloseServerDialog">@T("Abbrechen", "Cancel")</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveServer" Disabled="_savingServer">@T("Speichern", "Save")</MudButton>
     </DialogActions>
 </MudDialog>
 
 <MudDialog @bind-Visible="_siteDialogVisible" Options="_dialogOptions">
     <TitleContent>
-        <MudText Typo="Typo.h6">@(_editingSite.Id == 0 ? "Standort hinzufÃ¼gen" : "Standort bearbeiten")</MudText>
+        <MudText Typo="Typo.h6">@(_editingSite.Id == 0 ? T("Standort hinzufügen", "Add site") : T("Standort bearbeiten", "Edit site"))</MudText>
     </TitleContent>
     <DialogContent>
         <MudTextField @bind-Value="_editingSite.Schema" Label="Schema" Required />
@@ -163,18 +164,18 @@
                     @if (_loadingSchemas)
                     {
                         <MudProgressCircular Size="Size.Small" Indeterminate Class="mr-2" />
-                        @("Lade Schemas...")
+                        @T("Lade Schemas...", "Loading schemas...")
                     }
                     else
                     {
-                        @("Schemas laden")
+                        @T("Schemas laden", "Load schemas")
                     }
                 </MudButton>
                 @if (_availableSchemas.Count > 0)
                 {
                     <MudSelect T="string" Value="_editingSite.Schema"
                                ValueChanged="OnSchemaSelected"
-                               Label="Gefundene Schemas"
+                               Label="@T("Gefundene Schemas", "Schemas found")"
                                Dense
                                Style="min-width: 260px;">
                         @foreach (var schema in _availableSchemas)
@@ -185,24 +186,24 @@
                 }
             </MudStack>
             <MudText Typo="Typo.caption" Class="mb-2">
-                Die Liste wird aus der zentralen HANA-Verbindung des Quellsystems gelesen und auf typische B1-Schemas eingeschraenkt.
+                @T("Die Liste wird aus der zentralen HANA-Verbindung des Quellsystems gelesen und auf typische B1-Schemas eingeschraenkt.", "The list is read from the central HANA connection of the source system and limited to typical B1 schemas.")
             </MudText>
         }
         <MudTextField @bind-Value="_editingSite.TSC" Label="TSC" Required />
-        <MudTextField @bind-Value="_editingSite.Land" Label="Land" Required />
-        <MudSelect T="string" Value="_editingSite.SourceSystem" ValueChanged="OnSourceSystemChanged" Label="Quellsystem" Required>
+        <MudTextField @bind-Value="_editingSite.Land" Label="@T("Land", "Country")" Required />
+        <MudSelect T="string" Value="_editingSite.SourceSystem" ValueChanged="OnSourceSystemChanged" Label="@T("Quellsystem", "Source system")" Required>
             @foreach (var system in GetAvailableSourceSystems())
             {
                 <MudSelectItem Value="@system.Code">@GetSourceSystemLabel(system)</MudSelectItem>
             }
         </MudSelect>
         <MudTextField @bind-Value="_editingSite.UsernameOverride" Label="Username Override"
-                      HelperText="Optional. Wenn leer, wird der zentrale Username des Quellsystems verwendet." />
+                      HelperText="@T("Optional. Wenn leer, wird der zentrale Username des Quellsystems verwendet.", "Optional. If empty, the central username of the source system is used.")" />
         <MudTextField @bind-Value="_editingSite.PasswordOverride" Label="Password Override" InputType="InputType.Password"
-                      HelperText="Optional. Wenn leer, wird das zentrale Passwort des Quellsystems verwendet." />
-        <MudTextField @bind-Value="_editingSite.LocalExportFolderOverride" Label="Lokaler Exportpfad Override"
-                      HelperText="Optional. Wenn leer, wird der zentrale Standardpfad fÃ¼r Standort-Dateien verwendet." />
-        <MudCheckBox @bind-Value="_editingSite.IsActive" Label="Aktiv" />
+                      HelperText="@T("Optional. Wenn leer, wird das zentrale Passwort des Quellsystems verwendet.", "Optional. If empty, the central password of the source system is used.")" />
+        <MudTextField @bind-Value="_editingSite.LocalExportFolderOverride" Label="@T("Lokaler Exportpfad Override", "Local export path override")"
+                      HelperText="@T("Optional. Wenn leer, wird der zentrale Standardpfad für Standort-Dateien verwendet.", "Optional. If empty, the central default path for site files is used.")" />
+        <MudCheckBox @bind-Value="_editingSite.IsActive" Label="@T("Aktiv", "Active")" />
 
         <MudDivider Class="my-4" />
 
@@ -210,17 +211,17 @@
         {
             <MudText Typo="Typo.h6" Class="mb-2">@GetMappingSectionTitle()</MudText>
             <MudAlert Severity="Severity.Info" Dense="true" Variant="Variant.Outlined" Class="mb-3">
-                Quellen und Feldmappings werden grafisch gepflegt. Bei SAP OData sind Quellen Entity Sets; bei HANA sind Quellen Tabellen oder Views im gewaehlten Schema.
+                @T("Quellen und Feldmappings werden grafisch gepflegt. Bei SAP OData sind Quellen Entity Sets; bei HANA sind Quellen Tabellen oder Views im gewaehlten Schema.", "Sources and field mappings are maintained graphically. For SAP OData, sources are entity sets; for HANA, sources are tables or views in the selected schema.")
             </MudAlert>
             @if (IsSapSite())
             {
-                <MudText Typo="Typo.body2">Zentrale SAP Service URL: @GetCentralSapServiceUrlSummary(_editingSite.SourceSystem)</MudText>
+                <MudText Typo="Typo.body2">@T("Zentrale SAP Service URL:", "Central SAP service URL:") @GetCentralSapServiceUrlSummary(_editingSite.SourceSystem)</MudText>
                 <MudTextField @bind-Value="_editingSite.SapServiceUrl" Label="SAP Service URL Override"
-                              HelperText="Optional. Wenn leer, wird die zentrale SAP Service URL des Quellsystems verwendet." />
+                              HelperText="@T("Optional. Wenn leer, wird die zentrale SAP Service URL des Quellsystems verwendet.", "Optional. If empty, the central SAP service URL of the source system is used.")" />
             }
             else
             {
-                <MudText Typo="Typo.body2">Zentrale HANA-Verbindung: @GetCentralHanaSummary(_editingSite.SourceSystem)</MudText>
+                <MudText Typo="Typo.body2">@T("Zentrale HANA-Verbindung:", "Central HANA connection:") @GetCentralHanaSummary(_editingSite.SourceSystem)</MudText>
             }
             <MudStack Row Spacing="2" Class="mb-3">
                 <MudButton Variant="Variant.Outlined" Color="Color.Info" OnClick="RefreshSapEntitySets"
@@ -228,35 +229,35 @@
                     @if (_refreshingSapEntitySets)
                     {
                         <MudProgressCircular Size="Size.Small" Indeterminate Class="mr-2" />
-                        @("Lade...")
+                        @T("Lade...", "Loading...")
                     }
                     else
                     {
-                        @(IsSapSite() ? "Entity Sets refreshen" : "Tabellen/Views refreshen")
+                        @(IsSapSite() ? T("Entity Sets refreshen", "Refresh entity sets") : T("Tabellen/Views refreshen", "Refresh tables/views"))
                     }
                 </MudButton>
                 @if (_editingSite.SapEntitySetsRefreshedAtUtc.HasValue)
                 {
                     <MudText Typo="Typo.caption" Class="mt-2">
-                        Letzter Refresh: @_editingSite.SapEntitySetsRefreshedAtUtc.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")
+                        @T("Letzter Refresh:", "Last refresh:") @_editingSite.SapEntitySetsRefreshedAtUtc.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")
                     </MudText>
                 }
             </MudStack>
             <MudDivider Class="my-4" />
             <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-2">
-                <MudText Typo="Typo.h6">Quellen</MudText>
-                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="AddSapSource">Quelle hinzufÃ¼gen</MudButton>
+                <MudText Typo="Typo.h6">@T("Quellen", "Sources")</MudText>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="AddSapSource">@T("Quelle hinzufügen", "Add source")</MudButton>
             </MudStack>
             <MudText Typo="Typo.caption" Class="mb-2">
-                Pro Quelle Alias und Entity Set bzw. HANA Tabelle/View definieren. Joins verwenden links/rechts kommagetrennte Schluesselfelder wie `VBELN,POSNR`. Feldmappings erwarten `Alias.Feldname` oder Konstanten wie `=SAP` / `=HANA`.
+                @T("Pro Quelle Alias und Entity Set bzw. HANA Tabelle/View definieren. Joins verwenden links/rechts kommagetrennte Schluesselfelder wie `VBELN,POSNR`. Feldmappings erwarten `Alias.Feldname` oder Konstanten wie `=SAP` / `=HANA`.", "Define alias and entity set or HANA table/view per source. Joins use comma-separated key fields on the left/right such as `VBELN,POSNR`. Field mappings expect `Alias.Feldname` or constants such as `=SAP` / `=HANA`.")
             </MudText>
             <MudTable Items="_sapSources" Dense Hover Striped>
                 <HeaderContent>
                     <MudTh>Alias</MudTh>
-                    <MudTh>@(IsSapSite() ? "Entity Set" : "Tabelle/View")</MudTh>
-                    <MudTh>PrimÃ¤r</MudTh>
-                    <MudTh>Aktiv</MudTh>
-                    <MudTh>Aktionen</MudTh>
+                    <MudTh>@(IsSapSite() ? "Entity Set" : T("Tabelle/View", "Table/view"))</MudTh>
+                    <MudTh>@T("Primär", "Primary")</MudTh>
+                    <MudTh>@T("Aktiv", "Active")</MudTh>
+                    <MudTh>@T("Aktionen", "Actions")</MudTh>
                 </HeaderContent>
                 <RowTemplate>
                     <MudTd><MudTextField @bind-Value="context.Alias" Dense /></MudTd>
@@ -276,24 +277,24 @@
 
             <MudDivider Class="my-4" />
             <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-2">
-                <MudText Typo="Typo.h6">SAP Joins</MudText>
+                <MudText Typo="Typo.h6">@T("SAP Joins", "SAP joins")</MudText>
                 <MudStack Row Spacing="2">
                     <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Filled.AutoFixHigh"
                                OnClick="AutoMatchSapJoins">
-                        Auto-Match
+                        @T("Auto-Match", "Auto-match")
                     </MudButton>
-                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="AddSapJoin">Join hinzufÃ¼gen</MudButton>
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="AddSapJoin">@T("Join hinzufügen", "Add join")</MudButton>
                 </MudStack>
             </MudStack>
             <MudTable Items="_sapJoins" Dense Hover Striped>
                 <HeaderContent>
-                    <MudTh>Links</MudTh>
+                    <MudTh>@T("Links", "Left")</MudTh>
                     <MudTh>Left Keys</MudTh>
-                    <MudTh>Rechts</MudTh>
+                    <MudTh>@T("Rechts", "Right")</MudTh>
                     <MudTh>Right Keys</MudTh>
-                    <MudTh>Typ</MudTh>
-                    <MudTh>Aktiv</MudTh>
-                    <MudTh>Aktionen</MudTh>
+                    <MudTh>@T("Typ", "Type")</MudTh>
+                    <MudTh>@T("Aktiv", "Active")</MudTh>
+                    <MudTh>@T("Aktionen", "Actions")</MudTh>
                 </HeaderContent>
                 <RowTemplate>
                     <MudTd>
@@ -348,33 +349,33 @@
 
             <MudDivider Class="my-4" />
             <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-2">
-                <MudText Typo="Typo.h6">Feldmappings ins zentrale Schema</MudText>
+                <MudText Typo="Typo.h6">@T("Feldmappings ins zentrale Schema", "Field mappings into the central schema")</MudText>
                 <MudStack Row Spacing="2">
                     <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Filled.Schema"
                                OnClick="RefreshSapSourceFields" Disabled="_refreshingSapSourceFields">
                         @if (_refreshingSapSourceFields)
                         {
                             <MudProgressCircular Size="Size.Small" Indeterminate Class="mr-2" />
-                            @("Lade Felder...")
+                            @T("Lade Felder...", "Loading fields...")
                         }
                         else
                         {
-                            @("Felder aus Quellen laden")
+                            @T("Felder aus Quellen laden", "Load fields from sources")
                         }
                     </MudButton>
-                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="AddSapMapping">Mapping hinzufÃ¼gen</MudButton>
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="AddSapMapping">@T("Mapping hinzufügen", "Add mapping")</MudButton>
                 </MudStack>
             </MudStack>
             <MudText Typo="Typo.caption" Class="mb-2">
-                Source Expressions werden aus den hinzugefuegten Quellen als `Alias.Feldname` gelesen. Vorhandene manuelle Werte bleiben auswaehlbar.
+                @T("Source Expressions werden aus den hinzugefuegten Quellen als `Alias.Feldname` gelesen. Vorhandene manuelle Werte bleiben auswaehlbar.", "Source expressions are read from the added sources as `Alias.Feldname`. Existing manual values remain selectable.")
             </MudText>
             <MudTable Items="_sapMappings" Dense Hover Striped>
                 <HeaderContent>
-                    <MudTh>Zielfeld</MudTh>
+                    <MudTh>@T("Zielfeld", "Target field")</MudTh>
                     <MudTh>Source Expression</MudTh>
-                    <MudTh>Pflicht</MudTh>
-                    <MudTh>Aktiv</MudTh>
-                    <MudTh>Aktionen</MudTh>
+                    <MudTh>@T("Pflicht", "Required")</MudTh>
+                    <MudTh>@T("Aktiv", "Active")</MudTh>
+                    <MudTh>@T("Aktionen", "Actions")</MudTh>
                 </HeaderContent>
                 <RowTemplate>
                     <MudTd>
@@ -401,69 +402,69 @@
         }
         else if (IsManualExcelSite())
         {
-            <MudText Typo="Typo.h6" Class="mb-2">Manueller Excel-/CSV-Import</MudText>
+            <MudText Typo="Typo.h6" Class="mb-2">@T("Manueller Excel-/CSV-Import", "Manual Excel/CSV import")</MudText>
             <MudAlert Severity="Severity.Info" Dense="true" Variant="Variant.Outlined" Class="mb-3">
-                FÃ¼r diesen Standort wird keine SAP- oder HANA-Verbindung verwendet. Es wird die hier hinterlegte Excel-/CSV-Datei gelesen und in `CentralSalesRecords` Ã¼bernommen.
+                @T("Für diesen Standort wird keine SAP- oder HANA-Verbindung verwendet. Es wird die hier hinterlegte Excel-/CSV-Datei gelesen und in `CentralSalesRecords` übernommen.", "No SAP or HANA connection is used for this site. The Excel/CSV file stored here is read and loaded into `CentralSalesRecords`.")
             </MudAlert>
-            <MudTextField @bind-Value="_editingSite.ManualImportFilePath" Label="Excel-/CSV-Dateipfad"
-                          HelperText="Unterstuetzt lokale Pfade, UNC-Pfade, SharePoint-Dateien und SharePoint-Ordner. Bei Ordnern wird die neueste passende Excel-/CSV-Datei geladen."
+            <MudTextField @bind-Value="_editingSite.ManualImportFilePath" Label="@T("Excel-/CSV-Dateipfad", "Excel/CSV file path")"
+                          HelperText="@T("Unterstuetzt lokale Pfade, UNC-Pfade, SharePoint-Dateien und SharePoint-Ordner. Bei Ordnern wird die neueste passende Excel-/CSV-Datei geladen.", "Supports local paths, UNC paths, SharePoint files and SharePoint folders. For folders, the newest matching Excel/CSV file is loaded.")"
                           Class="mb-2" />
             <MudButton Variant="Variant.Outlined" Color="Color.Info" OnClick="ValidateManualImportPathAsync"
                        Disabled="_uploadingManualImport" Class="mb-3">
-                Pfad pruefen
+                @T("Pfad pruefen", "Check path")
             </MudButton>
             <InputFile OnChange="UploadManualImportFileAsync" accept=".xlsx,.csv" />
             @if (_uploadingManualImport)
             {
-                <MudText Typo="Typo.caption" Class="mt-2">Datei wird hochgeladen...</MudText>
+                <MudText Typo="Typo.caption" Class="mt-2">@T("Datei wird hochgeladen...", "Uploading file...")</MudText>
             }
             @if (!string.IsNullOrWhiteSpace(_editingSite.ManualImportFilePath))
             {
                 <MudPaper Class="pa-3 mt-3" Elevation="0">
-                    <MudText Typo="Typo.body2">Datei: @_editingSite.ManualImportFilePath</MudText>
+                    <MudText Typo="Typo.body2">@T("Datei:", "File:") @_editingSite.ManualImportFilePath</MudText>
                     <MudText Typo="Typo.caption">
-                        Letzter Upload: @(_editingSite.ManualImportLastUploadedAtUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "-")
+                        @T("Letzter Upload:", "Last upload:") @(_editingSite.ManualImportLastUploadedAtUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "-")
                     </MudText>
                 </MudPaper>
             }
             else
             {
-                <MudText Typo="Typo.caption" Class="mt-2">Noch keine Datei hinterlegt.</MudText>
+                <MudText Typo="Typo.caption" Class="mt-2">@T("Noch keine Datei hinterlegt.", "No file stored yet.")</MudText>
             }
 
             <MudDivider Class="my-4" />
             <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-2">
-                <MudText Typo="Typo.h6">Excel-Spaltenmapping</MudText>
+                <MudText Typo="Typo.h6">@T("Excel-Spaltenmapping", "Excel column mapping")</MudText>
                 <MudStack Row Spacing="2">
                     <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Filled.Schema"
                                OnClick="LoadManualExcelHeadersAsync" Disabled="_loadingManualExcelHeaders">
                         @if (_loadingManualExcelHeaders)
                         {
                             <MudProgressCircular Size="Size.Small" Indeterminate Class="mr-2" />
-                            @("Lade Spalten...")
+                            @T("Lade Spalten...", "Loading columns...")
                         }
                         else
                         {
-                            @("Spalten aus Excel laden")
+                            @T("Spalten aus Excel laden", "Load columns from Excel")
                         }
                     </MudButton>
                     <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Filled.AutoFixHigh"
                                OnClick="AutoMatchManualExcelMappings">
-                        Auto-Match
+                        @T("Auto-Match", "Auto-match")
                     </MudButton>
-                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="AddManualExcelMapping">Mapping hinzufÃ¼gen</MudButton>
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="AddManualExcelMapping">@T("Mapping hinzufügen", "Add mapping")</MudButton>
                 </MudStack>
             </MudStack>
             <MudText Typo="Typo.caption" Class="mb-2">
-                Wenn hier Mappings gepflegt sind, werden diese vor dem Standardformat verwendet. Konstanten sind mit `=Wert` moeglich, z. B. `=Manual Excel`.
+                @T("Wenn hier Mappings gepflegt sind, werden diese vor dem Standardformat verwendet. Konstanten sind mit `=Wert` moeglich, z. B. `=Manual Excel`.", "If mappings are maintained here, they are used before the standard format. Constants are possible with `=Wert`, e.g. `=Manual Excel`.")
             </MudText>
             <MudTable Items="_manualExcelMappings" Dense Hover Striped>
                 <HeaderContent>
-                    <MudTh>Zielfeld</MudTh>
-                    <MudTh>Excel-Spalte / Konstante</MudTh>
-                    <MudTh>Pflicht</MudTh>
-                    <MudTh>Aktiv</MudTh>
-                    <MudTh>Aktionen</MudTh>
+                    <MudTh>@T("Zielfeld", "Target field")</MudTh>
+                    <MudTh>@T("Excel-Spalte / Konstante", "Excel column / constant")</MudTh>
+                    <MudTh>@T("Pflicht", "Required")</MudTh>
+                    <MudTh>@T("Aktiv", "Active")</MudTh>
+                    <MudTh>@T("Aktionen", "Actions")</MudTh>
                 </HeaderContent>
                 <RowTemplate>
                     <MudTd>
@@ -490,19 +491,19 @@
         }
         else
         {
-            <MudText Typo="Typo.h6" Class="mb-2">HANA-Verbindung</MudText>
+            <MudText Typo="Typo.h6" Class="mb-2">@T("HANA-Verbindung", "HANA connection")</MudText>
             <MudAlert Severity="Severity.Info" Dense="true" Variant="Variant.Outlined" Class="mb-3">
-                Die technische HANA-Verbindung kommt aus der zentralen HANA-Konfiguration des Quellsystems. Im Standort selbst pflegst du nur fachliche Standortdaten und optionale Username-/Password-Overrides.
+                @T("Die technische HANA-Verbindung kommt aus der zentralen HANA-Konfiguration des Quellsystems. Im Standort selbst pflegst du nur fachliche Standortdaten und optionale Username-/Password-Overrides.", "The technical HANA connection comes from the central HANA configuration of the source system. In the site itself you only maintain business site data and optional username/password overrides.")
             </MudAlert>
-            <MudText Typo="Typo.body2">Aktive Zentralverbindung: @GetCentralHanaSummary(_editingSite.SourceSystem)</MudText>
+            <MudText Typo="Typo.body2">@T("Aktive Zentralverbindung:", "Active central connection:") @GetCentralHanaSummary(_editingSite.SourceSystem)</MudText>
             <MudText Typo="Typo.caption" Class="mt-2">
-                Host, Port, SSL und technische Parameter bearbeitest du oben in der zentralen HANA-Konfiguration.
+                @T("Host, Port, SSL und technische Parameter bearbeitest du oben in der zentralen HANA-Konfiguration.", "You edit host, port, SSL and technical parameters above in the central HANA configuration.")
             </MudText>
         }
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="CloseSiteDialog" Disabled="_savingSite || _uploadingManualImport || _loadingManualExcelHeaders">Abbrechen</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveSite" Disabled="_savingSite || _refreshingSapEntitySets || _uploadingManualImport || _loadingManualExcelHeaders">Speichern</MudButton>
+        <MudButton OnClick="CloseSiteDialog" Disabled="_savingSite || _uploadingManualImport || _loadingManualExcelHeaders">@T("Abbrechen", "Cancel")</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveSite" Disabled="_savingSite || _refreshingSapEntitySets || _uploadingManualImport || _loadingManualExcelHeaders">@T("Speichern", "Save")</MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -537,6 +538,8 @@
     private bool _loadingManualExcelHeaders;
     private readonly DialogOptions _dialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true };
 
+    private string T(string german, string english) => UiText.Text(german, english);
+
     protected override async Task OnInitializedAsync()
     {
         await LoadDataAsync();
@@ -567,7 +570,7 @@
             await StandortePageService.SaveServerAsync(_editingServer, GetHanaSourceSystemCodes());
             _serverDialogVisible = false;
             await LoadDataAsync();
-            Snackbar.Add("Server gespeichert", Severity.Success);
+            Snackbar.Add(T("Server gespeichert", "Server saved"), Severity.Success);
         }
         finally
         {
@@ -579,14 +582,14 @@
     {
         if (IsHanaSourceSystem(server.SourceSystem))
         {
-            Snackbar.Add($"Die zentrale HANA-Konfiguration fuer {server.SourceSystem} kann nicht geloescht werden.", Severity.Warning);
+            Snackbar.Add(string.Format(T("Die zentrale HANA-Konfiguration fuer {0} kann nicht geloescht werden.", "The central HANA configuration for {0} cannot be deleted."), server.SourceSystem), Severity.Warning);
             return;
         }
 
         var result = await DialogService.ShowMessageBox(
-            "Server lÃ¶schen",
-            $"Server '{server.Name}' wirklich lÃ¶schen?",
-            yesText: "LÃ¶schen", cancelText: "Abbrechen");
+            T("Server löschen", "Delete server"),
+            string.Format(T("Server '{0}' wirklich löschen?", "Really delete server '{0}'?"), server.Name),
+            yesText: T("Löschen", "Delete"), cancelText: T("Abbrechen", "Cancel"));
 
         if (result != true) return;
 
@@ -596,12 +599,12 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Server konnte nicht gelÃ¶scht werden: {ex.Message}", Severity.Error);
+            Snackbar.Add(string.Format(T("Server konnte nicht gelöscht werden: {0}", "Server could not be deleted: {0}"), ex.Message), Severity.Error);
             return;
         }
 
         await LoadDataAsync();
-        Snackbar.Add("Server gelÃ¶scht", Severity.Info);
+        Snackbar.Add(T("Server gelöscht", "Server deleted"), Severity.Info);
     }
 
     private async Task TestServerConnection(HanaServer server)
@@ -612,7 +615,7 @@
             _connectionStatus[server.Id] = result;
             Snackbar.Add(
                 result.Success
-                    ? $"Verbindung zu '{server.Name}' erfolgreich."
+                    ? string.Format(T("Verbindung zu '{0}' erfolgreich.", "Connection to '{0}' successful."), server.Name)
                     : $"{server.Name}: {result.ExceptionType} - {result.ErrorMessage}",
                 result.Success ? Severity.Success : Severity.Error);
         }
@@ -622,13 +625,13 @@
         }
     }
 
-    private static string BuildStatusTooltip(ConnectionTestResult status)
+    private string BuildStatusTooltip(ConnectionTestResult status)
     {
         var stamp = status.TestedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
         if (status.Success)
-            return $"Letzter Test: {stamp}\nStage: {status.Stage}\n{status.ConnectionStringPreview}";
+            return T("Letzter Test", "Last test") + ": " + stamp + "\nStage: " + status.Stage + "\n" + status.ConnectionStringPreview;
 
-        return $"Letzter Test: {stamp}\nStage: {status.Stage}\nFehler: {status.ErrorMessage}\n{status.ConnectionStringPreview}";
+        return T("Letzter Test", "Last test") + ": " + stamp + "\nStage: " + status.Stage + "\n" + T("Fehler", "Error") + ": " + status.ErrorMessage + "\n" + status.ConnectionStringPreview;
     }
 
     private void AddSite()
@@ -684,11 +687,11 @@
             await StandortePageService.SaveSiteAsync(_editingSite, UsesHanaConnection(), IsMappedSourceSite(), IsManualExcelSite(), _sapSources, _sapJoins, _sapMappings, _manualExcelMappings, _sapEntitySetsCache);
             _siteDialogVisible = false;
             await LoadDataAsync();
-            Snackbar.Add("Standort gespeichert", Severity.Success);
+            Snackbar.Add(T("Standort gespeichert", "Site saved"), Severity.Success);
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Speichern fehlgeschlagen: {ex.Message}", Severity.Error);
+            Snackbar.Add(string.Format(T("Speichern fehlgeschlagen: {0}", "Saving failed: {0}"), ex.Message), Severity.Error);
         }
         finally
         {
@@ -699,9 +702,9 @@
     private async Task DeleteSite(Site site)
     {
         var result = await DialogService.ShowMessageBox(
-            "Standort lÃ¶schen",
-            $"Standort '{site.Land}' wirklich lÃ¶schen?",
-            yesText: "LÃ¶schen", cancelText: "Abbrechen");
+            T("Standort löschen", "Delete site"),
+            string.Format(T("Standort '{0}' wirklich löschen?", "Really delete site '{0}'?"), site.Land),
+            yesText: T("Löschen", "Delete"), cancelText: T("Abbrechen", "Cancel"));
 
         if (result != true) return;
 
@@ -709,11 +712,11 @@
         {
             await StandortePageService.DeleteSiteAsync(site);
             await LoadDataAsync();
-            Snackbar.Add("Standort geloescht", Severity.Info);
+            Snackbar.Add(T("Standort geloescht", "Site deleted"), Severity.Info);
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Standort konnte nicht geloescht werden: {ex.Message}", Severity.Error);
+            Snackbar.Add(string.Format(T("Standort konnte nicht geloescht werden: {0}", "Site could not be deleted: {0}"), ex.Message), Severity.Error);
         }
     }
 
@@ -790,7 +793,7 @@
     private bool UsesHanaConnection() => IsHanaSourceSystem(_editingSite.SourceSystem);
 
     private string GetMappingSectionTitle()
-        => IsSapSite() ? "SAP OData Mapping" : "HANA Quellen und Feldmapping";
+        => IsSapSite() ? "SAP OData Mapping" : T("HANA Quellen und Feldmapping", "HANA sources and field mapping");
 
     private string GetSourceSystemLabel(SourceSystemDefinition definition)
         => string.IsNullOrWhiteSpace(definition.DisplayName) ? definition.Code : $"{definition.DisplayName} ({definition.Code})";
@@ -863,7 +866,7 @@
         var normalizedSourceSystem = string.IsNullOrWhiteSpace(sourceSystem) ? string.Empty : sourceSystem.Trim().ToUpperInvariant();
         var centralServer = _servers.FirstOrDefault(x => x.SourceSystem == normalizedSourceSystem);
         if (centralServer is null || string.IsNullOrWhiteSpace(centralServer.Host))
-            return $"keine zentrale HANA-Konfiguration fuer {normalizedSourceSystem}";
+            return string.Format(T("keine zentrale HANA-Konfiguration fuer {0}", "no central HANA configuration for {0}"), normalizedSourceSystem);
 
         return $"{centralServer.Name} | {GetServerNode(centralServer)}";
     }
@@ -880,7 +883,7 @@
 
             if (_availableSchemas.Count == 0)
             {
-                Snackbar.Add("Keine passenden Schemas gefunden.", Severity.Info);
+                Snackbar.Add(T("Keine passenden Schemas gefunden.", "No matching schemas found."), Severity.Info);
                 return;
             }
 
@@ -890,11 +893,11 @@
                 _editingSite.Schema = _availableSchemas[0];
             }
 
-            Snackbar.Add($"{_availableSchemas.Count} Schemas geladen.", Severity.Success);
+            Snackbar.Add(string.Format(T("{0} Schemas geladen.", "{0} schemas loaded."), _availableSchemas.Count), Severity.Success);
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Schemas laden fehlgeschlagen: {ex.Message}", Severity.Error);
+            Snackbar.Add(string.Format(T("Schemas laden fehlgeschlagen: {0}", "Loading schemas failed: {0}"), ex.Message), Severity.Error);
         }
         finally
         {
@@ -921,7 +924,7 @@
                 _editingSite.SapEntitySet = string.Empty;
             }
 
-            Snackbar.Add($"{result.EntitySets.Count} SAP Entity Sets geladen.", Severity.Success);
+            Snackbar.Add(string.Format(T("{0} SAP Entity Sets geladen.", "{0} SAP entity sets loaded."), result.EntitySets.Count), Severity.Success);
         }
         catch (Exception ex)
         {
@@ -965,7 +968,7 @@
             if (!string.Equals(extension, ".xlsx", StringComparison.OrdinalIgnoreCase) &&
                 !string.Equals(extension, ".csv", StringComparison.OrdinalIgnoreCase))
             {
-                throw new InvalidOperationException("Bitte eine Excel- oder CSV-Datei mit Endung .xlsx oder .csv auswaehlen.");
+                throw new InvalidOperationException(T("Bitte eine Excel- oder CSV-Datei mit Endung .xlsx oder .csv auswaehlen.", "Please select an Excel or CSV file with the extension .xlsx or .csv."));
             }
 
             var uploadDirectory = Path.Combine(AppContext.BaseDirectory, "manual-imports");
@@ -986,11 +989,11 @@
 
             _editingSite.ManualImportFilePath = targetPath;
             _editingSite.ManualImportLastUploadedAtUtc = DateTime.UtcNow;
-            Snackbar.Add("Excel-Datei hochgeladen.", Severity.Success);
+            Snackbar.Add(T("Excel-Datei hochgeladen.", "Excel file uploaded."), Severity.Success);
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Upload fehlgeschlagen: {ex.Message}", Severity.Error);
+            Snackbar.Add(string.Format(T("Upload fehlgeschlagen: {0}", "Upload failed: {0}"), ex.Message), Severity.Error);
         }
         finally
         {
@@ -1003,11 +1006,11 @@
         try
         {
             _editingSite.ManualImportLastUploadedAtUtc = await StandortePageService.ValidateManualImportPathAsync(_editingSite.ManualImportFilePath);
-            Snackbar.Add("Dateipfad ist gueltig und die Excel-Datei ist erreichbar.", Severity.Success);
+            Snackbar.Add(T("Dateipfad ist gueltig und die Excel-Datei ist erreichbar.", "File path is valid and the Excel file is reachable."), Severity.Success);
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Pfadpruefung fehlgeschlagen: {ex.Message}", Severity.Error);
+            Snackbar.Add(string.Format(T("Pfadpruefung fehlgeschlagen: {0}", "Path check failed: {0}"), ex.Message), Severity.Error);
         }
     }
 
@@ -1020,11 +1023,11 @@
         try
         {
             _manualExcelHeaders = await StandortePageService.LoadManualExcelHeadersAsync(_editingSite.ManualImportFilePath);
-            Snackbar.Add($"{_manualExcelHeaders.Count} Excel-Spalten geladen.", Severity.Success);
+            Snackbar.Add(string.Format(T("{0} Excel-Spalten geladen.", "{0} Excel columns loaded."), _manualExcelHeaders.Count), Severity.Success);
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Spalten laden fehlgeschlagen: {ex.Message}", Severity.Error);
+            Snackbar.Add(string.Format(T("Spalten laden fehlgeschlagen: {0}", "Loading columns failed: {0}"), ex.Message), Severity.Error);
         }
         finally
         {
@@ -1050,7 +1053,7 @@
     {
         if (_manualExcelHeaders.Count == 0)
         {
-            Snackbar.Add("Bitte zuerst 'Spalten aus Excel laden' ausfuehren.", Severity.Warning);
+            Snackbar.Add(T("Bitte zuerst 'Spalten aus Excel laden' ausfuehren.", "Please run 'Load columns from Excel' first."), Severity.Warning);
             return;
         }
 
@@ -1082,7 +1085,7 @@
         }
 
         Snackbar.Add(
-            addedOrUpdated == 0 ? "Keine passenden Spalten gefunden." : $"{addedOrUpdated} Mapping-Vorschlaege gesetzt.",
+            addedOrUpdated == 0 ? T("Keine passenden Spalten gefunden.", "No matching columns found.") : string.Format(T("{0} Mapping-Vorschlaege gesetzt.", "{0} mapping suggestions set."), addedOrUpdated),
             addedOrUpdated == 0 ? Severity.Info : Severity.Success);
     }
 
@@ -1258,13 +1261,13 @@
                 .ToList();
 
             if (activeSources.Count == 0)
-                throw new InvalidOperationException("Es gibt keine aktiven Quellen mit Alias und Entity Set/Tabelle.");
+                throw new InvalidOperationException(T("Es gibt keine aktiven Quellen mit Alias und Entity Set/Tabelle.", "There are no active sources with alias and entity set/table."));
 
             var result = await StandortePageService.RefreshSapSourceFieldsAsync(_editingSite, activeSources, _sapMappings);
             _sapAvailableSourceExpressions = result.SourceExpressions;
             _sapSourceFieldMap = result.SourceFieldMap;
 
-            Snackbar.Add($"{_sapAvailableSourceExpressions.Count} Source Expressions geladen.", Severity.Success);
+            Snackbar.Add(string.Format(T("{0} Source Expressions geladen.", "{0} source expressions loaded."), _sapAvailableSourceExpressions.Count), Severity.Success);
         }
         catch (Exception ex)
         {
