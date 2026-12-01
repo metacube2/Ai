@@ -161,28 +161,25 @@ public sealed class SoSafeTests : IDisposable
         var de = Team(Person("a@x.test", "ACL-Test-CH-Mitarbeiter", Klick(fraglich: false), Klick(fraglich: true)));
         var m = SoSafeMailText.Erstelle(de, new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29))!;
         Assert.StartsWith("E-Mail Phishing Simulation", m.Betreff);
-        Assert.Contains("SoSafe E-Learning (Refresher)", m.Text);   // Regeln noch nicht in Kraft
+        Assert.Contains("Phishing Training (Refresher)", m.Text);   // Regeln noch nicht in Kraft
+        Assert.Contains("Die Bedrohung durch Cyberkriminalität", m.Text);   // Begruendung (Vorgabe IT-Leitung)
+        Assert.DoesNotContain("Bei Fragen", m.Text);
         Assert.DoesNotContain("HR", m.Text);
         Assert.False(m.HrKopie);
         Assert.Equal(1, m.Klicks);   // fraglicher Klick zaehlt nicht
 
         var en = SoSafeMailText.Erstelle(Team(Person("b@x.test", "ACL-Test-US-Mitarbeiter", Klick(false))), new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29))!;
         Assert.StartsWith("Email phishing simulation", en.Betreff);
-        Assert.Contains("SoSafe e-learning (refresher)", en.Text);
+        Assert.Contains("Phishing training (refresher)", en.Text);
+        Assert.Contains("The threat of cybercrime", en.Text);
         Assert.DoesNotContain("Refresher)", en.Text);
 
         var gemischt = SoSafeMailText.Erstelle(Team(Person("a@x.test", "ACL-Test-AT-Mitarbeiter", Klick(false)), Person("b@x.test", "ACL-Test-IN-Mitarbeiter", Klick(false))),
             new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29))!;
-        Assert.Contains("SoSafe E-Learning (Refresher)", gemischt.Text);
-        Assert.Contains("SoSafe e-learning (refresher)", gemischt.Text);
+        Assert.Contains("Phishing Training (Refresher)", gemischt.Text);
+        Assert.Contains("Phishing training (refresher)", gemischt.Text);
 
         Assert.Null(SoSafeMailText.Erstelle(Team(Person("c@x.test", "ACL-Test-CH-Mitarbeiter", Klick(true))), new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29)));
-        Assert.Contains("Bei Fragen wenden Sie sich an die ICT.", m.Text);   // ohne Ansprechpartner
-        var mitAp = SoSafeMailText.Erstelle(Team(Person("a@x.test", "ACL-Test-AT-Mitarbeiter", Klick(false)), Person("b@x.test", "ACL-Test-IN-Mitarbeiter", Klick(false))),
-            new DateOnly(2026, 11, 23), new DateOnly(2026, 11, 29), ansprechpartner: "Erika Beispiel")!;
-        Assert.Contains("Bei Fragen wenden Sie sich an Erika Beispiel.", mitAp.Text);
-        Assert.Contains("please contact Erika Beispiel.", mitAp.Text);
-        Assert.DoesNotContain("an die ICT", mitAp.Text);
         Assert.True(SoSafeAuswertung.IstDeutsch("ACL-SoSafe-MSATRDE"));
         Assert.True(SoSafeAuswertung.IstDeutsch("ACL-SoSafe-DE-GFS-Mitarbeiter"));
         Assert.False(SoSafeAuswertung.IstDeutsch("ACL-SoSafe-CZ-Mitarbeiter"));
@@ -262,11 +259,12 @@ public sealed class SoSafeTests : IDisposable
         var ohneHr = SoSafeMailText.Erstelle(team, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), regelnAb: ab)!;
         Assert.False(ohneHr.HrKopie);   // vorerst ohne Mail an HR (Entscheid 01.12.)
         Assert.DoesNotContain("Hinweis für HR", ohneHr.Text);
-        Assert.Contains("5. Klick: Prüfung weiterer disziplinarischer Massnahmen, „rote Karte“", ohneHr.Text);
+        Assert.Contains("5. Klick: Weitere disziplinarische Massnahmen falls nötig: „rote Karte“", ohneHr.Text);
+        Assert.Contains("- 3x Klicken: Gespräch mit Teamleiter und Bereichsleiter (Gesprächsnotizen an HR): „gelbe Karte“", ohneHr.Text);
         var m = SoSafeMailText.Erstelle(team, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), regelnAb: ab, hrKopie: "hr@x.test")!;
         Assert.True(m.HrKopie);
-        Assert.Contains("1. Klick: verpflichtendes SoSafe E-Learning", m.Text);
-        Assert.Contains("2. Klick: Gespräch mit dem Teamleiter, Gesprächsnotiz an HR", m.Text);
+        Assert.Contains("1. Klick: Verpflichtendes Phishing Training", m.Text);
+        Assert.Contains("2. Klick: Gespräch mit Teamleiter (Gesprächsnotizen an HR)", m.Text);
         Assert.Contains("Hinweis für HR (in Kopie):", m.Text);
         Assert.Contains("- Person c@x.test: 3. Klick, Achtung: gelbe Karte für diesen Mitarbeitenden", m.Text);
         Assert.Contains("- Person d@x.test: 5. Klick, Achtung: rote Karte für diesen Mitarbeitenden", m.Text);

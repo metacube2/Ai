@@ -215,7 +215,7 @@ public static class SoSafeMailText
 
     /// <summary>Null, wenn im Team kein zaehlender Fehlklick bleibt.</summary>
     public static Mail? Erstelle(SoSafeTeam team, DateOnly von, DateOnly bis, string? testHinweisEmpfaenger = null, DateOnly? regelnAb = null,
-        string? hrKopie = null, string? ansprechpartner = null)
+        string? hrKopie = null)
     {
         var leute = team.MitZaehlendemKlick;
         if (leute.Count == 0)
@@ -233,7 +233,7 @@ public static class SoSafeMailText
             sb.AppendLine();
         }
         if (deutsch)
-            Deutsch(sb, team, leute, von, bis, regelnAb, mitHr, ansprechpartner);
+            Deutsch(sb, team, leute, von, bis, regelnAb, mitHr);
         if (deutsch && englisch)
         {
             sb.AppendLine();
@@ -241,7 +241,7 @@ public static class SoSafeMailText
             sb.AppendLine();
         }
         if (englisch)
-            Englisch(sb, team, leute, von, bis, regelnAb, mitHr, ansprechpartner);
+            Englisch(sb, team, leute, von, bis, regelnAb, mitHr);
 
         var betreff = deutsch
             ? $"E-Mail Phishing Simulation: Klicks in Ihrem Team ({von:dd.MM.yyyy} bis {bis:dd.MM.yyyy})"
@@ -254,22 +254,24 @@ public static class SoSafeMailText
     /// <summary>Massnahme je Person nach Stufe.</summary>
     public static string Massnahme(int stufe, bool deutsch, DateOnly? regelnAb) => (stufe, deutsch) switch
     {
-        (<= 0, true) => regelnAb is null ? "SoSafe E-Learning (Refresher)" : "SoSafe E-Learning (Refresher, Klick vor dem Stichtag der neuen Regeln)",
-        (<= 0, false) => regelnAb is null ? "SoSafe e-learning (refresher)" : "SoSafe e-learning (refresher, click before the new rules took effect)",
-        (1, true) => "1. Klick: verpflichtendes SoSafe E-Learning",
-        (1, false) => "1st click: mandatory SoSafe e-learning",
-        (2, true) => "2. Klick: Gespräch mit dem Teamleiter, Gesprächsnotiz an HR",
-        (2, false) => "2nd click: conversation with the team leader, written note to HR",
-        (3, true) => "3. Klick: Gespräch mit Team- und Bereichsleiter, Gesprächsnotiz an HR, „gelbe Karte“",
-        (3, false) => "3rd click: conversation with team leader and head of department, written note to HR, \"yellow card\"",
-        (_, true) => $"{stufe}. Klick: Prüfung weiterer disziplinarischer Massnahmen, „rote Karte“",
-        (_, false) => $"{stufe}th click: further disciplinary measures will be considered, \"red card\""
+        (<= 0, true) => regelnAb is null ? "Phishing Training (Refresher)" : "Phishing Training (Refresher, Klick vor dem Stichtag der neuen Regeln)",
+        (<= 0, false) => regelnAb is null ? "Phishing training (refresher)" : "Phishing training (refresher, click before the new rules took effect)",
+        (1, true) => "1. Klick: Verpflichtendes Phishing Training",
+        (1, false) => "1st click: Mandatory phishing training",
+        (2, true) => "2. Klick: Gespräch mit Teamleiter (Gesprächsnotizen an HR)",
+        (2, false) => "2nd click: Conversation with team leader (notes to HR)",
+        (3, true) => "3. Klick: Gespräch mit Teamleiter und Bereichsleiter (Gesprächsnotizen an HR): „gelbe Karte“",
+        (3, false) => "3rd click: Conversation with team leader and head of department (notes to HR): \"yellow card\"",
+        (_, true) => $"{stufe}. Klick: Weitere disziplinarische Massnahmen falls nötig: „rote Karte“",
+        (_, false) => $"{stufe}th click: Further disciplinary measures if necessary: \"red card\""
     };
 
-    private static void Deutsch(StringBuilder sb, SoSafeTeam team, List<SoSafeKlickPerson> leute, DateOnly von, DateOnly bis, DateOnly? regelnAb, bool mitHr,
-        string? ansprechpartner)
+    private static void Deutsch(StringBuilder sb, SoSafeTeam team, List<SoSafeKlickPerson> leute, DateOnly von, DateOnly bis, DateOnly? regelnAb, bool mitHr)
     {
         sb.AppendLine($"Guten Tag {team.Vorgesetzter.Name}");
+        sb.AppendLine();
+        // Begruendung (Vorgabe IT-Leitung 01.12.2026: im Mail erklaeren, wieso das gemacht wird)
+        sb.AppendLine("Die Bedrohung durch Cyberkriminalität nimmt laufend zu. Ein besonders häufiges Einfallstor sind gefälschte E-Mails (Phishing), die uns als Nutzerinnen und Nutzer am digitalen Arbeitsplatz erreichen. Mit regelmässigen E-Mail Phishing Simulationen prüfen und schärfen wir die Aufmerksamkeit aller Mitarbeitenden. Die bisherigen Ergebnisse zeigen, dass wir uns verbessern müssen. Deshalb beziehen wir die Vorgesetzten stärker ein und es gelten klare Regeln bei wiederholten Klicks. Die simulierten Mails sind ungefährlich; ein Klick zeigt aber, wo wir noch aufmerksamer werden müssen.");
         sb.AppendLine();
         sb.AppendLine($"Im Zeitraum {von:dd.MM.yyyy} bis {bis:dd.MM.yyyy} haben folgende Mitarbeitende aus Ihrem Team in der E-Mail Phishing Simulation (SoSafe) auf den Link einer simulierten Phishing-Mail geklickt:");
         sb.AppendLine();
@@ -290,13 +292,13 @@ public static class SoSafeMailText
         if (regelnAb is { } ab)
         {
             sb.AppendLine($"Seit dem {ab:dd.MM.yyyy} gelten folgende Regeln (gezählt werden Klicks ab diesem Datum):");
-            sb.AppendLine("- 1x Klicken: verpflichtendes SoSafe E-Learning");
-            sb.AppendLine("- 2x Klicken: Gespräch mit dem Teamleiter, Gesprächsnotiz an HR");
-            sb.AppendLine("- 3x Klicken: Gespräch mit Team- und Bereichsleiter, Gesprächsnotiz an HR, „gelbe Karte“");
-            sb.AppendLine("- 4x Klicken: Prüfung weiterer disziplinarischer Massnahmen, „rote Karte“");
+            sb.AppendLine("- 1x Klicken: Verpflichtendes Phishing Training");
+            sb.AppendLine("- 2x Klicken: Gespräch mit Teamleiter (Gesprächsnotizen an HR)");
+            sb.AppendLine("- 3x Klicken: Gespräch mit Teamleiter und Bereichsleiter (Gesprächsnotizen an HR): „gelbe Karte“");
+            sb.AppendLine("- 4x Klicken: Weitere disziplinarische Massnahmen falls nötig: „rote Karte“");
         }
         else
-            sb.AppendLine("Die genannten Mitarbeitenden werden zum SoSafe E-Learning (Refresher) aufgeboten.");
+            sb.AppendLine("Die genannten Mitarbeitenden werden zum Phishing Training (Refresher) aufgeboten.");
         if (mitHr)
         {
             sb.AppendLine();
@@ -310,17 +312,18 @@ public static class SoSafeMailText
                 });
         }
         sb.AppendLine();
-        // Ansprechpartner aus SoSafe:Mail:Ansprechpartner (Wunsch Ingo 01.12.: nicht die ICT; Name nur auf dem Server, oeffentliches Repo)
-        sb.AppendLine($"Bitte sprechen Sie das Thema in Ihrem Team an. Bei Fragen wenden Sie sich an {(string.IsNullOrWhiteSpace(ansprechpartner) ? "die ICT" : ansprechpartner.Trim())}.");
+        // ohne Satz „Bei Fragen wenden Sie sich an …“ (Vorgabe IT-Leitung 01.12.)
+        sb.AppendLine("Bitte sprechen Sie das Thema in Ihrem Team an.");
         sb.AppendLine();
         sb.AppendLine("Freundliche Grüsse");
         sb.AppendLine("Trafag ICT");
     }
 
-    private static void Englisch(StringBuilder sb, SoSafeTeam team, List<SoSafeKlickPerson> leute, DateOnly von, DateOnly bis, DateOnly? regelnAb, bool mitHr,
-        string? ansprechpartner)
+    private static void Englisch(StringBuilder sb, SoSafeTeam team, List<SoSafeKlickPerson> leute, DateOnly von, DateOnly bis, DateOnly? regelnAb, bool mitHr)
     {
         sb.AppendLine($"Dear {team.Vorgesetzter.Name}");
+        sb.AppendLine();
+        sb.AppendLine("The threat of cybercrime is constantly increasing. Fake emails (phishing) that reach us at our digital workplace are one of the most common entry points. With regular email phishing simulations we test and sharpen the attention of all employees. Our results so far show that we need to improve. We are therefore involving managers more closely, and clear rules apply to repeated clicks. The simulated emails are harmless, but a click shows where we need to be more attentive.");
         sb.AppendLine();
         sb.AppendLine($"Between {von:dd.MM.yyyy} and {bis:dd.MM.yyyy}, the following members of your team clicked the link in a simulated phishing email (SoSafe email phishing simulation):");
         sb.AppendLine();
@@ -341,13 +344,13 @@ public static class SoSafeMailText
         if (regelnAb is { } ab)
         {
             sb.AppendLine($"Since {ab:dd.MM.yyyy} the following rules apply (clicks are counted from this date):");
-            sb.AppendLine("- 1 click: mandatory SoSafe e-learning");
-            sb.AppendLine("- 2 clicks: conversation with the team leader, written note to HR");
-            sb.AppendLine("- 3 clicks: conversation with team leader and head of department, written note to HR, \"yellow card\"");
-            sb.AppendLine("- 4 clicks: further disciplinary measures will be considered, \"red card\"");
+            sb.AppendLine("- 1 click: Mandatory phishing training");
+            sb.AppendLine("- 2 clicks: Conversation with team leader (notes to HR)");
+            sb.AppendLine("- 3 clicks: Conversation with team leader and head of department (notes to HR): \"yellow card\"");
+            sb.AppendLine("- 4 clicks: Further disciplinary measures if necessary: \"red card\"");
         }
         else
-            sb.AppendLine("These employees will be enrolled in the SoSafe e-learning (refresher).");
+            sb.AppendLine("These employees will be enrolled in the phishing training (refresher).");
         if (mitHr)
         {
             sb.AppendLine();
@@ -361,7 +364,7 @@ public static class SoSafeMailText
                 });
         }
         sb.AppendLine();
-        sb.AppendLine($"Please raise the topic with your team. If you have any questions, please contact {(string.IsNullOrWhiteSpace(ansprechpartner) ? "Trafag ICT" : ansprechpartner.Trim())}.");
+        sb.AppendLine("Please raise the topic with your team.");
         sb.AppendLine();
         sb.AppendLine("Kind regards");
         sb.AppendLine("Trafag ICT");
