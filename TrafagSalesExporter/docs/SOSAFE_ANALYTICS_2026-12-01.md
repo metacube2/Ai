@@ -189,6 +189,6 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
 - **Fruehere Klicks (Wunsch Ingo nach Testmail):** Mail zeigt je Person unter den Klicks des Zeitraums „fruehere Klicks seit <Stichtag>
   (zaehlen fuer die Massnahme)“, englisch „earlier clicks since … (counted for the action)“; nur zaehlende Klicks ab Stichtag vor dem
   Zeitraum, ohne Stichtag keine. `457cc533`, deployed 13:59 (bitgleich, Alarme nur Checkpoints/-wal/-shm). Tests 1988/1988.
-- **Anleitung Wochenversand:** `DownloadsAnleitung_SoSafe_Wochenversand.pdf` (4 Seiten, Skizzen mit erfundenen Namen; Quelle im Scratchpad):
+- **Anleitung Wochenversand:** `DownloadsAnleitung_SoSafe_Wochenversand.pdf` (*14:07 neu mit echten Screenshots der Seite, 5 Seiten, Namen geschwaerzt bzw. weggeschnitten, Sendeknopf nur bis zur Bestaetigung geklickt und abgebrochen; davor 4 Seiten Skizzen*; Quelle im Scratchpad):
   einmalig Modus echt und Stichtag, dann je Woche entsperren, Import, Fraglich/Ohne Vorgesetzten, Reiter Wochen, Senden mit Bestaetigung,
   Kontrolle im Reiter Versand, Fehlerbilder.
