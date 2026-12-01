@@ -1625,3 +1625,10 @@ Mail von Ingo in den Chat kopiert. Auftrag Ingo 01.12. „mache die tasks die du
   15:27) nur noch um **06:45** (`Shopfloor:Zd05SyncTimes`); die Laeufe 04:00/12:45 lesen alles andere, der Knopf weiter alles. ShopZd05Set
   wird in T76 wie der Report umgebaut (Fertigungsauftrag nicht als Zugang, ohne `UP TO 4000 ROWS`), Agent sap-t76 laeuft; danach Bescheid
   an Fabio zum Vergleich mit Marcos Liste. Infosatz-Job 70953: Plan von Ingo freigegeben, Bau in T76 laeuft (Agent sap-t76).
+- *Nachtrag 01.12. 15:46 (ZD05 Weg a, Agent sap-t76, nur T76):* **ShopZd05Set rechnet in T76 wie ZD05**, Transport **`T76K912969`**
+  (Aufgabe `T76K912970`, nur DPC-Methode GET_ENTITYSET, nicht freigegeben): Fertigungsauftrag als Zugang entfernt, `UP TO 4000 ROWS`
+  gestrichen, Rechenfelder mit den Typen der Report-Tabelle (Rundung wie Report). Test Disponenten 001–006 und A99: **0 Abweichungen**
+  (vorher 001: 4 Materialien fehlten; 003: C24254 fehlte, B66360 anderes Datum). Gateway-Aufruf 003: 65 Saetze gleich dem Report, 15 s.
+  Notiz `saptasks/shopfloor_sap/ZD05_WIE_REPORT_2026-12-01.md`, Ablagen vorher/nachher, Pruefreport `Z_KOI_ZD05_VGL` ($TMP). **Offen Ingo:**
+  Transport freigeben und nach P76 importieren, Kurztextsprache (Board ruft ZD05 ohne sap-language; Vorschlag `sap-language=DE` im Board),
+  Pruefreport behalten oder loeschen; danach Bescheid an Fabio.
