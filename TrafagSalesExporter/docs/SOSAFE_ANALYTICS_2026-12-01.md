@@ -86,3 +86,10 @@ keine Sicherung, Commit-Zeile `d2b72110`, bitgleich; Alarm nur `-wal`/`-shm` der
 auf dem Share angelegt. Review der Hauptsitzung: kein Name, keine Mailadresse (ausser ict@trafag.com) und kein Passwort im Diff; Regeln
 fraglich/Reihenfolge Vorgesetzter/einmal je Zeitraum/Modus test im Code nachgelesen. Offen: Passwort setzen (Ingo), CSV hochladen,
 Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, Modus test, Vorgesetzter AT.
+
+## Gruppenregeln eingetragen und Import geprueft (10:29)
+
+- Ingo hat die CSV hochgeladen (13303 Zeilen neu, 214 uebersprungen = Zeilen ohne Benutzer-E-Mail: 207 CH, 7 MSATRDE; darunter 4 Klicks, nicht zuordenbar) und sich im Arbeits-Chrome angemeldet.
+- Claude hat 10:27–10:29 im Arbeits-Chrome die zehn Gruppenregeln nach Ingos Angaben (Chat 01.12.) eingetragen: GFS, IN, CZ an den COO; MSATRDE, TRDE, US, UK, FR, IT, ES an den CSO (Namen/Adressen nur in `sosafe.db`). Ohne Vorgesetzten danach 7 Personen (4 CH ohne `manager` im AD, 3 AT ohne Regel), im 6-Monats-Fenster 3.
+- Unabhaengige Nachrechnung aus der CSV (Python, 01.06.–30.11.2026) stimmt mit der Seite ueberein: 8317 ausgelieferte Zustellungen, 234 bestaetigte Fehlklicks, 49 fraglich, Klickrate 2.81 %, 140 Personen, 63 Wiederholer (Verteilung 77/44/10/7/2), Klickrate CH 3.6 %, IT 0.3 %; gesamt 467 Klicks, 75 fraglich, 211 Personen; keine doppelten Schluessel. Einzige Abweichung: Die Gruppentabelle ordnet eine Person einer Gruppe zu (CH mit Klick 135 statt 134, Gruppe NON erscheint nicht), weil Personen in mehreren Nutzergruppen vorkommen.
+- Offen: Vorgesetzter AT (Ingo), 4 CH-Personen ohne `manager` im AD (von Hand oder AD pflegen), SMTP-Konto ict@trafag.com.
