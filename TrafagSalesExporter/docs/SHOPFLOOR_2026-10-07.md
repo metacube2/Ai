@@ -1590,7 +1590,12 @@ Mail von Ingo in den Chat kopiert. Auftrag Ingo 01.12. „mache die tasks die du
   in T76, Fabio vergleicht danach, Ziel null Abweichungen. **Offen bei Ingo:** Weg (a) Set Regel fuer Regel an den Report angleichen
   (Empfehlung, Marcos Report bleibt unberuehrt) oder (b) Report-Logik in einen gemeinsamen Baustein; und eigene ZD05-Zeit 06:45 statt
   den ganzen Abgleich zu verschieben (Vorrat, Tagesziel, Verzug sind Stichtagswerte aus dem Lauf 04:00). Vorbereitung T76 nur lesend:
-  `saptasks/shopfloor_sap/T76_LESEN_2026-12-01_KNMT_ZD05.md`.
+  `saptasks/shopfloor_sap/T76_LESEN_2026-12-01_KNMT_ZD05.md` (Agent sap-t76, T76 nur per RFC gelesen, 09:19): Report und Set in T76 zeilengleich mit den
+  Ablagen; **einzige Auswahl-Abweichung ist der Fertigungsauftrag als Zugang** (Set Z. 545–566, Report zaehlt nur Bestellungen); dazu
+  `UP TO 4000 ROWS` beim MARC-Lesen (kann in P76 Positionen abschneiden), Rundung Anteil Plan (DEC 8,0 im Report), MAKT in Anmeldesprache.
+  Weg (a) = 32 Zeilen raus plus Zeilengrenze weg; Rueckbau = Ablage `..._2026-11-27_zd05_neu.abap`. In T76 hat C24254 nach Report eine
+  Unterdeckung, die das Set wegen zweier Fertigungsauftraege nicht sieht (belegt); B66360/E11229 in T76 nicht nachstellbar (aeltere Kopie).
+  Codes/Bemerkungen werden nur vom letzten Vortag uebernommen (`ShopfloorZd05.cs`), Kommentar dort sagt „pro Material“.
 - **Radar je Stichtag (Abschnitt 30, Punkt 13):** erster automatischer Stand am 30.11. um 18:03:20 festgehalten (Art „monatsende“,
   Benutzer Shop-Floor, Total 0,95 %), per `api/radar` am 01.12. 09:00 geprueft. Nachpruefung damit erledigt.
 - Fragen 4–7 (Werk 1200): `saptasks/tmvfu_werk1200/NOTES.md` Abschnitt 9; Fragen 8–13 (Infosatz-Job): `saptasks/infosatz_70953_job/PLAN_2026-11-30.md` Kopf.

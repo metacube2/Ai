@@ -392,4 +392,3 @@ form details_anzeigen tables p_row structure lvc_s_row.
   set parameter id 'MAT' field wa_matnr-matnr."#EC CI_FLDEXT_OK[2215424] during CRR
   call transaction 'MD04' and skip first screen.
 endform.                    " details_anzeigen
-Exitcode: 0
