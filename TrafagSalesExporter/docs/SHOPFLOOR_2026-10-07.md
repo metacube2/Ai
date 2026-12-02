@@ -1632,3 +1632,6 @@ Mail von Ingo in den Chat kopiert. Auftrag Ingo 01.12. „mache die tasks die du
   Notiz `saptasks/shopfloor_sap/ZD05_WIE_REPORT_2026-12-01.md`, Ablagen vorher/nachher, Pruefreport `Z_KOI_ZD05_VGL` ($TMP). **Offen Ingo:**
   Transport freigeben und nach P76 importieren, Kurztextsprache (Board ruft ZD05 ohne sap-language; Vorschlag `sap-language=DE` im Board),
   Pruefreport behalten oder loeschen; danach Bescheid an Fabio.
+- *Nachtrag 02.12. 06:44:* **`T76K912969` laut Ingo nach P76 importiert** (vor 06:43; von Claude in P76 nicht nachgeprueft, keine Lesefreigabe).
+  Der erste ZD05-Import nach neuer Logik ist der Lauf heute 06:45. Nebenbefund: nach einem App-Start holt der ZD05-Zeitplan den letzten
+  verpassten 06:45-Termin sofort nach (01.12. nach dem Deploy: 24 Positionen), wie der normale Abgleich.
