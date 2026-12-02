@@ -23,7 +23,7 @@ public static class ShopfloorSapVerrechnung
     public const string Feld = "verrechnung_morgen";
 
     /// <summary>Transport des Sets in T76 (fuer den 404-Hinweis).</summary>
-    public const string Transport = "TRANSPORT_OFFEN";
+    public const string Transport = "T76K912974";
 
     /// <summary>Werte fuer den Abfragetag aus den Zeilen von ShopVerrSet. Schreibt nichts.</summary>
     public static JsonObject Compute(DateOnly day, IReadOnlyList<JsonElement> rows, IReadOnlyCollection<string> ohneKunden)
