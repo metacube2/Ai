@@ -93,7 +93,7 @@ Testreport loeschen: SE38 `Z_KOI_ZD05_VGL` (lokal, ohne Transport). *Erledigt 02
 
 ## 5. Offen / fuer Ingo
 
-1. **`T76K912969` freigeben und nach P76 importieren** (Ingo). Nur DPC, Caches nicht noetig.
+1. *(Erledigt: R 02.12. 06:42, laut Ingo in P76.)* **`T76K912969` freigeben und nach P76 importieren** (Ingo). Nur DPC, Caches nicht noetig.
 2. **Texte:** Set und Report lesen MAKT mit `sy-langu`. Das Board ruft ohne `sap-language`; im P76-Gateway kann das EN sein
    (LEARNINGS 2026-11-13/18), ZD05 im Dialog zeigt die Anmeldesprache. Wirkt nur auf den Kurztext. Entscheid: im Set fest `'D'`
    oder im Board `sap-language=DE` anhaengen (Vorschlag: Board, dann bleibt das Set wortgleich zum Report).

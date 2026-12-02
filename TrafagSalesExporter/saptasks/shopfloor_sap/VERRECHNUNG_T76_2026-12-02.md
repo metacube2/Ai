@@ -1,7 +1,7 @@
 # Shopfloor Punkt 8: „Verrechnung bis morgen“ als `ShopVerrSet` (T76, 2026-12-02)
 
 Stand: 2026-12-02 14:15. Gebaut vom Agenten sap-t76 im Auftrag der Hauptsitzung („bereite alles vor“, Captain 02.12. 13:45).
-Nur T76 Mandant 100; P76 weder gelesen noch beschrieben. **Auftrag `T76K912974` ist nicht freigegeben.**
+Nur T76 Mandant 100; P76 weder gelesen noch beschrieben. **Auftrag `T76K912974` ist nicht freigegeben.** *(Ueberholt 02.12. 15:50: von Ingo freigegeben 14:43 und nach P76 importiert; Caches in P76 stehen aus, Vorschau dort noch 404.)*
 Board-Seite (C#) baut die Hauptsitzung getrennt.
 
 ## 1. Fachliche Definition (Fabio, unveraendert uebernommen)

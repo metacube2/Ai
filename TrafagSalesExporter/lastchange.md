@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-02 15:50: Shopfloor B2 Kundenname in T76 (`T76K912978`), `T76K912974` in P76, Caches offen
+
+- Rueckstandslisten bekommen Kunde aus SAP (Board `48510441`, Schalter aus); Verrechnung wartet auf Cache-Leerung in P76.
+
 ## 2026-12-02 14:32: Shopfloor Forecast mit ueberfaelligen Auftraegen, deployed 14:30 (`8d9e0d75`)
 
 - Offene Auftraege bis 60 Tage vor heute in Liste und Tagesfilter (ab dem naechsten SAP-Lauf).

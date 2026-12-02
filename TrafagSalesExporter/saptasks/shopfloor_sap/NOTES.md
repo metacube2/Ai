@@ -1,6 +1,6 @@
 # Shopfloor: Mengen aus SAP (ShopRmSet, ShopProdSet)
 
-Stand: 2026-11-27 15:30: `ShopZd05Set` ohne Bestell-Pruefung, Fertigungsauftrag als Zugang, `T76K912964` von Ingo freigegeben (14:38) und **in P76 importiert** (14:47, RC 0; Abschnitt 12). Board seit 15:47 mit Disponenten 001–006 (`76615393`, Startlauf 15:48 25 Positionen). Davor 13:30: in T76 aktiv, nicht freigegeben. Davor 2026-11-26 12:00: Welle 2 (Nenner `ShopMatBezugSet`, VF/WE und Punkt 9 `ShopKdTerminSet`) in T76 gebaut und geprueft, Auftrag `T76K912954` **nicht freigegeben**, nicht in P76 (Abschnitt 11, Plan `PLAN_WELLE2_2026-11-25.md` Abschnitt 11). Davor 2026-11-16 abends: `T76K912906` ist von Ingo freigegeben und nach P76 importiert (Meldung 16.11. ~16:10, Caches P76 nicht geleert); Abnahme in P76 `P76_ABNAHME_2026-11-16.md`; im Cockpit sind Status- und Materialfilter seit 16.11. 17:06 eingeschaltet (`docs/SHOPFLOOR_2026-10-07.md` 23). Ueberholt damit unten „**nicht freigegeben**, nicht in P76“ und Abschnitt 10.7 Punkt 1. Davor Stand 2026-11-13 15:05: juengster Inhalt ist Abschnitt 10, Layoutfilter ZC22/ZC27 (`Matex` an `ShopRmSet`; `Sttxt`, `Arbpl`, `Vornr`, `Avo` an `ShopAufSet`) in T76 aktiv und gegen ZC22/ZC27 geprueft, Auftrag `T76K912906` **nicht freigegeben**, nicht in P76. Davor 2026-11-12 (Doku-Pruefung: Kopf um Abschnitt 9 ergaenzt, Importstand `T76K912860` nachgetragen): Abschnitt 9 vom 2026-11-09, Auftragsvorrat Typ VR (`T76K912860`; laut Wochen_Todo 110 in P76 und seit 09.11. 15:11 live). Davor 2026-11-02, KEA0 fuer J2/J3 gelesen (Abschnitt 6, Nachtrag). Davor 2026-10-19 10:05, **produktiv, Produktionstag statt Abfragetag, DW prod** (Abschnitt 8). Vorher: 2026-10-16 09:51, **produktiv**: in P76 importiert, gegen Fabios Kontrollwerte gleich, Schreiben eingeschaltet (`9d6b5d2`), Erstlauf fuer den 16.10. geschrieben.
+Stand: 2026-12-02 15:50: Transportstand Shopfloor (Abschnitt „Nachtrag 02.12.“ am Ende): 954, 969, 974 in P76, 978 in T76 offen; davor 2026-11-27 15:30: `ShopZd05Set` ohne Bestell-Pruefung, Fertigungsauftrag als Zugang, `T76K912964` von Ingo freigegeben (14:38) und **in P76 importiert** (14:47, RC 0; Abschnitt 12). Board seit 15:47 mit Disponenten 001–006 (`76615393`, Startlauf 15:48 25 Positionen). Davor 13:30: in T76 aktiv, nicht freigegeben. Davor 2026-11-26 12:00: Welle 2 (Nenner `ShopMatBezugSet`, VF/WE und Punkt 9 `ShopKdTerminSet`) in T76 gebaut und geprueft, Auftrag `T76K912954` **nicht freigegeben**, nicht in P76 (Abschnitt 11, Plan `PLAN_WELLE2_2026-11-25.md` Abschnitt 11). Davor 2026-11-16 abends: `T76K912906` ist von Ingo freigegeben und nach P76 importiert (Meldung 16.11. ~16:10, Caches P76 nicht geleert); Abnahme in P76 `P76_ABNAHME_2026-11-16.md`; im Cockpit sind Status- und Materialfilter seit 16.11. 17:06 eingeschaltet (`docs/SHOPFLOOR_2026-10-07.md` 23). Ueberholt damit unten „**nicht freigegeben**, nicht in P76“ und Abschnitt 10.7 Punkt 1. Davor Stand 2026-11-13 15:05: juengster Inhalt ist Abschnitt 10, Layoutfilter ZC22/ZC27 (`Matex` an `ShopRmSet`; `Sttxt`, `Arbpl`, `Vornr`, `Avo` an `ShopAufSet`) in T76 aktiv und gegen ZC22/ZC27 geprueft, Auftrag `T76K912906` **nicht freigegeben**, nicht in P76. Davor 2026-11-12 (Doku-Pruefung: Kopf um Abschnitt 9 ergaenzt, Importstand `T76K912860` nachgetragen): Abschnitt 9 vom 2026-11-09, Auftragsvorrat Typ VR (`T76K912860`; laut Wochen_Todo 110 in P76 und seit 09.11. 15:11 live). Davor 2026-11-02, KEA0 fuer J2/J3 gelesen (Abschnitt 6, Nachtrag). Davor 2026-10-19 10:05, **produktiv, Produktionstag statt Abfragetag, DW prod** (Abschnitt 8). Vorher: 2026-10-16 09:51, **produktiv**: in P76 importiert, gegen Fabios Kontrollwerte gleich, Schreiben eingeschaltet (`9d6b5d2`), Erstlauf fuer den 16.10. geschrieben.
 *Ueberholt:* „Cockpit-Abruf mit ausgeschaltetem Schreiben“ (bis 09:50).
 Auftrag: Mail Fabio 16.10. (Datenabfragen J5 Logistik, J8 Tagesmengen SEH/TR5, J11 FPY SEH), von Ingo weitergeleitet.
 
@@ -311,7 +311,7 @@ Vergleich vorher/nachher ohne `Avo` steht deshalb nur im Report.
 Auftrag Ingo 26.11. („Direkt in T76 bauen“), Plan `PLAN_WELLE2_2026-11-25.md` Abschnitt 11 (Nachtrag 1b als erster Schritt, E4), Punkt 9 aus
 Fabios Mail 26.11. 10:29 im selben Set. Nur T76/100; P76 nicht beruehrt. Eigene Sitzung `/app/con[1]/ses[2]` (per `SapGuiT76Hilfe.vbs neu`;
 Ingos `ses[0]` SE10 und `ses[1]` SE80 nicht angefasst), am Ende mit `zu` geschlossen. Die SAP-GUI-Sicherheitsabfrage kam nicht.
-**`T76K912954` (Aufgabe `T76K912955`) ist nicht freigegeben.**
+**`T76K912954` (Aufgabe `T76K912955`) ist nicht freigegeben.** *(Ueberholt: R seit 26.11. 13:13, laut Ingo 02.12. in P76.)*
 
 ### 11.1 Objekte, Auftrag `T76K912954` „Shopfloor W2: Nenner, VF/WE-Termine, KD-Daten (Gateway)“ (Ziel P76, D)
 
@@ -366,7 +366,7 @@ Gemessene Ausgabeform (Beispiel 409313/10 KD): `Vbeln` „409313“, `Posnr` „
 
 ### 11.4 Offen, was Ingo tun muss
 
-1. **`T76K912954` freigeben und nach P76 importieren** (Ingo), danach in P76 `/IWBEP/CACHE_CLEANUP`, dann `/IWFND/CACHE_CLEANUP`
+1. *(Erledigt, laut Ingo 02.12. in P76.)* **`T76K912954` freigeben und nach P76 importieren** (Ingo), danach in P76 `/IWBEP/CACHE_CLEANUP`, dann `/IWFND/CACHE_CLEANUP`
    (`ZPOWERBI_EINKAUF_MDL`); bei 404 die Runde wiederholen (11.2). Abnahme P76: `ShopMatBezugSet` KW 47 (16. bis 21.11.2026) gegen Fabios
    1'525; `ShopKdTerminSet` 419371/10 gegen MD04 desselben Moments (Plan 6.3 g).
 2. Board-Seite gegen die Schnittstelle in Plan 11.8 bauen (eigener Commit).
@@ -400,3 +400,11 @@ Gebaut vom Agenten sap-t76, von der Hauptsitzung per RFC (E070/E071) und Quellte
   „nicht freigegeben“ sind damit ueberholt. Zaehlung je Disponent in P76 per Gateway steht aus (Browser erreichte den Dienst am
   27.11. nach dem VPN-Abbruch nicht); das Board liest weiter nur 001/003, bis `Zd05Dispo` umgestellt ist.
 - **Nachtrag 27.11. 16:00: Board umgestellt** (Disponenten 001–006, Fehler je Disponent, deployed `76615393`, `docs/SHOPFLOOR_2026-10-07.md` 29). Wirknachweis produktiv: Startlauf nach dem Deploy 15:48 (Nachholung des 12:45-Slots), `api/sap/status` ok, keine `zd05_fehler`, 25 ZD05-Positionen (26.11.: 25), 5 neu, 5 erledigt. Von Marcos neun fehlenden Positionen (Punkt 12) jetzt da: H90313 (Disponent 004), B66364, D64231, D65038, QE11155. Weiter nicht da: E11229 (002), B66360 und C24254 (Eigenfertigung; in T76 durch die FA-Regel draussen, in P76 nicht einzeln geprueft), C37815 (Uhrzeit). Neu erledigt: E11155 (laut Fabio richtig), C17525, C33181, C35538, E17029 (Ursache nicht geprueft, moeglich FA-Regel). Gateway-Zaehlung je Disponent nicht moeglich (Chrome erreicht travp762:8000 seit dem VPN-Abbruch nicht).
+
+## Nachtrag 02.12.2026: Transportstand Shopfloor-Sets (Stand 2026-12-02 15:50)
+
+`T76K912954` (Welle 2: TVAV/Angebote/Rueckstand-Termine, Nenner) R seit 26.11. 13:13, laut Ingo 02.12. in P76; `T76K912969` (ZD05 wie Report) R 02.12. 06:42, laut Ingo in P76; `T76K912974` (Verrechnung bis morgen) R 02.12. 14:43, von Ingo am 02.12. nachmittags nach P76 importiert; `T76K912978` (Kundenname in ShopKdTerminSet) D, nicht freigegeben.
+Reihenfolge fuer P76 ist wichtig: jeder Auftrag nimmt die ganzen Methoden `DEFINE` und `GET_ENTITYSET` mit; 974 und 978 brauchen die
+Strukturen aus 954. Neue Sets (`ShopVerrSet`) brauchen in P76 nach dem Import `/IWBEP/CACHE_CLEANUP` und `/IWFND/CACHE_CLEANUP`, meist zwei
+Runden; neue Eigenschaften an bestehenden Sets (978) kamen in T76 nach einer Runde. Bauprotokolle: `VERRECHNUNG_T76_2026-12-02.md`,
+`KUNDE_KDTERM_T76_2026-12-02.md`.
