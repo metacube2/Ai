@@ -394,6 +394,35 @@ public sealed class SoSafeTests : IDisposable
             new SsMailProtokoll { VorgesetzterMail = "test@x.test", Status = SoSafeVersand.Test }]).Select(x => x.ToLowerInvariant()));
     }
 
+    // Wunsch Ingo 02.12.: offenen Outbox-Eintrag von Hand anpassen (An, Cc, Bcc, Betreff, Text), nur eigene Domaene, Absender fest.
+    [Fact]
+    public async Task Outbox_Eintrag_Anpassen()
+    {
+        var tl = new SoSafeVorgesetzter("Team Leiter", "tl@x.test", SoSafeQuelle.AD);
+        var bericht = new SoSafeBericht(new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), "KW:2026-12-07", "KW 50",
+            [Team(Person("eins@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 2, Vorgesetzter = tl })], []);
+        _optionen.Mail = new SoSafeMailOptions { Modus = "echt", Host = "smtp.test", Absender = "ict@x.test", RegelnAb = "2026-12-02" };
+        await _service.InOutboxAsync(bericht, "koi", erneut: false);
+        var e = Assert.Single((await _service.LadeAsync()).Outbox!, x => x.An == "tl@x.test");
+
+        await _service.OutboxAnpassenAsync(e.Id, "Neu Leiter", " Neu@X.test ", "bl@x.test; neu@x.test", "archiv@x.test", "Betreff neu", "Text\r\nneu", "ad");
+        var a = Assert.Single((await _service.LadeAsync()).Outbox!, x => x.Id == e.Id);
+        Assert.Equal(("Neu Leiter", "neu@x.test", "bl@x.test", "archiv@x.test", "Betreff neu", "Text\nneu"), (a.EmpfaengerName, a.An, a.Cc, a.Bcc, a.Betreff, a.Text));
+        Assert.StartsWith("ad ", a.Angepasst);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.OutboxAnpassenAsync(e.Id, "X", "jemand@extern.test", null, null, "B", "T", "ad"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.OutboxAnpassenAsync(e.Id, "X", "a@x.test; b@x.test", null, null, "B", "T", "ad"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.OutboxAnpassenAsync(e.Id, "X", "a@x.test", "kaputt", null, "B", "T", "ad"));
+
+        // echter Versand nimmt die angepassten Werte
+        var mails = new List<MailMessage>();
+        Assert.Equal((1, 0), await _service.OutboxSendenAsync([e.Id], "koi", mails.Add));
+        var m = Assert.Single(mails);
+        Assert.Equal(("neu@x.test", "bl@x.test", "archiv@x.test", "Betreff neu", "ict@x.test"),
+            (m.To.Single().Address, m.CC.Single().Address, m.Bcc.Single().Address, m.Subject, m.From!.Address));
+        // gesendet: nicht mehr anpassbar
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.OutboxAnpassenAsync(e.Id, "X", "a@x.test", null, null, "B", "T", "ad"));
+    }
+
     // Wunsch Ingo 02.12.: Musterfaelle fuer jede Stufe und Rolle in der Outbox, erfunden, nur Testversand.
     [Fact]
     public async Task Musterfaelle_Alle_Rollen_Nur_Testversand()

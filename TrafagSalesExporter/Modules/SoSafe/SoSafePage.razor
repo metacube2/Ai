@@ -345,6 +345,9 @@ else
     private bool _outboxBereit;
     private bool _zeigeErledigt;
     private string _testAn = string.Empty;
+    // Bearbeiten eines Outbox-Eintrags (Wunsch Ingo 02.12.)
+    private long? _bearbeitet;
+    private string _bName = string.Empty, _bAn = string.Empty, _bCc = string.Empty, _bBcc = string.Empty, _bBetreff = string.Empty, _bText = string.Empty;
     private bool _erneut;
 
     protected override async Task OnInitializedAsync()
@@ -631,6 +634,35 @@ else
         }
     }
 
+    private void Bearbeiten(SsOutbox e)
+    {
+        _bearbeitet = e.Id;
+        (_bName, _bAn, _bCc, _bBcc, _bBetreff, _bText) = (e.EmpfaengerName, e.An, e.Cc, e.Bcc, e.Betreff, e.Text);
+    }
+
+    private async Task BearbeitenSpeichern()
+    {
+        if (_bearbeitet is not { } id)
+            return;
+        _laeuft = true;
+        try
+        {
+            await Ss.OutboxAnpassenAsync(id, _bName, _bAn, _bCc, _bBcc, _bBetreff, _bText, _benutzer);
+            _bearbeitet = null;
+            _outboxBereit = false;
+            await Laden();
+            Melde("Eintrag angepasst. Prüfen mit „Text“ oder „Markierte als Test senden“.", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Melde("Nicht gespeichert: " + ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _laeuft = false;
+        }
+    }
+
     private async Task OutboxTest()
     {
         _laeuft = true;
@@ -712,13 +744,39 @@ else
                     <td><small>@e.Cc</small></td>
                     <td><small>@e.Bcc</small></td>
                     <td>@e.Betreff</td>
-                    <td>@SoSafeSeite.OutboxStatusText(e.Status)@if (e.GesendetAm is { } g) {<br /><small>@SoSafeSeite.Datum(g) @e.GesendetVon</small>}@if (e.Fehler is not null) {<br /><small>@e.Fehler</small>}</td>
+                    <td>@SoSafeSeite.OutboxStatusText(e.Status)@if (e.Angepasst is not null) {<br /><small>angepasst @e.Angepasst</small>}@if (e.GesendetAm is { } g) {<br /><small>@SoSafeSeite.Datum(g) @e.GesendetVon</small>}@if (e.Fehler is not null) {<br /><small>@e.Fehler</small>}</td>
                     <td><small>@SoSafeSeite.Datum(e.ErstelltAm)<br />@e.ErstelltVon</small></td>
-                    <td><MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => VorschauUmschalten(schluessel)">@(_vorschau.Contains(schluessel) ? "ausblenden" : "Text")</MudButton></td>
+                    <td>
+                        <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => VorschauUmschalten(schluessel)">@(_vorschau.Contains(schluessel) ? "ausblenden" : "Text")</MudButton>
+                        @if (istOffen)
+                        {
+                            <MudButton Size="Size.Small" Variant="Variant.Text" Disabled="@_laeuft" OnClick="() => Bearbeiten(e)">Bearbeiten</MudButton>
+                        }
+                    </td>
                 </tr>
                 @if (_vorschau.Contains(schluessel))
                 {
                     <tr><td colspan="10"><div class="ss-mailvorschau"><b>@e.Betreff</b><br />@e.Text</div></td></tr>
+                }
+                @if (_bearbeitet == e.Id)
+                {
+                    <tr><td colspan="10">
+                        <MudPaper Class="pa-3" Elevation="1">
+                            <MudText Typo="Typo.subtitle2" Class="mb-2">Eintrag anpassen (Absender bleibt @mo.Absender; Adressen nur @@@mo.AbsenderDomaene@(SoSafeMuster.IstMuster(e.Zeitraum) ? $" oder @{SoSafeMuster.Domaene}" : ""); erneutes „In Outbox legen“ setzt auf den Versandplan zurück)</MudText>
+                            <div class="d-flex flex-wrap gap-2">
+                                <MudTextField T="string" @bind-Value="_bName" Label="Name Empfänger" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:260px" />
+                                <MudTextField T="string" @bind-Value="_bAn" Label="An (eine Adresse)" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:320px" />
+                                <MudTextField T="string" @bind-Value="_bCc" Label="Cc (mit ; getrennt)" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:420px" />
+                                <MudTextField T="string" @bind-Value="_bBcc" Label="Bcc (mit ; getrennt)" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:320px" />
+                            </div>
+                            <MudTextField T="string" @bind-Value="_bBetreff" Label="Betreff" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-2" />
+                            <MudTextField T="string" @bind-Value="_bText" Label="Text" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="16" Class="mt-2" Style="font-family:monospace" />
+                            <div class="d-flex gap-2 mt-2">
+                                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" Disabled="@_laeuft" OnClick="BearbeitenSpeichern">Speichern</MudButton>
+                                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => _bearbeitet = null">Abbrechen</MudButton>
+                            </div>
+                        </MudPaper>
+                    </td></tr>
                 }
             }
         </table>

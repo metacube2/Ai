@@ -325,6 +325,26 @@ public sealed class SoSafeService(
         }
     }
 
+    /// <summary>Einen offenen Outbox-Eintrag von Hand anpassen (Empfaenger, Cc, Bcc, Betreff, Text).</summary>
+    public async Task OutboxAnpassenAsync(long id, string name, string an, string? cc, string? bcc, string betreff, string text, string benutzer,
+        CancellationToken ct = default)
+    {
+        var o = options.CurrentValue.Mail;
+        await Sperre.WaitAsync(ct);
+        try
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(ct);
+            var e = await db.Outbox.SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw new InvalidOperationException("Eintrag nicht gefunden");
+            SoSafeOutbox.Anpassen(e, o, name, an, cc, bcc, betreff, text, benutzer, Jetzt);
+            await db.SaveChangesAsync(ct);
+            logger.LogInformation("SoSafe: Outbox-Eintrag {Id} angepasst ({Benutzer})", id, benutzer);
+        }
+        finally
+        {
+            Sperre.Release();
+        }
+    }
+
     /// <summary>Testversand der markierten Outbox-Eintraege an eine Adresse der eigenen Domaene, unabhaengig vom Modus.</summary>
     public async Task<(int Ok, int Fehler)> OutboxTestAsync(IReadOnlyCollection<long> ids, string an, string benutzer, Action<MailMessage>? send = null,
         CancellationToken ct = default)

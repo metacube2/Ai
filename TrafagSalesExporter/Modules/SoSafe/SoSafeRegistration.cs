@@ -75,6 +75,9 @@ internal sealed class SoSafeStartUndSicherung(
                 await db.Database.EnsureCreatedAsync(stoppingToken);
                 // Outbox (02.12.2026) auch in einer schon bestehenden Datenbank anlegen
                 await db.Database.ExecuteSqlRawAsync(SoSafeOutbox.CreateSql, stoppingToken);
+                // Spalte Angepasst (02.12.2026) in einer Outbox von vorher nachziehen; gibt es sie schon, meldet SQLite „duplicate column“
+                try { await db.Database.ExecuteSqlRawAsync(SoSafeOutbox.AngepasstSql, stoppingToken); }
+                catch (Microsoft.Data.Sqlite.SqliteException ex) when (ex.Message.Contains("duplicate column", StringComparison.OrdinalIgnoreCase)) { }
                 await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;", stoppingToken);
             }
             logger.LogInformation("SoSafe: Datenbank bereit unter {Pfad}", pfad);

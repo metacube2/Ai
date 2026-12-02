@@ -30,6 +30,8 @@ public sealed class SsOutbox
     public DateTime? GesendetAm { get; set; }
     public string? GesendetVon { get; set; }
     public string? Fehler { get; set; }
+    /// <summary>Von Hand angepasst (Wunsch Ingo 02.12.2026): wer und wann; null = wie vom Versandplan erzeugt.</summary>
+    public string? Angepasst { get; set; }
 }
 
 public static class SoSafeOutbox
@@ -50,7 +52,8 @@ public static class SoSafeOutbox
             "Zeitraum" TEXT NOT NULL, "Rolle" TEXT NOT NULL, "EmpfaengerName" TEXT NOT NULL, "An" TEXT NOT NULL,
             "Cc" TEXT NOT NULL, "Bcc" TEXT NOT NULL, "Betreff" TEXT NOT NULL, "Text" TEXT NOT NULL,
             "Personen" INTEGER NOT NULL, "Klicks" INTEGER NOT NULL, "Status" TEXT NOT NULL,
-            "ErstelltAm" TEXT NOT NULL, "ErstelltVon" TEXT NOT NULL, "GesendetAm" TEXT NULL, "GesendetVon" TEXT NULL, "Fehler" TEXT NULL);
+            "ErstelltAm" TEXT NOT NULL, "ErstelltVon" TEXT NOT NULL, "GesendetAm" TEXT NULL, "GesendetVon" TEXT NULL, "Fehler" TEXT NULL,
+            "Angepasst" TEXT NULL);
         CREATE INDEX IF NOT EXISTS "IX_Outbox_Zeitraum_An" ON "Outbox" ("Zeitraum", "An");
         """;
 
@@ -100,6 +103,7 @@ public static class SoSafeOutbox
             e.Klicks = text.Klicks;
             e.Status = Entwurf;
             e.Fehler = null;
+            e.Angepasst = null;
             e.ErstelltAm = jetzt;
             e.ErstelltVon = benutzer;
             (offen is null ? neu : ersetzt).Add(e);
@@ -110,6 +114,49 @@ public static class SoSafeOutbox
     /// <summary>Echte Empfaenger, die schon einmal eine SoSafe-Mail bekommen haben (nur Status gesendet, Tests zaehlen nicht).</summary>
     public static HashSet<string> SchonAngeschrieben(IEnumerable<SsMailProtokoll> protokoll)
         => protokoll.Where(p => p.Status == SoSafeVersand.Gesendet).Select(p => p.VorgesetzterMail).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Spalte Angepasst fuer Datenbanken, deren Outbox vor dem 02.12.2026 11:30 angelegt wurde (Fehler „duplicate column“ ignorieren).</summary>
+    public const string AngepasstSql = "ALTER TABLE \"Outbox\" ADD COLUMN \"Angepasst\" TEXT NULL";
+
+    /// <summary>
+    /// Offenen Eintrag von Hand anpassen (Wunsch Ingo 02.12.2026: Empfaenger, Cc, Bcc, Betreff, Text ueberschreiben, fuer Tests und wenn
+    /// etwas falsch laeuft). Adressen nur der Absender-Domaene (bei Musterfaellen auch @muster.invalid); der Absender bleibt fest.
+    /// Erneutes „In Outbox legen“ setzt den Eintrag wieder auf den Versandplan zurueck.
+    /// </summary>
+    public static void Anpassen(SsOutbox e, SoSafeMailOptions o, string name, string an, string? cc, string? bcc, string betreff, string text,
+        string benutzer, DateTime jetzt)
+    {
+        if (!Offen(e))
+            throw new InvalidOperationException("Nur offene Eintraege (Entwurf, im Test gesendet, Fehler) lassen sich anpassen");
+        var domaenen = new List<string> { o.AbsenderDomaene };
+        if (SoSafeMuster.IstMuster(e.Zeitraum))
+            domaenen.Add(SoSafeMuster.Domaene);
+        string Pruefe(string adresse)
+        {
+            var a = adresse.Trim().ToLowerInvariant();
+            try { _ = new MailAddress(a); }
+            catch (FormatException) { throw new InvalidOperationException($"Keine gueltige Adresse: {adresse}"); }
+            if (!domaenen.Where(d => d.Length > 0).Any(d => a.EndsWith("@" + d, StringComparison.Ordinal)))
+                throw new InvalidOperationException($"Nur Adressen @{string.Join(" oder @", domaenen.Where(d => d.Length > 0))}: {adresse}");
+            return a;
+        }
+        if (string.IsNullOrWhiteSpace(an) || Adressen(an).Count != 1 || an.Contains(';') || an.Contains(','))
+            throw new InvalidOperationException("An: genau eine Adresse");
+        if (string.IsNullOrWhiteSpace(betreff) || string.IsNullOrWhiteSpace(text))
+            throw new InvalidOperationException("Betreff und Text duerfen nicht leer sein");
+        var neuAn = Pruefe(an);
+        // jedes Element pruefen, auch ohne @ (sonst wuerde ein Tippfehler still verworfen)
+        static IEnumerable<string> Teile(string? liste) => (liste ?? string.Empty).Split([";", ","], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var neuCc = Teile(cc).Select(Pruefe).Where(a => a != neuAn).Distinct().ToList();
+        var neuBcc = Teile(bcc).Select(Pruefe).Distinct().ToList();
+        e.EmpfaengerName = string.IsNullOrWhiteSpace(name) ? neuAn : name.Trim();
+        e.An = neuAn;
+        e.Cc = string.Join("; ", neuCc);
+        e.Bcc = string.Join("; ", neuBcc);
+        e.Betreff = betreff.Trim();
+        e.Text = text.Replace("\r\n", "\n");
+        e.Angepasst = $"{benutzer} {jetzt:dd.MM.yyyy HH:mm}";
+    }
 
     public static List<string> Adressen(string? liste)
         => (liste ?? string.Empty).Split([";", ","], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
