@@ -136,7 +136,7 @@ public sealed class SoSafeService(
         }
         var leer = string.IsNullOrWhiteSpace(vorgesetzterMail);
         if (!leer && !Mailadresse(vorgesetzterMail!))
-            throw new InvalidOperationException("Keine gueltige Mailadresse.");
+            throw new InvalidOperationException("Keine gültige Mailadresse.");
         p.OverrideMail = leer ? null : vorgesetzterMail!.Trim().ToLowerInvariant();
         p.OverrideName = leer ? null : (string.IsNullOrWhiteSpace(name) ? null : name.Trim());
         p.OverrideVon = leer ? null : benutzer;
@@ -150,7 +150,7 @@ public sealed class SoSafeService(
         if (nutzergruppe.Length == 0)
             throw new InvalidOperationException("Nutzergruppe fehlt.");
         if (!Mailadresse(vorgesetzterMail))
-            throw new InvalidOperationException("Keine gueltige Mailadresse.");
+            throw new InvalidOperationException("Keine gültige Mailadresse.");
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var r = await db.Gruppenregeln.FirstOrDefaultAsync(x => x.Nutzergruppe == nutzergruppe, ct);
         if (r is null)

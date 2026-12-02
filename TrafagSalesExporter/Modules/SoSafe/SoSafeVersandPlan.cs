@@ -37,7 +37,7 @@ public static class SoSafeVersandPlan
         SoSafeRolle.Mitarbeitende => "Mitarbeitende",
         SoSafeRolle.Teamleiter => "Teamleiter",
         SoSafeRolle.Bereichsleiter => "Bereichsleiter",
-        _ => "Laenderverantwortlicher"
+        _ => "Länderverantwortlicher"
     };
 
     /// <param name="bereichsleiterVon">Vorgesetzter des Teamleiters (AD), null = nicht gefunden.</param>

@@ -153,7 +153,7 @@ public static class SoSafeOutbox
             try
             {
                 if (!o.IstTest && SoSafeVersand.SchonGesendet(protokoll.Concat(zeilen).ToList(), e.Zeitraum, e.An))
-                    throw new InvalidOperationException("fuer diesen Zeitraum schon echt gesendet");
+                    throw new InvalidOperationException("für diesen Zeitraum schon echt gesendet");
                 using var m = Nachricht(e, o);
                 send(m);
                 e.Status = o.IstTest ? Test : Gesendet;

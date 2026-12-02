@@ -411,7 +411,7 @@ public sealed class SoSafeTests : IDisposable
         o.Passwort = "erfunden";
         Assert.True(o.Bereit);
         Assert.False(new SoSafeMailOptions().Bereit);
-        Assert.Contains(new SoSafeMailOptions { Modus = "test", Host = "h", Absender = "a@x.test" }.Fehlt(), f => f.Contains("Testempfaenger"));
+        Assert.Contains(new SoSafeMailOptions { Modus = "test", Host = "h", Absender = "a@x.test" }.Fehlt(), f => f.Contains("Testempfänger"));
     }
 
     // ---------------------------------------------------------------- Statistik
@@ -477,6 +477,29 @@ public sealed class SoSafeTests : IDisposable
         Assert.Equal(SoSafeQuelle.Gruppe, b.AllePersonen.Single(p => p.Mail == "a@x.test").Vorgesetzter!.Quelle);
         Assert.Equal(SoSafeQuelle.Override, b.AllePersonen.Single(p => p.Mail == "b@x.test").Vorgesetzter!.Quelle);
         await Assert.ThrowsAsync<InvalidOperationException>(() => _service.SpeichereRegelAsync("G", "x", "keine-mail", "koi"));
+    }
+
+    // 02.12.2026 (Pruefliste Bezeichnungen, „korrigieren alles“): Modus heisst „echt“, „smtp“ bleibt als alter Wert gueltig;
+    // Zeitraum und Outbox-Status lesbar statt als Schluessel.
+    [Fact]
+    public void Bezeichnungen_Modus_Echt_Zeitraum_Und_Outboxstatus()
+    {
+        var echt = new SoSafeMailOptions { Modus = "echt", Weg = "smtp", Host = "smtp.test", Absender = "ict@x.test" };
+        Assert.True(echt.IstSmtp);
+        Assert.Equal("echt", echt.ModusText);
+        Assert.True(echt.Bereit);
+        Assert.Equal("echt", new SoSafeMailOptions { Modus = "SMTP" }.ModusText);
+        Assert.Equal("test", new SoSafeMailOptions { Modus = "test" }.ModusText);
+        var aus = new SoSafeMailOptions();
+        Assert.Equal("aus", aus.ModusText);
+        Assert.Contains(aus.Fehlt(), f => f.Contains("„echt“"));
+
+        Assert.Equal("KW 48/2026 (23.11. bis 29.11.2026)", SoSafeSeite.ZeitraumText("KW:2026-11-23"));
+        Assert.Equal("Erstbericht 01.06.2026 bis 30.11.2026", SoSafeSeite.ZeitraumText("6M:2026-06-01:2026-11-30"));
+        Assert.Equal("irgendwas", SoSafeSeite.ZeitraumText("irgendwas"));
+        Assert.Equal("im Test gesendet (offen)", SoSafeSeite.OutboxStatusText(SoSafeOutbox.Test));
+        Assert.Equal("Entwurf", SoSafeSeite.OutboxStatusText(SoSafeOutbox.Entwurf));
+        Assert.Equal("Länderverantwortlicher", SoSafeVersandPlan.RolleText(SoSafeRolle.Laenderverantwortlicher));
     }
 
     // 02.12.2026 (Wunsch Ingo): Reiter als Unterpunkte im linken Menue; die Liste muss zur Reihenfolge der MudTabs passen.

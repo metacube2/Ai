@@ -24,12 +24,12 @@
 }
 else if (!_angemeldet)
 {
-    <MudAlert Severity="Severity.Warning">Nur fuer angemeldete Windows-Benutzer.</MudAlert>
+    <MudAlert Severity="Severity.Warning">Nur für angemeldete Windows-Benutzer.</MudAlert>
 }
 else if (!Access.IsConfigured)
 {
     <MudAlert Severity="Severity.Warning">
-        Die Seite ist gesperrt, weil noch kein Passwort gesetzt ist. Der Admin setzt es unter Admin Bereich &gt; Passwoerter, Bereich „SoSafe Analytics“ (Benutzer @Access.Username).
+        Die Seite ist gesperrt, weil noch kein Passwort gesetzt ist. Der Admin setzt es unter Admin Bereich &gt; Passwörter, Bereich „SoSafe Analytics“ (Benutzer @Access.Username).
     </MudAlert>
 }
 else if (!Access.IsUnlocked)
@@ -79,18 +79,18 @@ else
     {
         <div class="ss-kacheln">
             <div class="ss-kachel"><div class="ss-k-wert">@SoSafeSvg.N(st.Kennzahlen.Zustellungen)</div><div class="ss-k-text">Zustellungen (ausgeliefert)</div></div>
-            <div class="ss-kachel"><div class="ss-k-wert">@SoSafeSvg.N(st.Kennzahlen.Fehlklicks)</div><div class="ss-k-text">Fehlklicks (bestaetigt)</div></div>
+            <div class="ss-kachel"><div class="ss-k-wert">@SoSafeSvg.N(st.Kennzahlen.Fehlklicks)</div><div class="ss-k-text">Fehlklicks (bestätigt)</div></div>
             <div class="ss-kachel"><div class="ss-k-wert">@SoSafeSvg.N(st.Kennzahlen.Fraglich)</div><div class="ss-k-text">fraglich (vermutlich Scanner)</div></div>
             <div class="ss-kachel"><div class="ss-k-wert">@SoSafeSvg.Pct(st.Kennzahlen.Klickrate)</div><div class="ss-k-text">Klickrate</div></div>
             <div class="ss-kachel"><div class="ss-k-wert">@SoSafeSvg.N(st.Kennzahlen.PersonenMitFehlklick)</div><div class="ss-k-text">Personen mit Fehlklick</div></div>
-            <div class="ss-kachel"><div class="ss-k-wert">@SoSafeSvg.N(st.Kennzahlen.Wiederholer)</div><div class="ss-k-text">Wiederholungstaeter (mehr als 1)</div></div>
+            <div class="ss-kachel"><div class="ss-k-wert">@SoSafeSvg.N(st.Kennzahlen.Wiederholer)</div><div class="ss-k-text">Wiederholer (mehr als 1 Fehlklick)</div></div>
             <div class="ss-kachel"><div class="ss-k-wert">@SoSafeSvg.N(st.Kennzahlen.OhneVorgesetzten)</div><div class="ss-k-text">Personen ohne Vorgesetzten</div></div>
         </div>
 
         <div class="ss-grafiken mb-4">
             <div class="ss-karte ss-breit">
                 <h4>Klickrate je Kalenderwoche</h4>
-                <div class="ss-hinweis">letzte 26 abgeschlossene Wochen bis zum Ende des Zeitraums, nach Versandwoche; spaete Klicks koennen die juengsten Wochen noch erhoehen</div>
+                <div class="ss-hinweis">letzte 26 abgeschlossene Wochen bis zum Ende des Zeitraums, nach Versandwoche; späte Klicks können die jüngsten Wochen noch erhöhen</div>
                 @((MarkupString)SoSafeSvg.Linie(st.Wochen.Select(w => (w.Kw, w.Klickrate, $"{w.Kw} ({SoSafeSeite.Datum(w.Montag)}): {SoSafeSvg.Pct(w.Klickrate)}, {w.Fehlklicks} von {w.Zustellungen}")).ToList(), v => SoSafeSvg.Pct(v), 2))
                 <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => Umschalten(1)">@(Offen(1) ? "Werte ausblenden" : "Werte anzeigen")</MudButton>
                 @if (Offen(1))
@@ -105,8 +105,8 @@ else
             </div>
             <div class="ss-karte ss-breit">
                 <h4>Fehlklicks je Kalenderwoche</h4>
-                <div class="ss-hinweis">bestaetigt (zaehlen) und fraglich (noch nicht bestaetigt), nach Versandwoche</div>
-                @((MarkupString)SoSafeSvg.Gestapelt(st.Wochen.Select(w => (w.Kw, w.Fehlklicks, w.Fraglich, $"{w.Kw}: {w.Fehlklicks} bestaetigt, {w.Fraglich} fraglich")).ToList(), SoSafeSeite.LegendeBestaetigt, SoSafeSeite.LegendeFraglich, 2))
+                <div class="ss-hinweis">bestätigt (zählen) und fraglich (noch nicht bestätigt), nach Versandwoche</div>
+                @((MarkupString)SoSafeSvg.Gestapelt(st.Wochen.Select(w => (w.Kw, w.Fehlklicks, w.Fraglich, $"{w.Kw}: {w.Fehlklicks} bestätigt, {w.Fraglich} fraglich")).ToList(), SoSafeSeite.LegendeBestaetigt, SoSafeSeite.LegendeFraglich, 2))
             </div>
             <div class="ss-karte ss-breit">
                 <h4>Klickrate je Nutzergruppe</h4>
@@ -147,7 +147,7 @@ else
             </div>
             <div class="ss-karte">
                 <h4>Wiederholer</h4>
-                <div class="ss-hinweis">Personen nach Anzahl bestaetigter Fehlklicks im Zeitraum</div>
+                <div class="ss-hinweis">Personen nach Anzahl bestätigter Fehlklicks im Zeitraum</div>
                 @((MarkupString)SoSafeSvg.Saeulen(st.Wiederholer.Select(x => (x.Bucket, x.Personen, $"{x.Bucket} Fehlklick(s): {x.Personen} Personen")).ToList()))
             </div>
             <div class="ss-karte">
@@ -164,15 +164,15 @@ else
         </MudTabPanel>
         <MudTabPanel Text="Wochen">
             <div class="d-flex gap-2 align-center mb-3">
-                <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => Woche(-1)" Title="eine Woche zurueck" />
+                <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => Woche(-1)" Title="eine Woche zurück" />
                 <MudText Typo="Typo.subtitle1">@SoSafeAuswertung.WochenTitel(_woche)</MudText>
                 <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => Woche(1)" Disabled="@(_woche >= SoSafeAuswertung.LetzteWoche(Ss.Heute))" Title="eine Woche vor" />
                 <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => Woche(0)">letzte abgeschlossene Woche</MudButton>
             </div>
             @BerichtAnsicht(_wochenbericht)
-            <MudText Typo="Typo.subtitle2" Class="mt-4">Kennzahlen der letzten 12 Wochen (nach Klickwoche)</MudText>
+            <MudText Typo="Typo.subtitle2" Class="mt-4">Kennzahlen der letzten 12 Wochen nach Klickwoche (Woche, in der geklickt wurde; die Grafiken in der Übersicht zählen nach Versandwoche)</MudText>
             <table class="ss-tabelle" style="max-width:720px">
-                <tr><th>Woche</th><th>Zustellungen</th><th>Klicks</th><th>davon fraglich</th><th>Personen</th><th>Klickrate</th></tr>
+                <tr><th>Woche</th><th>Zustellungen</th><th>Klicks inkl. fraglich</th><th>davon fraglich</th><th>Personen</th><th>Klickrate</th></tr>
                 @foreach (var w in _wochen12)
                 {
                     <tr><td>KW @w.Kw (@SoSafeSeite.Datum(w.Montag))</td><td>@w.Zustellungen</td><td>@w.Klicks</td><td>@w.Fraglich</td><td>@w.Personen</td><td>@SoSafeSvg.Pct(w.Klickrate)</td></tr>
@@ -180,9 +180,9 @@ else
             </table>
         </MudTabPanel>
         <MudTabPanel Text="@($"Fraglich ({_fraglich.Count})")">
-            <MudText Typo="Typo.body2" Class="mb-2">Klicks ohne „Geoeffnet“ oder weniger als @Opt.CurrentValue.FraglichSekunden s nach dem Versand, vermutlich Link-Scanner. Sie zaehlen erst, wenn sie hier bestaetigt sind.</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">Klicks ohne „Geöffnet“ oder weniger als @Opt.CurrentValue.FraglichSekunden s nach dem Versand, vermutlich Link-Scanner. Sie zählen erst, wenn sie hier bestätigt sind.</MudText>
             <table class="ss-tabelle">
-                <tr><th>Person</th><th>Gruppe</th><th>Gesendet</th><th>Geklickt</th><th>Geoeffnet</th><th>Simulation</th><th></th></tr>
+                <tr><th>Person</th><th>Gruppe</th><th>Gesendet</th><th>Geklickt</th><th>Geöffnet</th><th>Simulation</th><th></th></tr>
                 @foreach (var z in _fraglich)
                 {
                     <tr>
@@ -195,12 +195,12 @@ else
                         <td>
                             @if (z.BestaetigtAm is null)
                             {
-                                <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => Bestaetige(z.Id, true)">bestaetigen</MudButton>
+                                <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => Bestaetige(z.Id, true)">bestätigen</MudButton>
                             }
                             else
                             {
-                                <span class="ss-marke">bestaetigt @z.BestaetigtVon @SoSafeSeite.Datum(z.BestaetigtAm)</span>
-                                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => Bestaetige(z.Id, false)">zuruecknehmen</MudButton>
+                                <span class="ss-marke">bestätigt @z.BestaetigtVon @SoSafeSeite.Datum(z.BestaetigtAm)</span>
+                                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => Bestaetige(z.Id, false)">zurücknehmen</MudButton>
                             }
                         </td>
                     </tr>
@@ -208,19 +208,19 @@ else
             </table>
         </MudTabPanel>
         <MudTabPanel Text="@($"Ohne Vorgesetzten ({_ohne.Count})")">
-            <MudText Typo="Typo.body2" Class="mb-2">Personen mit Klick, fuer die weder ein Eintrag von Hand noch eine Gruppenregel noch ein Vorgesetzter im AD (Attribut manager) besteht. Ein Eintrag von Hand hat Vorrang vor Gruppenregel und AD.</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">Personen mit Fehlklick, für die weder ein Eintrag von Hand noch eine Gruppenregel noch ein Vorgesetzter im AD (Attribut manager) besteht. Ein Eintrag von Hand hat Vorrang vor Gruppenregel und AD.</MudText>
             <div class="d-flex gap-2 mb-3">
-                <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="_laeuft" OnClick="() => AdLesen(true)">AD fuer neue Personen lesen</MudButton>
-                <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="_laeuft" OnClick="() => AdLesen(false)">AD fuer alle neu lesen</MudButton>
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="_laeuft" OnClick="() => AdLesen(true)">AD für neue Personen lesen</MudButton>
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="_laeuft" OnClick="() => AdLesen(false)">AD für alle neu lesen</MudButton>
             </div>
             @PersonenTabelle(_ohne)
             <MudText Typo="Typo.subtitle2" Class="mt-4">Von Hand gesetzte Vorgesetzte</MudText>
             @PersonenTabelle(_mitOverride)
         </MudTabPanel>
         <MudTabPanel Text="Gruppen und Regeln">
-            <MudText Typo="Typo.body2" Class="mb-2">Eine Gruppenregel gilt fuer alle Personen der Nutzergruppe, auch wenn das AD einen Vorgesetzten kennt. Reihenfolge: von Hand je Person, dann Gruppenregel, dann AD.</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">Eine Gruppenregel gilt für alle Personen der Nutzergruppe, auch wenn das AD einen Vorgesetzten kennt. Reihenfolge: von Hand je Person, dann Gruppenregel, dann AD.</MudText>
             <table class="ss-tabelle">
-                <tr><th>Nutzergruppe</th><th>Personen</th><th>mit Klick</th><th>mit AD-Vorgesetztem</th><th>Regel: Vorgesetzter</th><th></th></tr>
+                <tr><th>Nutzergruppe</th><th>Personen</th><th>mit Fehlklick</th><th>mit AD-Vorgesetztem</th><th>Regel: Vorgesetzter</th><th></th></tr>
                 @foreach (var g in _gruppen)
                 {
                     <tr>
@@ -239,7 +239,7 @@ else
                             <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => RegelBearbeiten(g.Nutzergruppe, g.Regel)">bearbeiten</MudButton>
                             @if (g.Regel is not null)
                             {
-                                <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Error" OnClick="() => RegelLoeschen(g.Nutzergruppe)">loeschen</MudButton>
+                                <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Error" OnClick="() => RegelLoeschen(g.Nutzergruppe)">löschen</MudButton>
                             }
                         </td>
                     </tr>
@@ -248,7 +248,7 @@ else
             @if (_regelGruppe is not null)
             {
                 <MudPaper Class="pa-3 mt-3" Style="max-width:620px" Elevation="1">
-                    <MudText Typo="Typo.subtitle2" Class="mb-2">Regel fuer @_regelGruppe</MudText>
+                    <MudText Typo="Typo.subtitle2" Class="mb-2">Regel für @_regelGruppe</MudText>
                     <MudTextField T="string" @bind-Value="_regelName" Label="Name Vorgesetzter" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-2" />
                     <MudTextField T="string" @bind-Value="_regelMail" Label="Mail Vorgesetzter" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-2" />
                     <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" OnClick="RegelSpeichern">speichern</MudButton>
@@ -257,7 +257,7 @@ else
             }
         </MudTabPanel>
         <MudTabPanel Text="Import">
-            <MudText Typo="Typo.body2" Class="mb-2">SoSafe-Export „Simulation Report“ (CSV, Semikolon) hochladen. Dieselbe Zustellung wird aktualisiert, nicht doppelt gezaehlt. Nach dem Import liest die Seite das AD fuer neue Personen.</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">SoSafe-Export „Simulation Report“ (CSV, Semikolon) hochladen. Dieselbe Zustellung wird aktualisiert, nicht doppelt gezählt. Nach dem Import liest die Seite das AD für neue Personen.</MudText>
             <InputFile OnChange="Hochladen" accept=".csv" disabled="@_laeuft" />
             @if (_laeuft)
             {
@@ -278,25 +278,25 @@ else
         </MudTabPanel>
         <MudTabPanel Text="Versand">
             @{ var mo = Opt.CurrentValue.Mail; var fehlt = mo.Fehlt(); }
-            <MudText Typo="Typo.body2" Class="mb-2">Modus: <b>@mo.Modus</b>, Weg: <b>@mo.WegText</b>, Absender @mo.Absender@(mo.IstTest ? $", Testempfaenger {mo.TestEmpfaenger}" : "")</MudText>
-            <MudText Typo="Typo.body2" Class="mb-2">Klick-Stufen: @(mo.RegelnAbDatum is { } rab ? $"in Kraft seit {rab:dd.MM.yyyy}" : "noch nicht in Kraft (SoSafe:Mail:RegelnAb leer), alle Klicks fuehren zum Phishing Training als Refresher"); HR-Kopie ab 2 Klicks: @(mo.HrAdressen.Count > 0 ? string.Join(", ", mo.HrAdressen) : "aus (vorerst keine Mail an HR, Entscheid 01.12.)")</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">Modus: <b>@mo.ModusText</b>, Weg: <b>@mo.WegText</b>, Absender @mo.Absender@(mo.IstTest ? $", Testempfänger {mo.TestEmpfaenger}" : "")</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">Klick-Stufen: @(mo.RegelnAbDatum is { } rab ? $"in Kraft seit {rab:dd.MM.yyyy}" : "noch nicht in Kraft (SoSafe:Mail:RegelnAb leer), alle Klicks führen zum Phishing Training als Refresher"); HR-Kopie ab 2 Klicks: @(mo.HrAdressen.Count > 0 ? string.Join(", ", mo.HrAdressen) : "aus (vorerst keine Mail an HR, Entscheid 01.12.)")</MudText>
             @if (mo.PerGraph && mo.Graph.Bereit)
             {
                 <div class="mb-2">
-                    <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="@_laeuft" OnClick="AnmeldungPruefen">Anmeldung pruefen (ohne Mail)</MudButton>
-                    <MudText Typo="Typo.caption" Class="ml-2">Holt nur ein Token bei Microsoft: prueft Zertifikat, Schluesselzugriff, Netz und App-Registrierung. Die Exchange-Freigabe zeigt erst eine Testmail.</MudText>
+                    <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="@_laeuft" OnClick="AnmeldungPruefen">Graph-Anmeldung prüfen (ohne Mail)</MudButton>
+                    <MudText Typo="Typo.caption" Class="ml-2">Holt nur ein Token bei Microsoft: prüft Zertifikat, Schlüsselzugriff, Netz und App-Registrierung. Die Exchange-Freigabe zeigt erst eine Testmail.</MudText>
                 </div>
             }
             @if (fehlt.Count > 0)
             {
-                <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">Fuer den Versand fehlt: @SoSafeSeite.Liste(fehlt)</MudAlert>
+                <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">Für den Versand fehlt: @SoSafeSeite.Liste(fehlt)</MudAlert>
             }
-            <MudText Typo="Typo.body2" Class="mb-2">Versendet wird nur per Knopf in den Reitern Erstbericht und Wochen. Echt (Modus smtp) hoechstens einmal je Vorgesetzter und Zeitraum; „erneut senden“ ist dort bewusst waehlbar. Im Modus test gehen alle Mails an den Testempfaenger.</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">Versendet wird im Reiter Outbox: Erstbericht und Wochen legen die Mails dort ab („In Outbox legen“), die Outbox versendet nur die markierten. Echt höchstens einmal je Empfänger und Zeitraum; „erneut senden“ beim Ablegen ist bewusst wählbar. Im Modus test gehen alle Mails an den Testempfänger.</MudText>
             <table class="ss-tabelle">
-                <tr><th>Zeit</th><th>Zeitraum</th><th>Vorgesetzter</th><th>Empfaenger</th><th>Personen</th><th>Klicks</th><th>Status</th><th>Benutzer</th></tr>
+                <tr><th>Zeit</th><th>Zeitraum</th><th>Empfänger (Rolle)</th><th>gesendet an</th><th>Personen</th><th>Fehlklicks</th><th>Status</th><th>Benutzer</th></tr>
                 @foreach (var p in _daten.Protokoll)
                 {
-                    <tr><td>@SoSafeSeite.Datum(p.Zeit)</td><td>@p.Zeitraum</td><td>@p.VorgesetzterName<br /><small>@p.VorgesetzterMail</small></td><td>@p.Empfaenger</td><td>@p.Personen</td><td>@p.Klicks</td>
+                    <tr><td>@SoSafeSeite.Datum(p.Zeit)</td><td>@SoSafeSeite.ZeitraumText(p.Zeitraum)</td><td>@p.VorgesetzterName<br /><small>@p.VorgesetzterMail</small></td><td>@p.Empfaenger</td><td>@p.Personen</td><td>@p.Klicks</td>
                         <td>@SoSafeSeite.StatusText(p.Status)@if (p.Fehler is not null) {<br /><small>@p.Fehler</small>}</td><td>@p.Benutzer</td></tr>
                 }
             </table>
@@ -331,7 +331,7 @@ else
     private Severity _meldungArt = Severity.Info;
     private bool _laeuft;
     private int _tab;
-    /// <summary>Adresse /sosafe/{Pfad}: zeigt nur den Reiter, ohne Kacheln und Grafiken (Unterpunkte im linken Menue).</summary>
+    /// <summary>Adresse /sosafe/{Pfad}: zeigt nur den Reiter, ohne Kacheln und Grafiken (Unterpunkte im linken Menü).</summary>
     [Parameter] public string? Pfad { get; set; }
     private int? _reiter;
     private string? _regelGruppe;
@@ -363,7 +363,7 @@ else
             _tab = r;
     }
 
-    // Auf einer Reiter-Adresse wandert die Adresse mit, damit das linke Menue den richtigen Unterpunkt markiert.
+    // Auf einer Reiter-Adresse wandert die Adresse mit, damit das linke Menü den richtigen Unterpunkt markiert.
     private void ReiterGewechselt()
     {
         if (_reiter is not null && _tab >= 0 && _tab < SoSafeSeite.Reiter.Count && _tab != _reiter)
@@ -424,7 +424,7 @@ else
             .Where(z => SoSafeAuswertung.IstFraglich(z.Gesendet, z.Geoeffnet, z.Geklickt, o.FraglichSekunden))
             .OrderByDescending(z => z.Geklickt).ToList();
 
-        // ohne Vorgesetzten / von Hand: ueber alle Daten (nicht nur den Zeitraum)
+        // ohne Vorgesetzten / von Hand: über alle Daten (nicht nur den Zeitraum)
         var alle = SoSafeAuswertung.Bericht(_daten.Zustellungen, _daten.Personen, _daten.Regeln, DateOnly.MinValue, heute, o.FraglichSekunden, "alle", "alle");
         _ohne = alle.OhneVorgesetzten;
         _mitOverride = alle.AllePersonen.Where(p => p.Vorgesetzter?.Quelle == SoSafeQuelle.Override).ToList();
@@ -504,7 +504,7 @@ else
         try
         {
             await Ss.SpeichereRegelAsync(_regelGruppe!, _regelName, _regelMail, _benutzer);
-            Melde($"Regel fuer {_regelGruppe} gespeichert.", Severity.Success);
+            Melde($"Regel für {_regelGruppe} gespeichert.", Severity.Success);
             _regelGruppe = null;
             await Laden();
         }
@@ -517,7 +517,7 @@ else
     private async Task RegelLoeschen(string gruppe)
     {
         await Ss.LoescheRegelAsync(gruppe);
-        Melde($"Regel fuer {gruppe} geloescht.", Severity.Info);
+        Melde($"Regel für {gruppe} gelöscht.", Severity.Info);
         await Laden();
     }
 
@@ -575,7 +575,7 @@ else
         }
         catch (Exception ex)
         {
-            Melde("Ablegen nicht moeglich: " + ex.Message, Severity.Error);
+            Melde("Ablegen nicht möglich: " + ex.Message, Severity.Error);
         }
         finally
         {
@@ -603,7 +603,7 @@ else
         }
         catch (Exception ex)
         {
-            Melde("Versand nicht moeglich: " + ex.Message, Severity.Error);
+            Melde("Versand nicht möglich: " + ex.Message, Severity.Error);
         }
         finally
         {
@@ -635,7 +635,7 @@ else
         var offen = alle.Where(SoSafeOutbox.Offen).ToList();
         var zeigen = _zeigeErledigt ? alle : offen;
         var markiertOffen = offen.Count(e => _markiert.Contains(e.Id));
-        <MudText Typo="Typo.body2" Class="mb-2">Hier liegen die Mails aus „In Outbox legen“. An, Cc und Bcc sind die echten Empfaenger. Versendet wird nur, was markiert ist, mit „Markierte versenden“. Modus <b>@mo.Modus</b>@(mo.IstTest ? $": jede Mail geht nur an den Testempfaenger {mo.TestEmpfaenger}, mit Hinweis auf die echten Empfaenger" : ": Versand an die echten Empfaenger").</MudText>
+        <MudText Typo="Typo.body2" Class="mb-2">Hier liegen die Mails aus „In Outbox legen“. An, Cc und Bcc sind die echten Empfänger. Versendet wird nur, was markiert ist, mit „Markierte versenden“. Modus <b>@mo.ModusText</b>@(mo.IstTest ? $": jede Mail geht nur an den Testempfänger {mo.TestEmpfaenger}, mit Hinweis auf die echten Empfänger" : ": Versand an die echten Empfänger").</MudText>
         <div class="d-flex flex-wrap gap-2 align-center mb-3">
             <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => { foreach (var e in offen) _markiert.Add(e.Id); _outboxBereit = false; }">Alle offenen markieren</MudButton>
             <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => { _markiert.Clear(); _outboxBereit = false; }">Markierung aufheben</MudButton>
@@ -661,13 +661,13 @@ else
                 var istOffen = SoSafeOutbox.Offen(e);
                 <tr>
                     <td>@if (istOffen) { <MudCheckBox T="bool" Value="@_markiert.Contains(e.Id)" ValueChanged="@(v => Markieren(e.Id, v))" Dense="true" /> }</td>
-                    <td>@e.Zeitraum</td>
+                    <td>@SoSafeSeite.ZeitraumText(e.Zeitraum)</td>
                     <td>@e.Rolle</td>
                     <td>@e.EmpfaengerName<br /><small>@e.An</small></td>
                     <td><small>@e.Cc</small></td>
                     <td><small>@e.Bcc</small></td>
                     <td>@e.Betreff</td>
-                    <td>@e.Status@if (e.GesendetAm is { } g) {<br /><small>@SoSafeSeite.Datum(g) @e.GesendetVon</small>}@if (e.Fehler is not null) {<br /><small>@e.Fehler</small>}</td>
+                    <td>@SoSafeSeite.OutboxStatusText(e.Status)@if (e.GesendetAm is { } g) {<br /><small>@SoSafeSeite.Datum(g) @e.GesendetVon</small>}@if (e.Fehler is not null) {<br /><small>@e.Fehler</small>}</td>
                     <td><small>@SoSafeSeite.Datum(e.ErstelltAm)<br />@e.ErstelltVon</small></td>
                     <td><MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => VorschauUmschalten(schluessel)">@(_vorschau.Contains(schluessel) ? "ausblenden" : "Text")</MudButton></td>
                 </tr>
@@ -679,7 +679,7 @@ else
         </table>
         @if (zeigen.Count == 0)
         {
-            <MudText Typo="Typo.body2" Class="mt-2">Keine Mails in der Outbox. In den Reitern Erstbericht oder Wochen mit „In Outbox legen“ fuellen.</MudText>
+            <MudText Typo="Typo.body2" Class="mt-2">Keine Mails in der Outbox. In den Reitern Erstbericht oder Wochen mit „In Outbox legen“ füllen.</MudText>
         }
     };
 
@@ -702,7 +702,7 @@ else
         }
         catch (Exception ex)
         {
-            Melde("Versand nicht moeglich: " + ex.Message, Severity.Error);
+            Melde("Versand nicht möglich: " + ex.Message, Severity.Error);
         }
         finally
         {
@@ -716,11 +716,11 @@ else
             return;
         var mo = Opt.CurrentValue.Mail;
         var bisher = _daten?.Protokoll.Where(p => p.Zeitraum == b.Schluessel).ToList() ?? [];
-        // Versandplan (Entscheid Ingo 01.12.2026): 1 Klick an die Person, ab 2 Klicks Teamleiter/Bereichsleiter/Laenderverantwortliche
+        // Versandplan (Entscheid Ingo 01.12.2026): 1 Klick an die Person, ab 2 Klicks Teamleiter/Bereichsleiter/Länderverantwortliche
         var plan = SoSafeVersandPlan.Erstelle(b, mo.RegelnAbDatum, Ss.Bereichsleiter);
         var mitMail = plan.Mails.Count;
         <MudText Typo="Typo.subtitle1">@b.Titel</MudText>
-        <MudText Typo="Typo.body2" Class="mb-2">@b.AllePersonen.Count() Personen mit Klick, @b.Zaehlend Fehlklicks (bestaetigt), @b.Fraglich fraglich; @b.Teams.Count Vorgesetzte; @b.OhneVorgesetzten.Count Personen ohne Vorgesetzten. Versandplan: @mitMail Mails (@plan.Anzahl(SoSafeRolle.Mitarbeitende) an Mitarbeitende, @plan.Anzahl(SoSafeRolle.Teamleiter) an Teamleiter, @plan.Anzahl(SoSafeRolle.Bereichsleiter) an Bereichsleiter, @plan.Anzahl(SoSafeRolle.Laenderverantwortlicher) an Laenderverantwortliche).</MudText>
+        <MudText Typo="Typo.body2" Class="mb-2">@b.AllePersonen.Count() Personen mit Fehlklick, @b.Zaehlend Fehlklicks (bestätigt), @b.Fraglich fraglich; @b.Teams.Count Vorgesetzte; @b.OhneVorgesetzten.Count Personen ohne Vorgesetzten. Versandplan: @mitMail Mails (@plan.Anzahl(SoSafeRolle.Mitarbeitende) an Mitarbeitende, @plan.Anzahl(SoSafeRolle.Teamleiter) an Teamleiter, @plan.Anzahl(SoSafeRolle.Bereichsleiter) an Bereichsleiter, @plan.Anzahl(SoSafeRolle.Laenderverantwortlicher) an Länderverantwortliche).</MudText>
         <div class="d-flex flex-wrap gap-2 align-center mb-3">
             <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" Disabled="@(_laeuft || mitMail == 0)" OnClick="() => InOutbox(b)">
                 @($"In Outbox legen ({mitMail})")
@@ -733,13 +733,13 @@ else
         </div>
         <div class="ss-team">
             <h5>Versandplan <span class="ss-marke">@mitMail Mails</span></h5>
-            <MudText Typo="Typo.caption">1 Klick (und Refresher): Mail an die Person selbst. Ab 2 Klicks: Schweiz an den Teamleiter (2 Klicks) bzw. den Bereichsleiter = Vorgesetzter des Teamleiters im AD (ab 3 Klicks), Tochtergesellschaften an den Laenderverantwortlichen; HR in Kopie, sobald eine HR-Adresse eingetragen ist.</MudText>
+            <MudText Typo="Typo.caption">1 Klick (und Refresher): Mail an die Person selbst. Ab 2 Klicks: Schweiz an den Teamleiter (2 Klicks) bzw. den Bereichsleiter = Vorgesetzter des Teamleiters im AD (ab 3 Klicks), Tochtergesellschaften an den Länderverantwortlichen; HR in Kopie, sobald eine HR-Adresse eingetragen ist.</MudText>
             @foreach (var h in plan.Hinweise)
             {
                 <div><span class="ss-marke ss-marke-warn">Hinweis</span> @h</div>
             }
             <table class="ss-tabelle">
-                <tr><th>Empfaenger</th><th>Rolle</th><th>Personen</th><th>Status</th><th></th></tr>
+                <tr><th>Empfänger</th><th>Rolle</th><th>Personen</th><th>Status</th><th></th></tr>
                 @foreach (var gm in plan.Mails.Where(m => m.Rolle != SoSafeRolle.Mitarbeitende || _zeigeMa))
                 {
                     var schluessel = b.Schluessel + "|" + gm.Mail;
@@ -788,7 +788,7 @@ else
     private RenderFragment PersonenTabelle(List<SoSafeKlickPerson> personen) => __builder =>
     {
         <table class="ss-tabelle">
-            <tr><th>Person</th><th>Gruppe</th><th>Vorgesetzter</th><th>Fehlklicks</th><th>Klicks (Datum, Simulation)</th><th></th></tr>
+            <tr><th>Person</th><th>Gruppe</th><th>Vorgesetzter</th><th>Fehlklicks</th><th>Einzelne Klicks (Datum, Simulation)</th><th></th></tr>
             @foreach (var p in personen)
             {
                 <tr>

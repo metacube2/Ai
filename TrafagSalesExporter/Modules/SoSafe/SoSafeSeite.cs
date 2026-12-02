@@ -3,7 +3,7 @@ namespace TrafagSalesExporter.Modules.SoSafe;
 /// <summary>Auswahlwerte und kleine Helfer der Seite (in .cs, weil der Uebersetzungstest in .razor jedes Paar "a", "b" als Text liest).</summary>
 public static class SoSafeSeite
 {
-    public const string LegendeBestaetigt = "bestaetigt";
+    public const string LegendeBestaetigt = "bestätigt";
     public const string LegendeFraglich = "fraglich";
 
     /// <summary>
@@ -59,4 +59,26 @@ public static class SoSafeSeite
         SoSafeVersand.Fehler => "Fehler",
         _ => status
     };
+
+    /// <summary>Status eines Outbox-Eintrags fuer die Anzeige; „offen“ heisst: kann (noch) echt versendet werden.</summary>
+    public static string OutboxStatusText(string status) => status switch
+    {
+        SoSafeOutbox.Entwurf => "Entwurf",
+        SoSafeOutbox.Test => "im Test gesendet (offen)",
+        SoSafeOutbox.Gesendet => "gesendet",
+        SoSafeOutbox.Fehler => "Fehler (offen)",
+        SoSafeOutbox.Verworfen => "verworfen",
+        _ => status
+    };
+
+    /// <summary>Zeitraum-Schluessel lesbar: „KW:2026-11-23“ wird „KW 48/2026 (23.11. bis 29.11.2026)“, „6M:von:bis“ wird „Erstbericht 01.06.2026 bis 30.11.2026“.</summary>
+    public static string ZeitraumText(string? schluessel)
+    {
+        var t = (schluessel ?? string.Empty).Split(':');
+        if (t.Length == 2 && t[0] == "KW" && DateOnly.TryParseExact(t[1], "yyyy-MM-dd", out var montag))
+            return SoSafeAuswertung.WochenTitel(montag);
+        if (t.Length == 3 && t[0] == "6M" && DateOnly.TryParseExact(t[1], "yyyy-MM-dd", out var von) && DateOnly.TryParseExact(t[2], "yyyy-MM-dd", out var bis))
+            return $"Erstbericht {von:dd.MM.yyyy} bis {bis:dd.MM.yyyy}";
+        return schluessel ?? string.Empty;
+    }
 }

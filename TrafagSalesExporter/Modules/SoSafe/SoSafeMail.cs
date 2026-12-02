@@ -48,7 +48,10 @@ public sealed class SoSafeMailOptions
         .Where(a => a.Contains('@')).ToList();
 
     public bool IstTest => string.Equals(Modus?.Trim(), "test", StringComparison.OrdinalIgnoreCase);
-    public bool IstSmtp => string.Equals(Modus?.Trim(), "smtp", StringComparison.OrdinalIgnoreCase);
+    /// <summary>Echter Versand: Modus „echt“ (seit 02.12.2026) oder der alte Wert „smtp“; der Weg (SMTP oder Graph) steht in <see cref="Weg"/>.</summary>
+    public bool IstSmtp => Modus?.Trim().ToLowerInvariant() is "echt" or "smtp";
+    /// <summary>Anzeige des Modus: aus, test oder echt (auch wenn „smtp“ eingetragen ist).</summary>
+    public string ModusText => IstTest ? "test" : IstSmtp ? "echt" : "aus";
     public bool PerGraph => string.Equals(Weg?.Trim(), "graph", StringComparison.OrdinalIgnoreCase);
     /// <summary>Anzeige des Versandwegs ohne IDs.</summary>
     public string WegText => PerGraph ? $"Microsoft Graph ({Graph.Kurz})" : $"SMTP {Host}:{Port}";
@@ -57,7 +60,7 @@ public sealed class SoSafeMailOptions
     public List<string> Fehlt()
     {
         var f = new List<string>();
-        if (!IstTest && !IstSmtp) f.Add("Modus ist „aus“ (SoSafe:Mail:Modus auf „test“ oder „smtp“ setzen)");
+        if (!IstTest && !IstSmtp) f.Add("Modus ist „aus“ (SoSafe:Mail:Modus auf „test“ oder „echt“ setzen)");
         if (PerGraph)
             f.AddRange(Graph.Fehlt());
         else
@@ -66,7 +69,7 @@ public sealed class SoSafeMailOptions
             if (!string.IsNullOrWhiteSpace(Benutzer) && string.IsNullOrEmpty(Passwort)) f.Add("Passwort (Umgebungsvariable SoSafe__Mail__Passwort im App-Pool)");
         }
         if (string.IsNullOrWhiteSpace(Absender)) f.Add("Absender (SoSafe:Mail:Absender)");
-        if (IstTest && string.IsNullOrWhiteSpace(TestEmpfaenger)) f.Add("Testempfaenger (SoSafe:Mail:TestEmpfaenger)");
+        if (IstTest && string.IsNullOrWhiteSpace(TestEmpfaenger)) f.Add("Testempfänger (SoSafe:Mail:TestEmpfaenger)");
         if (!string.IsNullOrWhiteSpace(RegelnAb) && RegelnAbDatum is null) f.Add("Stichtag der Regeln als JJJJ-MM-TT (SoSafe:Mail:RegelnAb)");
         return f;
     }
