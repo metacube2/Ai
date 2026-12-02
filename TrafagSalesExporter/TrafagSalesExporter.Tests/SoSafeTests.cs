@@ -394,6 +394,35 @@ public sealed class SoSafeTests : IDisposable
             new SsMailProtokoll { VorgesetzterMail = "test@x.test", Status = SoSafeVersand.Test }]).Select(x => x.ToLowerInvariant()));
     }
 
+    // Wunsch Ingo 02.12.: Musterfaelle fuer jede Stufe und Rolle in der Outbox, erfunden, nur Testversand.
+    [Fact]
+    public async Task Musterfaelle_Alle_Rollen_Nur_Testversand()
+    {
+        _optionen.Mail = new SoSafeMailOptions { Modus = "echt", Host = "smtp.test", Absender = "ict@x.test", RegelnAb = "2026-12-02",
+            PncLog = "echt-pc@x.test" };
+        var (neu, ersetzt, _) = await _service.MusterInOutboxAsync("koi");
+        Assert.Equal((5, 0), (neu, ersetzt));   // Personenmails Anna und Emma (1. Klick), Teamleiter (Anna bis Daniel), Land (Frank), P&C-Log
+        var ob = (await _service.LadeAsync()).Outbox!.Where(e => e.Zeitraum == SoSafeMuster.Schluessel).ToList();
+        Assert.All(ob, e => Assert.EndsWith("@" + SoSafeMuster.Domaene, e.An));
+        var tl = Assert.Single(ob, e => e.An == SoSafeMuster.Teamleiter.Mail);
+        Assert.Equal(SoSafeMuster.BereichsleiterMuster.Mail, tl.Cc);
+        Assert.Contains("„gelbe Karte“", tl.Text);
+        Assert.Contains("„rote Karte“", tl.Text);
+        Assert.Contains("nur zur Information", tl.Text);
+        Assert.Contains("Dear Muster Länderverantwortlicher", Assert.Single(ob, e => e.An == SoSafeMuster.Land.Mail).Text);
+        Assert.Equal(SoSafeMuster.PncAdresse, Assert.Single(ob, e => e.Rolle == "P&C (Log)").An);   // nie die echte P&C-Adresse
+        Assert.Equal("Musterfälle (erfunden, nur Test)", SoSafeSeite.ZeitraumText(tl.Zeitraum));
+
+        // nochmals: ersetzt, nicht verdoppelt
+        Assert.Equal((0, 5, 0), await _service.MusterInOutboxAsync("koi"));
+        // echter Versand abgewiesen, Testversand geht
+        var mails = new List<MailMessage>();
+        Assert.Equal((0, 1), await _service.OutboxSendenAsync([tl.Id], "koi", mails.Add));
+        Assert.Empty(mails);
+        Assert.Equal((1, 0), await _service.OutboxTestAsync([tl.Id], "ingo@x.test", "koi", mails.Add));
+        Assert.Equal("ingo@x.test", Assert.Single(mails).To.Single().Address);
+    }
+
     // Offene Outbox-Eintraege eines Zeitraums, deren Empfaenger nicht mehr im Plan steht, werden beim Ablegen verworfen.
     [Fact]
     public void Ablegen_Verwirft_Nicht_Mehr_Geplante_Eintraege()

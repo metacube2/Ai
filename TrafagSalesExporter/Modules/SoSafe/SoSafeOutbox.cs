@@ -65,7 +65,9 @@ public static class SoSafeOutbox
         DateTime jetzt, IReadOnlyCollection<SsMailProtokoll> protokoll, IReadOnlyCollection<SsOutbox> bestehend, bool erneut,
         Func<string, SoSafeVorgesetzter?> bereichsleiter, IReadOnlySet<string>? schonAngeschrieben = null)
     {
-        var plan = SoSafeVersandPlan.Erstelle(bericht, o.RegelnAbDatum, bereichsleiter, o.PncAdressen);
+        // Musterfaelle: P&C-Log an eine erfundene Adresse, nie an die echte (Wunsch Ingo 02.12.)
+        var plan = SoSafeVersandPlan.Erstelle(bericht, o.RegelnAbDatum, bereichsleiter,
+            SoSafeMuster.IstMuster(bericht.Schluessel) ? [SoSafeMuster.PncAdresse] : o.PncAdressen);
         var neu = new List<SsOutbox>();
         var ersetzt = new List<SsOutbox>();
         var verworfen = new List<SsOutbox>();
@@ -209,6 +211,8 @@ public static class SoSafeOutbox
             };
             try
             {
+                if (SoSafeMuster.IstMuster(e.Zeitraum) && !o.IstTest)
+                    throw new InvalidOperationException("Musterfall (erfunden): nur mit „Markierte als Test senden“");
                 if (!o.IstTest && SoSafeVersand.SchonGesendet(protokoll.Concat(zeilen).ToList(), e.Zeitraum, e.An))
                     throw new InvalidOperationException("für diesen Zeitraum schon echt gesendet");
                 using var m = Nachricht(e, o);

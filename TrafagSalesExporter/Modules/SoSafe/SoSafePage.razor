@@ -612,6 +612,25 @@ else
         }
     }
 
+    private async Task MusterInOutbox()
+    {
+        _laeuft = true;
+        try
+        {
+            var (neu, ersetzt, _) = await Ss.MusterInOutboxAsync(_benutzer);
+            await Laden();
+            Melde($"{neu + ersetzt} Musterfälle in der Outbox (erfundene Personen, Zeitraum „Musterfälle“). Ansehen mit „Text“, versenden nur mit „Markierte als Test senden“.", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Melde("Musterfälle nicht möglich: " + ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _laeuft = false;
+        }
+    }
+
     private async Task OutboxTest()
     {
         _laeuft = true;
@@ -673,6 +692,7 @@ else
             <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@(_laeuft || _markiert.Count == 0 || string.IsNullOrWhiteSpace(_testAn))" OnClick="OutboxTest">@($"Markierte als Test senden ({_markiert.Count})")</MudButton>
             <MudText Typo="Typo.caption">Geht nur an diese Adresse, mit „[TEST]“ und den echten Empfängern im Kopf; unabhängig vom Modus, der Status bleibt.</MudText>
             <MudCheckBox T="bool" @bind-Value="_zeigeErledigt" Label="auch gesendete anzeigen" Dense="true" />
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@_laeuft" OnClick="MusterInOutbox">Musterfälle in Outbox legen</MudButton>
             @if (!mo.Bereit)
             {
                 <MudText Typo="Typo.caption">Versand nicht bereit: @SoSafeSeite.Liste(mo.Fehlt())</MudText>

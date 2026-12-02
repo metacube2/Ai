@@ -74,6 +74,8 @@ public static class SoSafeSeite
     /// <summary>Zeitraum-Schluessel lesbar: „KW:2026-11-23“ wird „KW 48/2026 (23.11. bis 29.11.2026)“, „6M:von:bis“ wird „Erstbericht 01.06.2026 bis 30.11.2026“.</summary>
     public static string ZeitraumText(string? schluessel)
     {
+        if (SoSafeMuster.IstMuster(schluessel))
+            return "Musterfälle (erfunden, nur Test)";
         var t = (schluessel ?? string.Empty).Split(':');
         if (t.Length == 2 && t[0] == "KW" && DateOnly.TryParseExact(t[1], "yyyy-MM-dd", out var montag))
             return SoSafeAuswertung.WochenTitel(montag);

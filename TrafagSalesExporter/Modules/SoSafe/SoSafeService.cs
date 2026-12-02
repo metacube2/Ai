@@ -303,6 +303,28 @@ public sealed class SoSafeService(
     }
 
     /// <summary>Markierte offene Outbox-Eintraege verwerfen (nicht senden).</summary>
+    /// <summary>Musterfaelle (erfundene Personen, alle Stufen und Rollen) in die Outbox legen; ersetzt offene Musterfaelle (Wunsch Ingo 02.12.).</summary>
+    public async Task<(int Neu, int Ersetzt, int Verworfen)> MusterInOutboxAsync(string benutzer, CancellationToken ct = default)
+    {
+        var o = options.CurrentValue.Mail;
+        var bericht = SoSafeMuster.Bericht(o.RegelnAbDatum ?? DateOnly.FromDateTime(Jetzt));
+        await Sperre.WaitAsync(ct);
+        try
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(ct);
+            var bestehend = await db.Outbox.Where(e => e.Zeitraum == SoSafeMuster.Schluessel).ToListAsync(ct);
+            var (neu, ersetzt, verworfen) = SoSafeOutbox.Ablegen(bericht, o, benutzer, Jetzt, [], bestehend, true, SoSafeMuster.Bereichsleiter);
+            db.Outbox.AddRange(neu);
+            await db.SaveChangesAsync(ct);
+            logger.LogInformation("SoSafe: {Neu} Musterfaelle in die Outbox gelegt, {Ersetzt} ersetzt ({Benutzer})", neu.Count, ersetzt.Count, benutzer);
+            return (neu.Count, ersetzt.Count, verworfen.Count);
+        }
+        finally
+        {
+            Sperre.Release();
+        }
+    }
+
     /// <summary>Testversand der markierten Outbox-Eintraege an eine Adresse der eigenen Domaene, unabhaengig vom Modus.</summary>
     public async Task<(int Ok, int Fehler)> OutboxTestAsync(IReadOnlyCollection<long> ids, string an, string benutzer, Action<MailMessage>? send = null,
         CancellationToken ct = default)
