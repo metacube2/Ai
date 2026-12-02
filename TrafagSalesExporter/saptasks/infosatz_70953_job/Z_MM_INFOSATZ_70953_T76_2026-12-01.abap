@@ -552,6 +552,7 @@ FORM infosatz_anlegen CHANGING cs TYPE ty_mat.
   ls_cond-currency    = gc_eur.
   ls_cond-cond_p_unt  = 1.
   ls_cond-cond_unit   = lv_unit.
+  ls_cond-base_uom    = lv_unit.
   ls_cond-numerator   = 1.
   ls_cond-denominator = 1.
   ls_cond-calctypcon  = 'C'.
@@ -611,7 +612,9 @@ FORM infosatz_anlegen CHANGING cs TYPE ty_mat.
       IF lv_rc = 0.
         lv_rc = 4.
       ENDIF.
-    ELSEIF ls_ret-type = 'W'.
+    ELSEIF ls_ret-type = 'W' AND ls_ret-code <> 'ME092' AND ls_ret-code <> '06340'.
+* ME092 (vorwiegend intern beschafft) und 06340 (Mengeneinheiten pruefen)
+* kommen in T76 bei jedem Material; nicht melden
       APPEND VALUE ty_hinweis( matnr = cs-matnr text = |Warnung { ls_ret-code } { ls_ret-message }| ) TO gt_hinweis.
     ENDIF.
   ENDLOOP.
@@ -841,6 +844,8 @@ FORM text_aufbauen USING iv_mail TYPE abap_bool
     APPEND '' TO ct.
     IF p_test = abap_true.
       APPEND 'TESTLAUF OK (wuerde angelegt)' TO ct.
+    ELSEIF lv_schutz > 0.
+      APPEND 'NICHT ANGELEGT (SCHUTZ)' TO ct.
     ELSE.
       APPEND 'ANGELEGT' TO ct.
     ENDIF.

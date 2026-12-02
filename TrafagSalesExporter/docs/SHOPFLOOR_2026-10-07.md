@@ -1642,3 +1642,5 @@ Mail von Ingo in den Chat kopiert. Auftrag Ingo 01.12. „mache die tasks die du
   `graph`, `FreigabeEcht` „Fabio, OK an Ingo 2026-12-02“, `SendenAb` 2026-12-02 06:50 (aeltere wartende Mails verfallen). Status-Endpunkt
   `/shopfloor/api/mail`: bereit, nichts fehlt, 0 wartend, Absender shopfloor_CH@ ueber Graph. Vorfassung im Scratchpad gesichert.
   Zurueck: Modus `test` oder `aus`.
+- *Nachtrag 02.12. 06:59:* ZD05 wird mit `sap-language=DE` abgerufen (Materialtexte deutsch wie Marcos ZD05, Entscheid Ingo), `beb6ba35`, deployed
+  06:59 (bitgleich); wirkt ab dem naechsten ZD05-Import. Infosatz-Job in T76 fertig (Abschnitt Infosatz im PLAN/BAU), TMVFU P76 pflegt Ingo.
