@@ -170,6 +170,12 @@ public sealed class ShopfloorOptions
     /// <summary>Tage ab heute fuer Plan- und Fertigungsauftraege (Forecast).</summary>
     public int ForecastDays { get; set; } = 28;
 
+    /// <summary>
+    /// Offene Auftraege mit Termin bis so viele Tage vor heute mitlesen (ueberfaellige, Sammelmail Fabio 02.12. B1). Hoechstens 60, weil
+    /// ShopAufSet ein aelteres Datum ablehnt; 0 = nur ab heute wie bis 02.12.
+    /// </summary>
+    public int ForecastRueckTage { get; set; } = 60;
+
     /// <summary>Operations KPI Liefertreue (2026-10-14): monatlicher Abruf aus den CDS-Services, ab diesem Kalendertag fuer den Vormonat.</summary>
     public bool KpiSyncEnabled { get; set; } = true;
 

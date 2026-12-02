@@ -134,6 +134,22 @@ public sealed class ShopfloorSapSync : BackgroundService
             }
             var orders = await ReadAsync(client, baseUrl, OrderSet,
                 $"Werks eq '{options.SapPlant}' and Datum eq '{from:yyyyMMdd}'", ct);
+            // Sammelmail Fabio 02.12. B1: auch offene Auftraege mit Termin vor heute (ueberfaellig). Das Set nimmt Datum bis heute - 60 an
+            // und liefert ab dort offene FA (ohne Endlieferung) und PA; hier nur die Tage vor heute, der Rest kommt aus dem Aufruf oben.
+            var rueck = Math.Clamp(options.ForecastRueckTage, 0, 60);
+            if (rueck > 0)
+            {
+                try
+                {
+                    var frueher = await ReadAsync(client, baseUrl, OrderSet,
+                        $"Werks eq '{options.SapPlant}' and Datum eq '{from.AddDays(-rueck):yyyyMMdd}'", ct);
+                    orders = VorHeute(frueher, from).Concat(orders).ToList();
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+                {
+                    _logger.LogWarning(ex, "Shopfloor: ueberfaellige Auftraege konnten nicht gelesen werden, Forecast ab heute.");
+                }
+            }
             var until = from.AddDays(Math.Clamp(options.ForecastDays, 1, 60));
             // Vorrat (Typ VR) mit naechstem Vorgang (Avo eq 'X') einmal lesen: liefert dem Forecast den „Naechsten Vorgang“ wie MD04
             // (Paket Fabio 19.11.2026) und wird unten fuer den Vorrat wiederverwendet. Ein Fehler hier stoppt den Forecast nicht.
@@ -690,6 +706,13 @@ public sealed class ShopfloorSapSync : BackgroundService
     {
         var m = matnr.Trim();
         return m.All(char.IsDigit) ? m.TrimStart('0') : m;
+    }
+
+    /// <summary>Zeilen von ShopAufSet mit Termin vor <paramref name="heute"/> (Sammelmail Fabio 02.12. B1).</summary>
+    internal static IEnumerable<JsonElement> VorHeute(IEnumerable<JsonElement> rows, DateOnly heute)
+    {
+        var h = heute.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return rows.Where(x => IsoDate(Text(x, "Datum")) is { Length: > 0 } d && string.CompareOrdinal(d, h) < 0);
     }
 
     internal static string IsoDate(string yyyymmdd)

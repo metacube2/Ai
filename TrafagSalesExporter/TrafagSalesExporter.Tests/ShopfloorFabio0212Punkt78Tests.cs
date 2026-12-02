@@ -156,6 +156,22 @@ public class ShopfloorFabio0212Punkt78Tests
         Assert.Single(mitFeld);
     }
 
+    // ---------------------------------------------------------------- Sammelmail B1: ueberfaellige Auftraege
+
+    [Fact]
+    public void Forecast_Liest_Ueberfaellige_Bis_60_Tage()
+    {
+        Assert.Equal(60, new ShopfloorOptions().ForecastRueckTage);
+        var rows = Rows("""
+        [{"Aufnr":"1","Datum":"20261015","Typ":"FE"},{"Aufnr":"2","Datum":"20261201","Typ":"PA"},
+         {"Aufnr":"3","Datum":"20261202","Typ":"FE"},{"Aufnr":"4","Datum":"00000000"},{"Aufnr":"5","Datum":"20261220"}]
+        """);
+        var vor = ShopfloorSapSync.VorHeute(rows, new DateOnly(2026, 12, 2)).Select(x => x.GetProperty("Aufnr").GetString()).ToList();
+        Assert.Equal(["1", "2"], vor);   // heute und spaeter kommen aus dem Aufruf ab heute, ohne Datum faellt weg
+        var orderRows = ShopfloorSapSync.OrderRows(ShopfloorSapSync.VorHeute(rows, new DateOnly(2026, 12, 2)), new DateOnly(2026, 12, 30));
+        Assert.Equal("2026-10-15", orderRows[0]!["day"]!.GetValue<string>());
+    }
+
     // ---------------------------------------------------------------- Schreiben: Handwerte bleiben
 
     [Fact]
