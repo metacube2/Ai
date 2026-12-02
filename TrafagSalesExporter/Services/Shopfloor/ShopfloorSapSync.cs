@@ -109,7 +109,7 @@ public sealed class ShopfloorSapSync : BackgroundService
             // Positionen als erledigt zaehlen wuerde. Der Stand vom letzten vollstaendigen Lauf bleibt stehen.
             var (zd05, zd05Fehler) = mitZd05
                 ? await ReadZd05Async(options.Zd05Dispo,
-                    dispo => ReadAsync(client, baseUrl, Zd05Set, $"Werks eq '{options.SapPlant}' and Dispo eq '{dispo}'", ct), ct)
+                    dispo => ReadAsync(client, baseUrl, Zd05Set, $"Werks eq '{options.SapPlant}' and Dispo eq '{dispo}'", ct, deutsch: true), ct)   // Kurztexte deutsch wie Marcos ZD05 (Entscheid Ingo 02.12.)
                 : (new List<JsonElement>(), new List<(string Dispo, string Meldung)>());
             foreach (var (dispo, meldung) in zd05Fehler)
                 _logger.LogWarning("Shopfloor: ZD05 Disponent {Dispo} nicht gelesen, ZD05 bleibt auf dem letzten Stand: {Meldung}", dispo, meldung);
