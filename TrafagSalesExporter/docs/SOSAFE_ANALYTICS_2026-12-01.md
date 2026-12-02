@@ -1,6 +1,6 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-02 10:20 (Versand nach Kaderinformation Oscar, deployed 10:15 `c4b2d55b`, Stichtag bleibt 02.12.; Anleitung Alex folgt); davor 2026-12-02 09:24 (Bezeichnungen korrigiert, deployed 09:21 `070b4cd5`, Server-Modus heisst jetzt „echt“); davor 2026-12-02 09:09 (**Versand echt**: Modus smtp ueber Graph, Klick-Stufen ab Stichtag 02.12.2026, nur Serverkonfiguration); davor 2026-12-02 08:45 (deployed 08:40 `cd3066e2`: Reiter als Unterpunkte im linken Menue); davor 2026-12-02 07:27 (deployed 07:25 `b419b83c`: Outbox; davor 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
+Stand: 2026-12-02 10:38 (produktiv hinter dem Passwort geprueft, Testmails KW 48 an Ingo, Anleitung fuer Alex als PDF auf Ingos Desktop); davor 2026-12-02 10:20 (Versand nach Kaderinformation Oscar, deployed 10:15 `c4b2d55b`, Stichtag bleibt 02.12.); davor 2026-12-02 09:24 (Bezeichnungen korrigiert, deployed 09:21 `070b4cd5`, Server-Modus heisst jetzt „echt“); davor 2026-12-02 09:09 (**Versand echt**: Modus smtp ueber Graph, Klick-Stufen ab Stichtag 02.12.2026, nur Serverkonfiguration); davor 2026-12-02 08:45 (deployed 08:40 `cd3066e2`: Reiter als Unterpunkte im linken Menue); davor 2026-12-02 07:27 (deployed 07:25 `b419b83c`: Outbox; davor 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
 *ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
@@ -312,5 +312,15 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   - Versandplan auf der Seite mit Spalte „Kopie“.
 - **Sprache (Hinweis Oscar 02.12.: ausserhalb Bubikon und Deutschland englisch):** gilt bereits: deutsch fuer CH, MSATRDE (MS/MSA),
   DE-GFS, TRDE (Sales DE) und **AT**; alle anderen englisch. Offen: Oesterreich (6 Personen) nach Oscars Wortlaut englisch? Entscheid Ingo.
-- **Noch offen:** P&C-Adresse; AT-Sprache; Ansicht hinter dem Passwort im Browser (Ingo entsperrt), danach Anleitung fuer Alex als PDF
-  (Desktop Ingo); Rechtsfrage DE/AT/IT.
+- *Nachtrag 10:38, produktiv geprueft (Ingo hat entsperrt, Tab nicht neu geladen):* Reiter Versand zeigt „Modus: echt, Weg: Microsoft
+  Graph“, Klick-Stufen seit 02.12.2026, Hinweis P&C-Log. KW 48: Versandplan 4 Mails (2 Mitarbeitende, 2 Teamleiter, je Bereichsleiter in
+  Kopie aus dem AD, plausibel); „In Outbox legen“: 2 neu, 2 offene ersetzt. **Testversand** der 4 Entwuerfe an Ingo ueber „Markierte als
+  Test senden“: 4 gesendet, 0 Fehler, Status blieb Entwurf, Protokoll „Test“. Teamleiter-Text geprueft (Kopie-Zeile, fruehere Klicks vor
+  dem Stichtag „nur zur Information“, P&C, Massnahme). Echt wurde nichts versendet; die 4 Entwuerfe KW 48 liegen offen in der Outbox.
+  Nebenbefund: SoSafe-Vorlagen enthalten teils Platzhalter im Betreff (z. B. „$NICKNAME$ geteiltes Dokument“), kommt so aus dem Export.
+- **Anleitung fuer Alex** (Auftrag Ingo „Doku fuer Alex, wie er Mails in die Outbox legt und selber testen kann, als PDF auf meinen
+  Desktop“): `Anleitung_SoSafe_Outbox_Alex.pdf` auf Ingos Desktop (OneDrive), 6 Seiten mit fuenf Screenshots (echte Namen, deshalb
+  nicht im Repo; Hinweis „nur intern“ im PDF, ohne Passwort). Inhalt: Zugang, wer bekommt welche Mail, Woche in die Outbox, Selbsttest,
+  Mailtext, echt versenden (zweiter Klick), Reiter Versand, Server-Schluessel. Die alte `Anleitung_SoSafe_Wochenversand.pdf` (direkter
+  Versand) ist damit *ueberholt*.
+- **Noch offen:** P&C-Adresse; AT-Sprache; Rechtsfrage DE/AT/IT.
