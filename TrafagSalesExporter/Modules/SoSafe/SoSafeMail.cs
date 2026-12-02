@@ -43,6 +43,16 @@ public sealed class SoSafeMailOptions
     public string BccKopie { get; set; } = string.Empty;
     public List<string> BccAdressen => SoSafeOutbox.Adressen(BccKopie);
 
+    /// <summary>Empfaenger des woechentlichen Logs fuer P&amp;C (Kaderinformation 02.12.2026), mit ; getrennt; leer = kein Log.</summary>
+    public string PncLog { get; set; } = string.Empty;
+    public List<string> PncAdressen => SoSafeOutbox.Adressen(PncLog);
+
+    /// <summary>Was fehlt fuer einen Testversand aus der Outbox (unabhaengig vom Modus).</summary>
+    public List<string> FehltFuerTestversand() => Fehlt().Where(f => !f.StartsWith("Modus ist", StringComparison.Ordinal) && !f.StartsWith("Testempf", StringComparison.Ordinal)).ToList();
+
+    /// <summary>Domaene des Absenders (z. B. trafag.com): Testmails nur an Adressen dieser Domaene.</summary>
+    public string AbsenderDomaene => Absender.Contains('@') ? Absender.Trim()[(Absender.Trim().IndexOf('@') + 1)..].ToLowerInvariant() : string.Empty;
+
     public DateOnly? RegelnAbDatum => DateOnly.TryParseExact(RegelnAb?.Trim(), "yyyy-MM-dd", out var d) ? d : null;
     public List<string> HrAdressen => (HrKopie ?? string.Empty).Split([";", ","], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         .Where(a => a.Contains('@')).ToList();
@@ -101,7 +111,7 @@ public static class SoSafeVersand
             throw new InvalidOperationException("Versand nicht bereit: " + string.Join("; ", o.Fehlt()));
         var neu = new List<SsMailProtokoll>();
         // Versandplan (Entscheid Ingo 01.12.2026): 1 Klick an die Person, ab 2 Klicks an Teamleiter/Bereichsleiter/Laenderverantwortlichen
-        var plan = SoSafeVersandPlan.Erstelle(bericht, o.RegelnAbDatum, bereichsleiter ?? (_ => null));
+        var plan = SoSafeVersandPlan.Erstelle(bericht, o.RegelnAbDatum, bereichsleiter ?? (_ => null), o.PncAdressen);
         foreach (var gm in plan.Mails)
         {
             var vMail = gm.Mail;
@@ -134,11 +144,14 @@ public static class SoSafeVersand
                     SubjectEncoding = System.Text.Encoding.UTF8
                 };
                 m.To.Add(new MailAddress(empfaenger));
+                // Bereichsleiter bzw. weitere P&C-Adressen in Kopie (Kaderinformation 02.12.), nie im Test
+                if (!o.IstTest)
+                    foreach (var k in gm.Kopie) m.CC.Add(new MailAddress(k.Mail, k.Name));
                 // HR in Kopie ab Stufe 2 (Entscheid Ingo 01.12.), nie im Test
                 if (text.HrKopie && !o.IstTest)
                 {
                     foreach (var hr in o.HrAdressen) m.CC.Add(new MailAddress(hr));
-                    if (o.HrAdressen.Count > 0) eintrag.Empfaenger += " (Cc HR)";
+                    if (o.HrAdressen.Count > 0) eintrag.Empfaenger += " (Cc P&C)";
                 }
                 send(m);
                 eintrag.Status = o.IstTest ? Test : Gesendet;

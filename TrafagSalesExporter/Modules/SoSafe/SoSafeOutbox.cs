@@ -56,21 +56,32 @@ public static class SoSafeOutbox
 
     /// <summary>
     /// Legt die Mails des Versandplans als Entwuerfe an. Uebersprungen wird, was fuer Zeitraum und Empfaenger schon echt gesendet ist
-    /// (ausser <paramref name="erneut"/>); ein noch offener Eintrag fuer Zeitraum und Empfaenger wird mit dem neuen Text ersetzt.
-    /// Liefert (neu, ersetzt).
+    /// (ausser <paramref name="erneut"/>); ein noch offener Eintrag fuer Zeitraum und Empfaenger wird mit dem neuen Text ersetzt; offene
+    /// Eintraege des Zeitraums, deren Empfaenger nicht mehr im Plan steht, werden verworfen. <paramref name="schonAngeschrieben"/>: Adressen,
+    /// die schon einmal echt eine SoSafe-Mail bekommen haben; nur die anderen sehen fruehere Klicks (Kaderinformation 02.12.2026).
+    /// Liefert (neu, ersetzt, verworfen).
     /// </summary>
-    public static (List<SsOutbox> Neu, List<SsOutbox> Ersetzt) Ablegen(SoSafeBericht bericht, SoSafeMailOptions o, string benutzer, DateTime jetzt,
-        IReadOnlyCollection<SsMailProtokoll> protokoll, IReadOnlyCollection<SsOutbox> bestehend, bool erneut,
-        Func<string, SoSafeVorgesetzter?> bereichsleiter)
+    public static (List<SsOutbox> Neu, List<SsOutbox> Ersetzt, List<SsOutbox> Verworfen) Ablegen(SoSafeBericht bericht, SoSafeMailOptions o, string benutzer,
+        DateTime jetzt, IReadOnlyCollection<SsMailProtokoll> protokoll, IReadOnlyCollection<SsOutbox> bestehend, bool erneut,
+        Func<string, SoSafeVorgesetzter?> bereichsleiter, IReadOnlySet<string>? schonAngeschrieben = null)
     {
-        var plan = SoSafeVersandPlan.Erstelle(bericht, o.RegelnAbDatum, bereichsleiter);
+        var plan = SoSafeVersandPlan.Erstelle(bericht, o.RegelnAbDatum, bereichsleiter, o.PncAdressen);
         var neu = new List<SsOutbox>();
         var ersetzt = new List<SsOutbox>();
+        var verworfen = new List<SsOutbox>();
+        var imPlan = plan.Mails.Select(m => m.Mail).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var alt in bestehend.Where(e => Offen(e) && e.Zeitraum == bericht.Schluessel && !imPlan.Contains(e.An)))
+        {
+            alt.Status = Verworfen;
+            alt.Fehler = "nicht mehr im Versandplan (" + jetzt.ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture) + ")";
+            verworfen.Add(alt);
+        }
         foreach (var gm in plan.Mails)
         {
             if (!erneut && SoSafeVersand.SchonGesendet(protokoll, bericht.Schluessel, gm.Mail))
                 continue;
-            var text = SoSafeMailText.FuerPlan(gm, bericht.Von, bericht.Bis, o.RegelnAbDatum, null, o.HrKopie);
+            var erstes = schonAngeschrieben is null || !schonAngeschrieben.Contains(gm.Mail);
+            var text = SoSafeMailText.FuerPlan(gm, bericht.Von, bericht.Bis, o.RegelnAbDatum, null, o.HrKopie, erstes);
             var offen = bestehend.FirstOrDefault(e => Offen(e) && e.Zeitraum == bericht.Schluessel
                                                       && string.Equals(e.An, gm.Mail, StringComparison.OrdinalIgnoreCase));
             var e = offen ?? new SsOutbox();
@@ -78,7 +89,8 @@ public static class SoSafeOutbox
             e.Rolle = gm.RolleText;
             e.EmpfaengerName = gm.Name;
             e.An = gm.Mail.ToLowerInvariant();
-            e.Cc = text.HrKopie ? string.Join("; ", o.HrAdressen) : string.Empty;
+            e.Cc = string.Join("; ", gm.Kopie.Select(k => k.Mail).Concat(text.HrKopie ? o.HrAdressen : [])
+                .Where(a => !string.Equals(a, gm.Mail, StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase));
             e.Bcc = string.Join("; ", o.BccAdressen);
             e.Betreff = text.Betreff;
             e.Text = text.Text;
@@ -90,15 +102,22 @@ public static class SoSafeOutbox
             e.ErstelltVon = benutzer;
             (offen is null ? neu : ersetzt).Add(e);
         }
-        return (neu, ersetzt);
+        return (neu, ersetzt, verworfen);
     }
+
+    /// <summary>Echte Empfaenger, die schon einmal eine SoSafe-Mail bekommen haben (nur Status gesendet, Tests zaehlen nicht).</summary>
+    public static HashSet<string> SchonAngeschrieben(IEnumerable<SsMailProtokoll> protokoll)
+        => protokoll.Where(p => p.Status == SoSafeVersand.Gesendet).Select(p => p.VorgesetzterMail).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     public static List<string> Adressen(string? liste)
         => (liste ?? string.Empty).Split([";", ","], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Where(a => a.Contains('@')).ToList();
 
-    /// <summary>Mail fuer einen Outbox-Eintrag. Im Modus test nur an den Testempfaenger, mit Hinweis auf die echten Empfaenger.</summary>
-    public static MailMessage Nachricht(SsOutbox e, SoSafeMailOptions o)
+    /// <summary>
+    /// Mail fuer einen Outbox-Eintrag. Im Modus test (oder mit <paramref name="testAn"/>, Testversand aus der Outbox) nur an die Testadresse,
+    /// mit Hinweis auf die echten Empfaenger.
+    /// </summary>
+    public static MailMessage Nachricht(SsOutbox e, SoSafeMailOptions o, string? testAn = null)
     {
         var m = new MailMessage
         {
@@ -107,9 +126,9 @@ public static class SoSafeOutbox
             BodyEncoding = System.Text.Encoding.UTF8,
             SubjectEncoding = System.Text.Encoding.UTF8
         };
-        if (o.IstTest)
+        if (testAn is not null || o.IstTest)
         {
-            m.To.Add(new MailAddress(o.TestEmpfaenger.Trim()));
+            m.To.Add(new MailAddress((testAn ?? o.TestEmpfaenger).Trim()));
             m.Subject = "[TEST] " + e.Betreff;
             var kopf = $"[TEST] Diese Mail ginge an: {e.EmpfaengerName} <{e.An}> ({e.Rolle})"
                        + (e.Cc.Length > 0 ? $"\n[TEST] Cc: {e.Cc}" : "")
@@ -125,6 +144,44 @@ public static class SoSafeOutbox
             m.Body = e.Text;
         }
         return m;
+    }
+
+    /// <summary>
+    /// Testversand aus der Outbox (fuer Alex/ICT, unabhaengig vom Modus): die markierten Eintraege gehen mit „[TEST]“ und den echten
+    /// Empfaengern im Kopf nur an <paramref name="an"/> (nur Adressen der Absender-Domaene). Status bleibt, Protokoll mit Status test
+    /// (zaehlt nicht als gesendet).
+    /// </summary>
+    public static List<SsMailProtokoll> TestSenden(IEnumerable<SsOutbox> markiert, SoSafeMailOptions o, string an, string benutzer, DateTime jetzt,
+        Action<MailMessage> send)
+    {
+        var fehlt = o.FehltFuerTestversand();
+        if (fehlt.Count > 0)
+            throw new InvalidOperationException("Testversand nicht bereit: " + string.Join("; ", fehlt));
+        an = (an ?? string.Empty).Trim().ToLowerInvariant();
+        if (!System.Text.RegularExpressions.Regex.IsMatch(an, @"^[^@\s;,]+@[^@\s;,]+$") || o.AbsenderDomaene.Length == 0 || !an.EndsWith("@" + o.AbsenderDomaene, StringComparison.Ordinal))
+            throw new InvalidOperationException($"Testadresse muss eine einzelne Adresse @{o.AbsenderDomaene} sein");
+        var zeilen = new List<SsMailProtokoll>();
+        foreach (var e in markiert)
+        {
+            var z = new SsMailProtokoll
+            {
+                Zeitraum = e.Zeitraum, VorgesetzterName = $"{e.EmpfaengerName} ({e.Rolle}), Test", VorgesetzterMail = e.An, Empfaenger = an,
+                Personen = e.Personen, Klicks = e.Klicks, Zeit = jetzt, Benutzer = benutzer
+            };
+            try
+            {
+                using var m = Nachricht(e, o, an);
+                send(m);
+                z.Status = SoSafeVersand.Test;
+            }
+            catch (Exception ex)
+            {
+                z.Status = SoSafeVersand.Fehler;
+                z.Fehler = ex.Message.Length > 500 ? ex.Message[..500] : ex.Message;
+            }
+            zeilen.Add(z);
+        }
+        return zeilen;
     }
 
     /// <summary>

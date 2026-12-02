@@ -279,7 +279,7 @@ else
         <MudTabPanel Text="Versand">
             @{ var mo = Opt.CurrentValue.Mail; var fehlt = mo.Fehlt(); }
             <MudText Typo="Typo.body2" Class="mb-2">Modus: <b>@mo.ModusText</b>, Weg: <b>@mo.WegText</b>, Absender @mo.Absender@(mo.IstTest ? $", Testempfänger {mo.TestEmpfaenger}" : "")</MudText>
-            <MudText Typo="Typo.body2" Class="mb-2">Klick-Stufen: @(mo.RegelnAbDatum is { } rab ? $"in Kraft seit {rab:dd.MM.yyyy}" : "noch nicht in Kraft (SoSafe:Mail:RegelnAb leer), alle Klicks führen zum Phishing Training als Refresher"); HR-Kopie ab 2 Klicks: @(mo.HrAdressen.Count > 0 ? string.Join(", ", mo.HrAdressen) : "aus (vorerst keine Mail an HR, Entscheid 01.12.)")</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">Klick-Stufen: @(mo.RegelnAbDatum is { } rab ? $"in Kraft seit {rab:dd.MM.yyyy}" : "noch nicht in Kraft (SoSafe:Mail:RegelnAb leer), alle Klicks führen zum Phishing Training als Refresher"); P&C-Kopie ab 2 Klicks: @(mo.HrAdressen.Count > 0 ? string.Join(", ", mo.HrAdressen) : "aus (Entscheid 01.12.)"); P&C-Log: @(mo.PncAdressen.Count > 0 ? string.Join(", ", mo.PncAdressen) : "keine Adresse (SoSafe:Mail:PncLog), kein Log")</MudText>
             @if (mo.PerGraph && mo.Graph.Bereit)
             {
                 <div class="mb-2">
@@ -344,6 +344,7 @@ else
     private readonly HashSet<long> _markiert = [];
     private bool _outboxBereit;
     private bool _zeigeErledigt;
+    private string _testAn = string.Empty;
     private bool _erneut;
 
     protected override async Task OnInitializedAsync()
@@ -569,9 +570,9 @@ else
         _laeuft = true;
         try
         {
-            var (neu, ersetzt) = await Ss.InOutboxAsync(b, _benutzer, _erneut);
+            var (neu, ersetzt, verworfen) = await Ss.InOutboxAsync(b, _benutzer, _erneut);
             await Laden();
-            Melde($"{neu} Mails in die Outbox gelegt{(ersetzt > 0 ? $", {ersetzt} offene ersetzt" : "")}. Ansehen und versenden im Reiter Outbox.", Severity.Success);
+            Melde($"{neu} Mails in die Outbox gelegt{(ersetzt > 0 ? $", {ersetzt} offene ersetzt" : "")}{(verworfen > 0 ? $", {verworfen} nicht mehr geplante verworfen" : "")}. Ansehen und versenden im Reiter Outbox.", Severity.Success);
         }
         catch (Exception ex)
         {
@@ -604,6 +605,25 @@ else
         catch (Exception ex)
         {
             Melde("Versand nicht möglich: " + ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _laeuft = false;
+        }
+    }
+
+    private async Task OutboxTest()
+    {
+        _laeuft = true;
+        try
+        {
+            var (ok, fehler) = await Ss.OutboxTestAsync(_markiert.ToList(), _testAn, _benutzer);
+            await Laden();
+            Melde($"{ok} Testmails an {_testAn} gesendet, {fehler} Fehler. Status der Einträge bleibt, nichts ging an die echten Empfänger.", fehler > 0 ? Severity.Warning : Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Melde("Testversand nicht möglich: " + ex.Message, Severity.Error);
         }
         finally
         {
@@ -647,6 +667,11 @@ else
                 <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => _outboxBereit = false">abbrechen</MudButton>
             }
             <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Secondary" Disabled="@(_laeuft || markiertOffen == 0)" OnClick="OutboxVerwerfen">Markierte verwerfen</MudButton>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-center mb-3">
+            <MudTextField T="string" @bind-Value="_testAn" Label="@($"Testmail an (nur @{mo.AbsenderDomaene})")" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:320px" Immediate="true" />
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@(_laeuft || _markiert.Count == 0 || string.IsNullOrWhiteSpace(_testAn))" OnClick="OutboxTest">@($"Markierte als Test senden ({_markiert.Count})")</MudButton>
+            <MudText Typo="Typo.caption">Geht nur an diese Adresse, mit „[TEST]“ und den echten Empfängern im Kopf; unabhängig vom Modus, der Status bleibt.</MudText>
             <MudCheckBox T="bool" @bind-Value="_zeigeErledigt" Label="auch gesendete anzeigen" Dense="true" />
             @if (!mo.Bereit)
             {
@@ -717,10 +742,11 @@ else
         var mo = Opt.CurrentValue.Mail;
         var bisher = _daten?.Protokoll.Where(p => p.Zeitraum == b.Schluessel).ToList() ?? [];
         // Versandplan (Entscheid Ingo 01.12.2026): 1 Klick an die Person, ab 2 Klicks Teamleiter/Bereichsleiter/Länderverantwortliche
-        var plan = SoSafeVersandPlan.Erstelle(b, mo.RegelnAbDatum, Ss.Bereichsleiter);
+        var plan = SoSafeVersandPlan.Erstelle(b, mo.RegelnAbDatum, Ss.Bereichsleiter, mo.PncAdressen);
+        var angeschrieben = SoSafeOutbox.SchonAngeschrieben(_daten?.Protokoll ?? []);
         var mitMail = plan.Mails.Count;
         <MudText Typo="Typo.subtitle1">@b.Titel</MudText>
-        <MudText Typo="Typo.body2" Class="mb-2">@b.AllePersonen.Count() Personen mit Fehlklick, @b.Zaehlend Fehlklicks (bestätigt), @b.Fraglich fraglich; @b.Teams.Count Vorgesetzte; @b.OhneVorgesetzten.Count Personen ohne Vorgesetzten. Versandplan: @mitMail Mails (@plan.Anzahl(SoSafeRolle.Mitarbeitende) an Mitarbeitende, @plan.Anzahl(SoSafeRolle.Teamleiter) an Teamleiter, @plan.Anzahl(SoSafeRolle.Bereichsleiter) an Bereichsleiter, @plan.Anzahl(SoSafeRolle.Laenderverantwortlicher) an Länderverantwortliche).</MudText>
+        <MudText Typo="Typo.body2" Class="mb-2">@b.AllePersonen.Count() Personen mit Fehlklick, @b.Zaehlend Fehlklicks (bestätigt), @b.Fraglich fraglich; @b.Teams.Count Vorgesetzte; @b.OhneVorgesetzten.Count Personen ohne Vorgesetzten. Versandplan: @mitMail Mails (@plan.Anzahl(SoSafeRolle.Mitarbeitende) an Mitarbeitende, @plan.Anzahl(SoSafeRolle.Teamleiter) an Teamleiter mit Bereichsleiter in Kopie, @plan.Anzahl(SoSafeRolle.Laenderverantwortlicher) an Länderverantwortliche, @plan.Anzahl(SoSafeRolle.PundC) Log an P&C).</MudText>
         <div class="d-flex flex-wrap gap-2 align-center mb-3">
             <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" Disabled="@(_laeuft || mitMail == 0)" OnClick="() => InOutbox(b)">
                 @($"In Outbox legen ({mitMail})")
@@ -733,18 +759,19 @@ else
         </div>
         <div class="ss-team">
             <h5>Versandplan <span class="ss-marke">@mitMail Mails</span></h5>
-            <MudText Typo="Typo.caption">1 Klick (und Refresher): Mail an die Person selbst. Ab 2 Klicks: Schweiz an den Teamleiter (2 Klicks) bzw. den Bereichsleiter = Vorgesetzter des Teamleiters im AD (ab 3 Klicks), Tochtergesellschaften an den Länderverantwortlichen; HR in Kopie, sobald eine HR-Adresse eingetragen ist.</MudText>
+            <MudText Typo="Typo.caption">Nach der Kaderinformation vom 02.12.: Schweiz jede Woche an den Teamleiter mit allen seinen Mitarbeitenden mit Klick, der Bereichsleiter (Vorgesetzter des Teamleiters im AD) in Kopie. 1. Klick (und Refresher) zusätzlich an die Person selbst (Phishing Training). Tochtergesellschaften ab 2 Klicks an den Länderverantwortlichen. P&C erhält ein Log aller Klicks, sobald eine Adresse eingetragen ist (SoSafe:Mail:PncLog). Frühere Klicks stehen nur im ersten Mail an einen Empfänger.</MudText>
             @foreach (var h in plan.Hinweise)
             {
                 <div><span class="ss-marke ss-marke-warn">Hinweis</span> @h</div>
             }
             <table class="ss-tabelle">
-                <tr><th>Empfänger</th><th>Rolle</th><th>Personen</th><th>Status</th><th></th></tr>
+                <tr><th>Empfänger</th><th>Kopie</th><th>Rolle</th><th>Personen</th><th>Status</th><th></th></tr>
                 @foreach (var gm in plan.Mails.Where(m => m.Rolle != SoSafeRolle.Mitarbeitende || _zeigeMa))
                 {
                     var schluessel = b.Schluessel + "|" + gm.Mail;
                     <tr>
                         <td>@gm.Name<br /><small>@gm.Mail</small></td>
+                        <td>@foreach (var k in gm.Kopie) {<div>@k.Name<br /><small>@k.Mail</small></div>}</td>
                         <td>@gm.RolleText</td>
                         <td>@string.Join(", ", gm.Personen.Select(p => p.Name))</td>
                         <td>@(SoSafeVersand.SchonGesendet(bisher, b.Schluessel, gm.Mail) ? "gesendet" : "")</td>
@@ -752,8 +779,8 @@ else
                     </tr>
                     @if (_vorschau.Contains(schluessel))
                     {
-                        var vt = SoSafeMailText.FuerPlan(gm, b.Von, b.Bis, mo.RegelnAbDatum, null, mo.HrKopie);
-                        <tr><td colspan="5"><div class="ss-mailvorschau"><b>@vt.Betreff</b><br />@vt.Text</div></td></tr>
+                        var vt = SoSafeMailText.FuerPlan(gm, b.Von, b.Bis, mo.RegelnAbDatum, null, mo.HrKopie, !angeschrieben.Contains(gm.Mail));
+                        <tr><td colspan="6"><div class="ss-mailvorschau"><b>@vt.Betreff</b><br />@vt.Text</div></td></tr>
                     }
                 }
             </table>
