@@ -350,6 +350,6 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   auf den Versandplan zurueck** (bzw. verwirft sie, wenn die geaenderte Adresse nicht im Plan steht). Gesendete Eintraege sind nicht mehr
   anpassbar.
 - *Nachtrag 11:31 (Auftrag Ingo „neues PDF fuer Desktop, Seite entsperrt“):* Musterfaelle produktiv abgelegt (5 Entwuerfe, Zeitraum
-  Musterfaelle), Bearbeiten-Formular am Musterfall geoeffnet und ohne Speichern abgebrochen.  auf Ingos
-  Desktop **ersetzt** (11:30, 7 Seiten, Stand ): neu Abschnitt 6 Musterfaelle (Tabelle, Screenshot, Ausschnitt gelbe/rote Karte)
+  Musterfaelle), Bearbeiten-Formular am Musterfall geoeffnet und ohne Speichern abgebrochen. `Anleitung_SoSafe_Outbox_Alex.pdf` auf Ingos
+  Desktop **ersetzt** (11:30, 7 Seiten, Stand `851bab6c`): neu Abschnitt 6 Musterfaelle (Tabelle, Screenshot, Ausschnitt gelbe/rote Karte)
   und 7 Eintrag bearbeiten; die Fassung von 10:36 ist ueberholt. In der Outbox liegen jetzt 4 Entwuerfe KW 48 und 5 Musterfaelle.
