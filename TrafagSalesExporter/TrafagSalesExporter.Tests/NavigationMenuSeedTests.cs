@@ -199,4 +199,35 @@ public class NavigationMenuSeedTests
         Assert.Equal(("Lieferantenentwicklung", "Supplier development"), (item.TitleDe, item.TitleEn));
         Assert.Equal("einkauf/lieferantenbewertung", item.Href);
     }
+
+    // 2026-12-02 (Wunsch Ingo): SoSafe Analytics wird von einem Link zur Gruppe; je Reiter der Seite ein Unterpunkt /sosafe/{reiter},
+    // dazu die Uebersicht /sosafe. Ein ausgeblendeter Eintrag bleibt ausgeblendet.
+    [Fact]
+    public void SeedDefaults_Macht_SoSafe_Zur_Gruppe_Mit_Einem_Unterpunkt_Je_Reiter()
+    {
+        using var connection = new SqliteConnection("Data Source=:memory:");
+        connection.Open();
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options;
+        using var db = new AppDbContext(options);
+        db.Database.EnsureCreated();
+        db.NavigationMenuItems.Add(new NavigationMenuItem
+        {
+            Key = "network-sosafe", ParentKey = "network", TitleDe = "SoSafe Analytics", TitleEn = "SoSafe Analytics", Icon = "Phishing",
+            ItemType = NavigationMenuItemTypes.Link, Href = "sosafe", Match = "Prefix", SortOrder = 55, IsVisible = false
+        });
+        db.SaveChanges();
+        var seed = new DatabaseSeedService();
+
+        seed.SeedDefaults(db);
+        seed.SeedDefaults(db);
+
+        var gruppe = db.NavigationMenuItems.Single(x => x.Key == "network-sosafe");
+        Assert.Equal(NavigationMenuItemTypes.Group, gruppe.ItemType);
+        Assert.True(string.IsNullOrEmpty(gruppe.Href));
+        Assert.False(gruppe.IsVisible);
+        var unterpunkte = db.NavigationMenuItems.Where(x => x.ParentKey == "network-sosafe").OrderBy(x => x.SortOrder).ToList();
+        Assert.Equal(new[] { "sosafe" }.Concat(TrafagSalesExporter.Modules.SoSafe.SoSafeSeite.Reiter.Select(r => "sosafe/" + r)),
+            unterpunkte.Select(x => x.Href));
+        Assert.All(unterpunkte, x => Assert.Equal("All", x.Match));
+    }
 }

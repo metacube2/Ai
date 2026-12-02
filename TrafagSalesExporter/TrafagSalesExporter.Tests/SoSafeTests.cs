@@ -479,6 +479,30 @@ public sealed class SoSafeTests : IDisposable
         await Assert.ThrowsAsync<InvalidOperationException>(() => _service.SpeichereRegelAsync("G", "x", "keine-mail", "koi"));
     }
 
+    // 02.12.2026 (Wunsch Ingo): Reiter als Unterpunkte im linken Menue; die Liste muss zur Reihenfolge der MudTabs passen.
+    [Fact]
+    public void Reiter_Adressen_Passen_Zu_Den_Tabs_Der_Seite()
+    {
+        Assert.Null(SoSafeSeite.ReiterIndex(null));
+        Assert.Null(SoSafeSeite.ReiterIndex("gibtsnicht"));
+        Assert.Equal(0, SoSafeSeite.ReiterIndex("erstbericht"));
+        Assert.Equal(6, SoSafeSeite.ReiterIndex("Outbox"));
+        Assert.Equal(7, SoSafeSeite.ReiterIndex("versand"));
+
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
+        var seite = File.ReadAllText(Path.Combine(root, "Modules", "SoSafe", "SoSafePage.razor"));
+        var tabs = System.Text.RegularExpressions.Regex.Matches(seite, @"<MudTabPanel Text=""@?\(?\$?""?([^""(]*)").Select(m => m.Groups[1].Value.Trim().ToLowerInvariant()).ToList();
+        Assert.Equal(SoSafeSeite.Reiter.Count, tabs.Count);
+        Assert.StartsWith("erstbericht", tabs[0]);
+        Assert.Equal("wochen", tabs[1]);
+        Assert.StartsWith("fraglich", tabs[2]);
+        Assert.StartsWith("ohne vorgesetzten", tabs[3]);
+        Assert.StartsWith("gruppen", tabs[4]);
+        Assert.Equal("import", tabs[5]);
+        Assert.StartsWith("outbox", tabs[6]);
+        Assert.Equal("versand", tabs[7]);
+    }
+
     // ---------------------------------------------------------------- Hilfen
 
     private static SsZustellung Klick(string mail, DateTime geklickt)

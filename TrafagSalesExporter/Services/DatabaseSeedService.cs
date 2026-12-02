@@ -213,6 +213,12 @@ public class DatabaseSeedService : IDatabaseSeedService
                 existing.TitleDe = item.TitleDe;
                 existing.TitleEn = item.TitleEn;
             }
+            if (existing.Key == "network-sosafe" && existing.ItemType == NavigationMenuItemTypes.Link)
+            {
+                // 2026-12-02 (Wunsch Ingo): SoSafe wird Gruppe mit den Reitern als Unterpunkte (einmalig, Sichtbarkeit bleibt).
+                existing.ItemType = item.ItemType;
+                existing.Href = string.Empty;
+            }
             if (existing.Key == "finance-journal-import")
             {
                 // Titel-Korrektur 2026-07-14: umfasst neben B1 (FR/IT/US/IN) jetzt auch CH/AT via SAP OData.
@@ -521,7 +527,18 @@ public class DatabaseSeedService : IDatabaseSeedService
         Link("network-report", "network", "Bericht", "Report", "Summarize", "netzwerk/bericht", 53, "All"),
         Link("network-workplaces", "network", "Arbeitsplaetze", "Workplaces", "Wifi", "netzwerk/arbeitsplaetze", 50, "All"),
         // SoSafe Analytics 2026-12-01 (Auftrag Ingo): Phishing-Simulation, passwortgeschuetzt, docs/SOSAFE_ANALYTICS_2026-12-01.md.
-        Link("network-sosafe", "network", "SoSafe Analytics", "SoSafe Analytics", "Phishing", "sosafe", 55, "Prefix"),
+        // 2026-12-02 (Wunsch Ingo): Gruppe mit den Reitern als Unterpunkte, damit man nicht ueber die Grafiken zum Reiter scrollen muss.
+        // /sosafe/{reiter} zeigt nur den Reiter (SoSafeSeite.Reiter); bestehender Link-Eintrag wird unten zur Gruppe umgestellt.
+        Group("network-sosafe", "network", "SoSafe Analytics", "SoSafe Analytics", "Phishing", 55),
+        Link("network-sosafe-overview", "network-sosafe", "Übersicht", "Overview", "Dashboard", "sosafe", 10, "All"),
+        Link("network-sosafe-erstbericht", "network-sosafe", "Erstbericht 6 Monate", "First report 6 months", "Summarize", "sosafe/erstbericht", 20, "All"),
+        Link("network-sosafe-wochen", "network-sosafe", "Wochen", "Weeks", "Timeline", "sosafe/wochen", 30, "All"),
+        Link("network-sosafe-fraglich", "network-sosafe", "Fraglich", "Questionable", "WarningAmber", "sosafe/fraglich", 40, "All"),
+        Link("network-sosafe-ohne-vorgesetzten", "network-sosafe", "Ohne Vorgesetzten", "Without manager", "PeopleAlt", "sosafe/ohne-vorgesetzten", 50, "All"),
+        Link("network-sosafe-gruppen", "network-sosafe", "Gruppen und Regeln", "Groups and rules", "Rule", "sosafe/gruppen", 60, "All"),
+        Link("network-sosafe-import", "network-sosafe", "Import", "Import", "UploadFile", "sosafe/import", 70, "All"),
+        Link("network-sosafe-outbox", "network-sosafe", "Outbox", "Outbox", "PendingActions", "sosafe/outbox", 80, "All"),
+        Link("network-sosafe-versand", "network-sosafe", "Versand", "Sending", "Tune", "sosafe/versand", 90, "All"),
         // Weltlage 2026-10-05 (Wunsch Ingo, erster Wurf): externe Quellen gegen unser Geschaeft, offen fuer alle, Doku docs/WELTLAGE_2026-10-05.md.
         // Weltlage seit 2026-10-06 unter Finance Cockpit und hinter dem Finance-Passwort (Wunsch Ingo:
         // Rueckfragen landeten bei Andreas, der nicht Auftraggeber war).

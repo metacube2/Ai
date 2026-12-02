@@ -1,9 +1,11 @@
 @page "/sosafe"
+@page "/sosafe/{Pfad}"
 @rendermode @(Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer)
 @inject SoSafeService Ss
 @inject SoSafeAccessService Access
 @inject IOptionsMonitor<SoSafeOptions> Opt
 @inject AuthenticationStateProvider AuthState
+@inject NavigationManager Nav
 
 @* SoSafe Analytics 2026-12-01 (Auftrag Ingo): Phishing-Simulation auswerten, wer falsch geklickt hat, je Vorgesetztem,
    Mail an die Vorgesetzten (Ermahnung, danach Schulung). Doku docs/SOSAFE_ANALYTICS_2026-12-01.md. *@
@@ -73,7 +75,7 @@ else
         <MudAlert Severity="@_meldungArt" Dense="true" Class="mb-3" ShowCloseIcon="true" CloseIconClicked="() => _meldung = null">@_meldung</MudAlert>
     }
 
-    @if (_stat is { } st)
+    @if (_reiter is null && _stat is { } st)
     {
         <div class="ss-kacheln">
             <div class="ss-kachel"><div class="ss-k-wert">@SoSafeSvg.N(st.Kennzahlen.Zustellungen)</div><div class="ss-k-text">Zustellungen (ausgeliefert)</div></div>
@@ -156,7 +158,7 @@ else
         </div>
     }
 
-    <MudTabs Rounded="true" Border="true" PanelClass="pa-3" @bind-ActivePanelIndex="_tab">
+    <MudTabs Rounded="true" Border="true" PanelClass="pa-3" @bind-ActivePanelIndex="_tab" @bind-ActivePanelIndex:after="ReiterGewechselt">
         <MudTabPanel Text="@($"Erstbericht {Opt.CurrentValue.ErstberichtMonate} Monate")">
             @BerichtAnsicht(_erstbericht)
         </MudTabPanel>
@@ -329,6 +331,9 @@ else
     private Severity _meldungArt = Severity.Info;
     private bool _laeuft;
     private int _tab;
+    /// <summary>Adresse /sosafe/{Pfad}: zeigt nur den Reiter, ohne Kacheln und Grafiken (Unterpunkte im linken Menue).</summary>
+    [Parameter] public string? Pfad { get; set; }
+    private int? _reiter;
     private string? _regelGruppe;
     private string _regelName = string.Empty;
     private string _regelMail = string.Empty;
@@ -349,6 +354,20 @@ else
         _woche = SoSafeAuswertung.LetzteWoche(Ss.Heute);
         if (Access.IsUnlocked)
             await Laden();
+    }
+
+    protected override void OnParametersSet()
+    {
+        _reiter = SoSafeSeite.ReiterIndex(Pfad);
+        if (_reiter is { } r)
+            _tab = r;
+    }
+
+    // Auf einer Reiter-Adresse wandert die Adresse mit, damit das linke Menue den richtigen Unterpunkt markiert.
+    private void ReiterGewechselt()
+    {
+        if (_reiter is not null && _tab >= 0 && _tab < SoSafeSeite.Reiter.Count && _tab != _reiter)
+            Nav.NavigateTo("sosafe/" + SoSafeSeite.Reiter[_tab]);
     }
 
     private async Task LoginTaste(KeyboardEventArgs e)

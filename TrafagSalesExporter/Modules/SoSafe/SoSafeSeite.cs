@@ -6,6 +6,23 @@ public static class SoSafeSeite
     public const string LegendeBestaetigt = "bestaetigt";
     public const string LegendeFraglich = "fraglich";
 
+    /// <summary>
+    /// Reiter der Seite in der Reihenfolge der MudTabs (Wunsch Ingo 02.12.2026: als Unterpunkte im linken Menue, damit man nicht
+    /// ueber Kacheln und Grafiken zum Reiter scrollen muss). Adresse <c>/sosafe/{Pfad}</c> zeigt nur den Reiter, <c>/sosafe</c> die Uebersicht.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Reiter = ["erstbericht", "wochen", "fraglich", "ohne-vorgesetzten", "gruppen", "import", "outbox", "versand"];
+
+    /// <summary>Index des Reiters zur Adresse, null fuer die Uebersicht oder unbekannte Pfade.</summary>
+    public static int? ReiterIndex(string? pfad)
+    {
+        if (string.IsNullOrWhiteSpace(pfad))
+            return null;
+        for (var i = 0; i < Reiter.Count; i++)
+            if (string.Equals(Reiter[i], pfad.Trim(), StringComparison.OrdinalIgnoreCase))
+                return i;
+        return null;
+    }
+
     public sealed record Zeitraum(string Schluessel, string Text, int Monate);
 
     public static readonly IReadOnlyList<Zeitraum> Zeitraeume =
