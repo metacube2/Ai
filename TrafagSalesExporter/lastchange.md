@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-02 07:27: SoSafe Outbox deployed 07:25 (`b419b83c`), ZD05 deutsch (`beb6ba35`), Shopfloor-Mail echt, Infosatz-Job in T76 fertig
+
+- SoSafe: „In Outbox legen“, Reiter Outbox mit An/Cc/Bcc und Text, Auswahl, „Markierte versenden“.
+
 ## 2026-12-01 15:35: SoSafe Versandplan und Mailtext nach IT-Leitung, Shopfloor ZD05 um 06:45
 
 - SoSafe: 1 Klick an die Person, ab 2 an Teamleiter/Bereichsleiter (AD)/Laenderverantwortliche, HR in Kopie sobald eingetragen (`369a7013`).

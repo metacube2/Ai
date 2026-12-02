@@ -1,6 +1,6 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-01 15:35 (deployed 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
+Stand: 2026-12-02 07:27 (deployed 07:25 `b419b83c`: Outbox; davor 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
 *ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
@@ -226,3 +226,17 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   Bereichsleiter, Laenderverantwortlicher englisch), Modus test, „0 Fehler“, alle sechs 15:39/15:40 bei Ingo; Rollen in der Zeile „ginge an“.
   Stichtag danach entfernt. AD-Abdeckung (Personen mit Klick): Schweiz 135, Teamleiter 131, Bereichsleiter 124; uebrige Laender 76/21/10
   (fuer sie gilt die Laenderliste).
+
+## Outbox (02.12. 07:27)
+
+- **Wunsch Ingo 02.12.:** Versand nicht mehr direkt, sondern ueber eine Outbox: Text, Empfaenger, Cc und Bcc sichtbar (so wohin die Mail
+  wirklich ginge), Auswahl per Checkbox, „Markierte versenden“; spaeter zusaetzlich ein Knopf „automatisch versenden“ (noch nicht gebaut).
+- **Umsetzung (`b419b83c`, deployed 07:25, bitgleich, Tests 1'992/1'992):** neu `Modules/SoSafe/SoSafeOutbox.cs` und Tabelle `Outbox`
+  in `sosafe.db` (beim Start per `CREATE TABLE IF NOT EXISTS` auch in der bestehenden DB angelegt, auf dem Server nachgeprueft). Reiter
+  Erstbericht/Wochen: Knopf **„In Outbox legen (n)“** (statt „Mails senden“); legt den Versandplan als Entwuerfe ab, ersetzt offene
+  Eintraege desselben Zeitraums und Empfaengers, ueberspringt schon echt Gesendetes (ausser „erneut senden“). Neuer Reiter **Outbox (n)**:
+  Zeitraum, Rolle, An, Cc (HR ab 2 Klicks, sobald eingetragen), Bcc (`SoSafe:Mail:BccKopie`, neu, leer), Betreff, Status, Text aufklappbar;
+  „Alle offenen markieren“, „Markierte versenden (n)“ mit zweitem Klick zur Bestaetigung, „Markierte verwerfen“, „auch gesendete anzeigen“.
+  Status entwurf → test (Modus test: nur an den Testempfaenger, Kopf mit An/Cc/Bcc) → gesendet (echt, einmal je Empfaenger und
+  Zeitraum) bzw. fehler/verworfen. Jede Sendung steht weiter im Reiter Versand (Protokoll).
+- **Anleitung PDF** (Downloads) beschreibt noch den direkten Versand; nachzufuehren.
