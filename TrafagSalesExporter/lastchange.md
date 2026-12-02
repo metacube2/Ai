@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-02 14:22: Shopfloor Fabio Punkte 7 und 8 vorbereitet, deployed 14:20 (`b367914c`), alle Schalter aus
+
+- Verrechnung bis morgen (SAP `ShopVerrSet`, `T76K912974` nicht freigegeben), Stoerungen aus SharePoint, offene Instandhaltungen aus Operations1.
+
 ## 2026-12-02 11:23: SoSafe Outbox-Eintraege bearbeiten, deployed 11:21 (`851bab6c`)
 
 - Knopf „Bearbeiten“: Name, An, Cc, Bcc, Betreff, Text je offenem Eintrag, nur @trafag.com, Absender fest.

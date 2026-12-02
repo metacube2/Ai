@@ -1,4 +1,4 @@
-# Operations (Shopfloor), Grundstand 2026-10-07, nachgefuehrt bis 2026-12-02 09:50 (Abschnitt 32: Mail Fabio 02.12., ZD05 abgenommen, Mailversand bestaetigt, Wuensche 1–6 deployed `f308280e`); davor 2026-12-01 09:04 (Abschnitt 31: Antworten Fabio 01.12., TRCZ = CZ deployed `450c532b`, ZD05 1:1 wartet auf Ingo); davor 2026-11-30 14:50 (Abschnitt 30: Punkt 13 Radar je Stichtag deployed, `d79eac7a`); davor 2026-11-30 14:39 (Abschnitt 30: Mailversand vorbereitet, `3120c8ea`, Modus aus); davor 2026-11-30 14:12 (Abschnitt 30: Punkte 14 bis 20 aus der Mail Fabio 27.11. deployed, `2016d4a0`, `3e899154`, `c15ce9d4`); davor 2026-11-30 14:00 (Abschnitt 30: 14, 15, 16, 19, 20 deployed, 17 und 18 in Arbeit); davor 2026-11-27 16:00 (Abschnitt 29: ZD05 Disponenten 001–006 und FA als Zugang produktiv, deployed `76615393`); davor 2026-11-27 (Abschnitt 8: `ShopZd05Set` ist nicht die Logik von ZD05, Befund `saptasks/shopfloor_sap/ZD05_ANALYSE_2026-11-27.md`); davor bis 2026-11-26 (Abschnitt 28.10: Mail Fabio 26.11., TV MTS entfernt, Meeting-Modus nur Abweichungen, Mailversand mit Schalter aus, Welle 2 und Punkt 9 in T76 in Arbeit); davor bis 2026-11-25 12:30 (Abschnitt 28.9: Antwort Fabio 25.11. mit Entscheiden E1 bis E3 und Freigabe Meeting-Modus; davor 06:50, Abschnitt 28: Paket Fabio 24.11., Welle 1 deployed `d8e74d2`: Kommunikation Einkauf und Offene K-Auf entfernt, Materialverfuegbarkeit je KW, Radar Verzug Einkauf/GFS); davor bis 2026-11-20 12:55 (27.6: Patch 10 Forecast Suche/Filter deployed `e3248a4`); davor bis 2026-11-19 10:12 (Abschnitt 27: Paket Fabio 19.11., deployed `591c96c`; 27.5 Fabios Antwort und Entscheide); davor bis 2026-11-17 abends (Abschnitt 26: Entscheide Fabio 17.11., AE TX = SAP, Rueckstandslisten Excel gegen Board gemessen, Plan Paket B/C; Abschnitt 25: Ergaenzung Fabio 17.11., Schnittstellen-Seite, TX-Mengen aus dem MES, Rueckstandslisten geprueft; Abschnitt 24: CO-PA und Arbeitsplatzfilter M* ein; Abschnitt 23: Layoutfilter eingeschaltet; Abschnitt 22: Paket Fabio 13.11.)
+# Operations (Shopfloor), Grundstand 2026-10-07, nachgefuehrt bis 2026-12-02 14:22 (Abschnitt 33: Fabio Punkte 7 und 8 vorbereitet, Schalter aus, deployed `b367914c`, SAP `T76K912974` nicht freigegeben); davor 2026-12-02 09:50 (Abschnitt 32: Mail Fabio 02.12., ZD05 abgenommen, Mailversand bestaetigt, Wuensche 1–6 deployed `f308280e`); davor 2026-12-01 09:04 (Abschnitt 31: Antworten Fabio 01.12., TRCZ = CZ deployed `450c532b`, ZD05 1:1 wartet auf Ingo); davor 2026-11-30 14:50 (Abschnitt 30: Punkt 13 Radar je Stichtag deployed, `d79eac7a`); davor 2026-11-30 14:39 (Abschnitt 30: Mailversand vorbereitet, `3120c8ea`, Modus aus); davor 2026-11-30 14:12 (Abschnitt 30: Punkte 14 bis 20 aus der Mail Fabio 27.11. deployed, `2016d4a0`, `3e899154`, `c15ce9d4`); davor 2026-11-30 14:00 (Abschnitt 30: 14, 15, 16, 19, 20 deployed, 17 und 18 in Arbeit); davor 2026-11-27 16:00 (Abschnitt 29: ZD05 Disponenten 001–006 und FA als Zugang produktiv, deployed `76615393`); davor 2026-11-27 (Abschnitt 8: `ShopZd05Set` ist nicht die Logik von ZD05, Befund `saptasks/shopfloor_sap/ZD05_ANALYSE_2026-11-27.md`); davor bis 2026-11-26 (Abschnitt 28.10: Mail Fabio 26.11., TV MTS entfernt, Meeting-Modus nur Abweichungen, Mailversand mit Schalter aus, Welle 2 und Punkt 9 in T76 in Arbeit); davor bis 2026-11-25 12:30 (Abschnitt 28.9: Antwort Fabio 25.11. mit Entscheiden E1 bis E3 und Freigabe Meeting-Modus; davor 06:50, Abschnitt 28: Paket Fabio 24.11., Welle 1 deployed `d8e74d2`: Kommunikation Einkauf und Offene K-Auf entfernt, Materialverfuegbarkeit je KW, Radar Verzug Einkauf/GFS); davor bis 2026-11-20 12:55 (27.6: Patch 10 Forecast Suche/Filter deployed `e3248a4`); davor bis 2026-11-19 10:12 (Abschnitt 27: Paket Fabio 19.11., deployed `591c96c`; 27.5 Fabios Antwort und Entscheide); davor bis 2026-11-17 abends (Abschnitt 26: Entscheide Fabio 17.11., AE TX = SAP, Rueckstandslisten Excel gegen Board gemessen, Plan Paket B/C; Abschnitt 25: Ergaenzung Fabio 17.11., Schnittstellen-Seite, TX-Mengen aus dem MES, Rueckstandslisten geprueft; Abschnitt 24: CO-PA und Arbeitsplatzfilter M* ein; Abschnitt 23: Layoutfilter eingeschaltet; Abschnitt 22: Paket Fabio 13.11.)
 
 *Titel am 2026-11-12 (Doku-Pruefung) ergaenzt; bis dahin „Operations (Shopfloor), Stand 2026-10-07“. Die Stand-Zeilen unten
 stehen nicht in zeitlicher Folge; die juengste ist die vom 2026-11-17.*
@@ -1669,7 +1669,7 @@ Mail von Ingo in den Chat kopiert. Auftrag Ingo 01.12. „mache die tasks die du
   6. Freitag: Gaeste: neue feste Zeilen „Qualitätssicherung (Wareneingangsprüfung)“, „Facility Management“, „Prozesstechnik“; Pendenz aus
      der QS-Zeile bekommt die Abteilung „Q / MQS“ (`gaeste_abteilung`, kein zweiter Abteilungseintrag); Facility Management und
      Prozesstechnik neu in der Liste „Betroffene Abteilung“.
-- **In Vorbereitung (Fabio, Punkt 7/8), nicht gebaut:** 7a Stoerungen aus der SharePoint-Liste „Stoerungen“ (Site Betriebsunterhalt,
+- *Ueberholt 02.12. 14:22 (Abschnitt 33: vorbereitet, Schalter aus):* **In Vorbereitung (Fabio, Punkt 7/8), nicht gebaut:** 7a Stoerungen aus der SharePoint-Liste „Stoerungen“ (Site Betriebsunterhalt,
   /Lists/Strungserfassung; Datum UTC, 23:00Z = Folgetag CH): braucht zuerst Leserecht fuer unsere App (Sites.Selected auf diese Site, ICT);
   ~1 Tag. 7b Wartungen/offene Instandhaltungen aus Operations1 (REST, Orders mit Status not-started, in-progress, paused, problem; ohne
   Tasks): Token des technischen Benutzers gibt Samuel an Ingo, Ablage nur auf dem Server; ~1 Tag. 8 Verkauf „Verrechnung bis morgen“
@@ -1678,3 +1678,59 @@ Mail von Ingo in den Chat kopiert. Auftrag Ingo 01.12. „mache die tasks die du
 - **Infosatz-Job 70953:** Antworten Fabio (Toleranzen aus allen KNMT VKORG 1100, UEBTK nicht, 168 Altfaelle als Rueckstand, Staffel
   C16421 = Handtest FPA in T76) gehen in den Nachtrag der Bau-Notiz `saptasks/infosatz_70953_job/BAU_T76_2026-12-01.md` (Agent sap-t76 laeuft).
 - **Termin:** Fabio heute Nachmittag (nicht 13:30) oder Donnerstag 03.12. Nachmittag; Vorschlag an Ingo: heute 14:00.
+
+## 33. Fabio Punkte 7 und 8 vorbereitet (Stand 2026-12-02 14:22, deployed 14:20 `b367914c`, alle Schalter aus)
+
+Auftrag Ingo 02.12. 13:45 („bereite alles vor“). Fabios Sammelmail 02.12. nachmittags (B4 = Punkt 7, B5 = Punkt 8) wiederholt dieselben
+Definitionen; neu daraus nur: MA-Schichten, frei und krank bleiben Handeingabe (so gebaut).
+
+**Punkt 8 Verkauf „Verrechnung bis morgen“**
+- SAP (Agent sap-t76, T76/100): neues Set `ShopVerrSet` in `ZPOWERBI_EINKAUF_SRV`, Struktur `ZSTR_SHOP_VERR` (22 Felder), Auftrag
+  **`T76K912974` nicht freigegeben** (nur MPC_EXT DEFINE, DPC_EXT GET_ENTITYSET, Struktur; Diffs nur Zugaenge, fuenf bestehende Sets
+  vorher/nachher bytegleich). Eine Zeile je Lieferposition: Transporte VTTK-STTRG 1 und STDIS X, VTTP, LIPS-FKSTA ungleich C, Wert
+  VBAP-NETWR / KWMENG x LIPS-LFIMG (nur VGTYP C, NLC-Umlagerungen Wert 0), CHF mit Kurstyp M zum Abrufdatum (CHF ohne Umrechnung, Kurs 1).
+  Optionaler `$filter` auf `Sttrg`/`Stdis` (Agent-Entscheid, das Board ruft ohne Filter). Bauprotokoll
+  `saptasks/shopfloor_sap/VERRECHNUNG_T76_2026-12-02.md`, Quelltexte vorher/neu daneben.
+- **Befund T76:** kein einziger Transport mit STTRG 1 (2026: 1'304 auf 7/X, 39 auf 0/leer, 33 auf 5/X, 1 auf 6/X; von Claude per
+  `table-read` nachgezaehlt). Fabios Definition liefert in T76 also 0 Zeilen. Mit `Sttrg eq '0'`: 122 Zeilen, 70 Lieferungen,
+  571'172.52 CHF (CHF 374'262.79, EUR 63'997.73, USD 132'912.00). **Auffaellig:** nur die CHF-Zeilen von Status 0 ergeben 374'262.79 CHF in
+  54 Lieferungen, fast genau Fabios P76-Kontrolle (rund 374'000 CHF, 55 Lieferungen). **Mit Fabio klaeren:** meint „disponiert“ STTRG 1
+  (Domaenentext „Disposition beendet“) oder 0, und enthaelt seine Zahl Fremdwaehrungen?
+- Nachgerechnet (Claude, `table-read` T76): Lieferung 0080432019/10 LFIMG 300, VBAP 393539/70 NETWR 103'837.50 USD, KWMENG 750 ->
+  41'535.00 USD x 0.80 = 33'228.00 CHF = Set-Zeile. Chargensplit in T76: Hauptposition LFIMG 0, Wert in den Unterpositionen.
+- Board: `ShopfloorSapVerrechnung` (Summe WertChf, ohne Auftraggeber `Shopfloor:VerrechnungOhneKunden` = 24687,301497, Hauptposition mit
+  Chargen-Unterpositionen nicht doppelt, FKSTA C uebersprungen), Feld `verkauf.verrechnung_morgen` „Verrechnung bis morgen“ (CHF, src sap,
+  kein Ziel, keine Ampel), im SAP-Lauf auf den Abfragetag (spaeterer Lauf ersetzt). Vorschau `GET shopfloor/api/sap/verrechnung` mit Liste je
+  Lieferung, `POST` schreibt. Schalter `Shopfloor:SapVerrechnungEnabled` aus. Produktiv geprueft: Zeile steht leer mit SAP-Kennzeichen,
+  Vorschau meldet erwartungsgemaess 404 mit Hinweis auf `T76K912974`.
+- **Ingo:** `T76K912974` freigeben, nach P76 importieren, in P76 `/IWBEP/CACHE_CLEANUP` und `/IWFND/CACHE_CLEANUP` (bei 404 zweite Runde),
+  Vorschau mit Fabios Stand vergleichen, dann Schalter ein.
+
+**Punkt 7a Stoerungen (SharePoint)**
+- `ShopfloorUnterhaltSync` liest die Liste ueber Microsoft Graph mit der App-Registrierung des Mailversands (`GraphMailClient.Lesen`, nur
+  Erweiterung): Site nach `Shopfloor:Unterhalt:Stoerungen:SiteUrl` (leer, Wert auf dem Server), Liste `Strungserfassung` (Name oder
+  Anzeigename), alle Eintraege mit `fields`. Datum UTC -> Schweizer Tag ueber Zeitzone Europe/Zurich (Winter 23:00Z, Sommer 22:00Z = Folgetag),
+  je Arbeitstag `unterhalt.stoerungen` (Anzahl) und `stoer_dauer` (Summe Dauer h), Tage ohne Stoerung 0, Wochenende nur mit Stoerung.
+  Die letzten 14 Tage werden je Lauf neu geschrieben (nachgetragene Stoerungen). Handwerte bleiben (`BuildItems` mit Quelle SharePoint).
+- Spaltennamen einstellbar (`FeldDatum` Datum, `FeldDauer` Dauer, Anlagennummer, Abteilung, Kategorie); die Vorschau
+  `GET shopfloor/api/unterhalt/stoerungen` zeigt die internen Spaltennamen der Liste, falls sie nicht passen.
+- **Wartet auf ICT:** Sites.Selected fuer die App und Recht read auf der Site Betriebsunterhalt (Mailentwurf an Alex liegt bei Ingo).
+- **Fragen an Fabio (Vorgabe gebaut):** Zaehlt jede Stoerung am Tag ihres Datums (so gebaut)? Filtern Abteilung oder Kategorie
+  (`NurAbteilungen`/`NurKategorien`, leer = alle)?
+
+**Punkt 7b offene Instandhaltungen (Operations1)**
+- `GET {BaseUrl}/{OrdersPfad}` mit Bearer-Token (`Shopfloor:Unterhalt:Operations1:Token`, nur auf dem Server, nie ausgegeben), Liste direkt
+  oder unter data/items/results/orders (`ListenFeld`), naechste Seite ueber next/links.next/nextPageUrl, Status aus `StatusFeld`
+  (auch verschachtelt). Offen = not-started, in-progress, paused, problem -> `unterhalt.ih_offen` des Tages. Vorschau
+  `GET shopfloor/api/unterhalt/operations1` mit Zaehlung je Status und den Feldnamen des ersten Eintrags (ohne Werte).
+- **Die API-Doku developer.operations1.com ist passwortgeschuetzt** (02.12. gelesen: nur Passwortseite). Pfad `orders`, Feld `status` und
+  das Blaettern sind deshalb Annahmen; mit dem Token zuerst die Vorschau aufrufen und einstellen.
+- **Nicht gebaut:** „Wartungen“ (vorbeugende Instandhaltungen `vih_anz`/`vih_h`), Fabio hat dafuer keine Regel genannt. Frage an Fabio.
+- **Wartet auf:** Token von Samuel an Ingo.
+
+Zeiten `Shopfloor:Unterhalt:Zeiten` 06:50, 12:50 (Mo bis Fr), Status `GET shopfloor/api/unterhalt/status`. Beide `Enabled` aus.
+Tests 2'017/2'017 (neu `ShopfloorFabio0212Punkt78Tests`, SAP-Feldzahl 119 -> 120). Funktionscommits `75854086`, `b367914c`.
+
+**Neu aus Fabios Sammelmail 02.12. (nicht gebaut, wartet auf Ingo):** B1 Forecast auch offene Auftraege mit Termin vor heute;
+B2 Rueckstandslisten zusaetzlich VkNr, Typencode, Kundenname, Bestellmenge, Eckendtermin (Erweiterung `ShopKdTerminSet`), automatisches
+Anlegen erst nach Fabios P76-Test; B3 TVAV/Angebote = schon gebaut in `T76K912954`, fehlt Import P76 und `SapKdTerminEnabled`.
