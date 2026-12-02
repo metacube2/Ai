@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-02 14:32: Shopfloor Forecast mit ueberfaelligen Auftraegen, deployed 14:30 (`8d9e0d75`)
+
+- Offene Auftraege bis 60 Tage vor heute in Liste und Tagesfilter (ab dem naechsten SAP-Lauf).
+
 ## 2026-12-02 14:22: Shopfloor Fabio Punkte 7 und 8 vorbereitet, deployed 14:20 (`b367914c`), alle Schalter aus
 
 - Verrechnung bis morgen (SAP `ShopVerrSet`, `T76K912974` nicht freigegeben), Stoerungen aus SharePoint, offene Instandhaltungen aus Operations1.
