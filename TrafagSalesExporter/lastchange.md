@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-02 11:23: SoSafe Outbox-Eintraege bearbeiten, deployed 11:21 (`851bab6c`)
+
+- Knopf „Bearbeiten“: Name, An, Cc, Bcc, Betreff, Text je offenem Eintrag, nur @trafag.com, Absender fest.
+
 ## 2026-12-02 11:12: SoSafe Musterfaelle in der Outbox, deployed 11:10 (`7dc2a549`)
 
 - Knopf „Musterfälle in Outbox legen“: erfundene Faelle fuer jede Stufe und Rolle, nur Testversand.
