@@ -63,6 +63,26 @@ public class MaterialMappingTests : IDisposable
     }
 
     [Fact]
+    public async Task Import_akzeptiert_TRES_wenn_Sites_Spanien_als_TRSE_fuehrt()
+    {
+        // Befund 02.12.2026: Sites fuehrt Spanien als TRSE, Verkauf und Mapping als TRES; der Import lehnte alle TRES-Zeilen ab.
+        await using var db = Db();
+        var sites = new HashSet<string>(["TRSE", "TRIT"], StringComparer.OrdinalIgnoreCase);
+
+        var result = await MaterialMappingStore.ImportAsync(db,
+            [new MaterialMappingImportRow(2, "TRES", "E032259", "Text", "", "", "TR IT", "GC10326", "Hand", "", "", "bestaetigt", "")],
+            sites, "koi", Now);
+
+        Assert.True(result.Success, string.Join("; ", result.Errors));
+        Assert.Equal("TRES", (await db.MaterialMappings.AsNoTracking().SingleAsync()).Tsc);
+
+        var ohneSpanien = await MaterialMappingStore.ImportAsync(db,
+            [new MaterialMappingImportRow(2, "TRES", "E1", "Text", "1", "", "", "", "Hand", "", "", "bestaetigt", "")],
+            KnownTscs, "koi", Now);
+        Assert.False(ohneSpanien.Success);
+    }
+
+    [Fact]
     public async Task Import_lehnt_doppelte_Schluessel_ab_und_speichert_nichts()
     {
         await using var db = Db();

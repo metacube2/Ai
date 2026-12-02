@@ -244,6 +244,14 @@ public static class MaterialMappingStore
         var skipped = 0;
         var valid = new List<(MaterialMappingImportRow Row, string Tsc, string Key, string Status, string Method, int Confidence)>();
         var known = knownTscs.Select(MaterialMappingLookup.NormalizeTsc).ToHashSet(StringComparer.Ordinal);
+        // Spanien heisst in Sites `TRSE`, in Verkauf, Sales_All und Mapping aber `TRES` (gleiches Muster wie
+        // ManualExcelDataSourceAdapter und SharePointUploadService). Ohne Alias lehnte der Import jede TRES-Datei ab
+        // (Befund 02.12.2026, 79 belegte Bruecken TRES -> TR IT).
+        if (known.Contains("TRSE") || known.Contains("TRES"))
+        {
+            known.Add("TRSE");
+            known.Add("TRES");
+        }
 
         foreach (var row in rows)
         {
