@@ -201,7 +201,7 @@ vorher in `docs/AGENT_COORDINATION.md` abstimmen.
   `ShopfloorRadar` (`GET api/radar`, Verzug Einkauf/GFS je Sparte aus `records` und `daily`) und Materialverfuegbarkeit je KW in
   `ShopfloorZd05.History` (Code-2-Maximum, Nenner `zd05_week.nenner`); ZD05-Horizont nach `ShopfloorKalender`. `docs/SHOPFLOOR_2026-10-07.md` 28.
   *Nachtrag 2026-11-26 (`6ef88af`):* PPD-Feld `tv_mts` entfernt; `ShopfloorMeeting` (`GET api/meeting`, Meeting-Modus nur Abweichungen,
-  Schwellen in `shopfloor_config.json` `meeting_modus`); `ShopfloorMailSender` (SMTP oder seit 01.12. Microsoft Graph mit Zertifikat ueber `Services/Mail/GraphMail.cs`, Modus `graph`, Werte im Abschnitt `GraphMail` nur auf dem Server; appsettings `Shopfloor:Mail`, **Standard aus**, seit 01.12. Modus `test` (nur an Testempfaenger) und echt nur mit `FreigabeEcht` (Fabio), nur
+  Schwellen in `shopfloor_config.json` `meeting_modus`); `ShopfloorMailSender` (SMTP oder seit 01.12. Microsoft Graph mit Zertifikat ueber `Services/Mail/GraphMail.cs`, Modus `graph`, Werte im Abschnitt `GraphMail` nur auf dem Server; appsettings `Shopfloor:Mail`, **Standard aus**, seit 01.12. Modus `test` (nur an Testempfaenger) und echt nur mit `FreigabeEcht` (Fabio); seit 02.12. 06:50 echt ueber Graph, nur
   Mails ab `SendenAb`, Passwort nur auf dem Server); `notify_rules.<liste>.ereignisse`. Der Satz „Versand ueber Graph oder SMTP ist bewusst
   nicht umgesetzt“ im Kopf von `ShopfloorMail.cs` ist damit ueberholt und dort ersetzt. `docs/SHOPFLOOR_2026-10-07.md` 28.10.
   *Nachtrag 2026-11-26 (`a2f7c97`):* `ShopfloorSapKdTermin` (Sets `ShopKdTerminSet`, `ShopMatBezugSet`, SAP-Auftrag `T76K912954`):

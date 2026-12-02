@@ -1638,3 +1638,7 @@ Mail von Ingo in den Chat kopiert. Auftrag Ingo 01.12. „mache die tasks die du
 - *Nachtrag 02.12. 06:47:* **Erster ZD05-Import mit neuer Logik 06:45: 28 Positionen** (01.12.: 24), 0 Disponenten mit Fehler (Serverprotokoll).
   In den Board-Daten vom 02.12. stehen **B66360, C24254 und E11229** (Kopie von `shopfloor.db` nur gelesen). Naechster Schritt: Mail an Fabio,
   Vergleich mit Marcos Liste vom 02.12.
+- *Nachtrag 02.12. 06:50:* **Mailversand echt eingeschaltet** (Ingo: „von Fabio ok“): `appsettings.Production.json` `Shopfloor:Mail` Modus
+  `graph`, `FreigabeEcht` „Fabio, OK an Ingo 2026-12-02“, `SendenAb` 2026-12-02 06:50 (aeltere wartende Mails verfallen). Status-Endpunkt
+  `/shopfloor/api/mail`: bereit, nichts fehlt, 0 wartend, Absender shopfloor_CH@ ueber Graph. Vorfassung im Scratchpad gesichert.
+  Zurueck: Modus `test` oder `aus`.
