@@ -30,6 +30,9 @@ public static class ShopfloorSapKdTermin
         string Wunsch, string Bereit, string Liefer, int Bmeng, int BmengLetzte, string Sobkz, List<Auftrag> Fa, List<Auftrag> Pa)
     {
         public bool Einzelfertigung => Sobkz == "E";
+
+        /// <summary>Kundenname KNA1-NAME1 des Auftraggebers (Eigenschaft Name1, Sammelmail Fabio 02.12. B2; leer, solange das Set sie nicht liefert).</summary>
+        public string Kunde { get; init; } = string.Empty;
     }
 
     /// <summary>Kundenauftrag ohne fuehrende Nullen; leer bleibt leer.</summary>
@@ -70,7 +73,7 @@ public static class ShopfloorSapKdTermin
             if (typ == "KD")
                 kd[key] = new Position(key.Item1, key.Item2, Text(x, "Werks"), Material(Text(x, "Matnr")), Text(x, "Zztyp"), Int(x, "Kwmeng"),
                     Iso(Text(x, "Wunsch")), Iso(Text(x, "Bereit")), Iso(Text(x, "Liefer")), Int(x, "Bmeng"), Int(x, "BmengLetzte"),
-                    Text(x, "Sobkz"), [], []);
+                    Text(x, "Sobkz"), [], []) { Kunde = Text(x, "Name1") };
             else if (typ is "FA" or "PA")
                 auf.Add((key.Item1, key.Item2,
                     new Auftrag(typ, Text(x, "Aufnr").TrimStart('0'), Int(x, "Menge"), Iso(Text(x, "Ende")), Iso(Text(x, "Verfueg")), Text(x, "Beskz")),
@@ -119,6 +122,18 @@ public static class ShopfloorSapKdTermin
         }
         if (modul.StartsWith("rs_", StringComparison.Ordinal))
         {
+            // Sammelmail Fabio 02.12. B2: Stammfelder nach Kundenauftrag/Position, nur wenn leer (Handwerte und Excel-Altbestand bleiben),
+            // beim Nachschlagen und bei jedem Lauf. Eckendtermin = spaetester Endtermin der Fertigungsauftraege (nur Kundeneinzelfertigung).
+            void WennLeer(string k, JsonNode? v)
+            {
+                if (v is not null && Leer(k)) f[k] = v;
+            }
+            WennLeer("vknr", p.Matnr.Length > 0 ? p.Matnr : null);
+            WennLeer("typencode", p.Zztyp.Length > 0 ? p.Zztyp : null);
+            WennLeer("bestellmenge", p.Kwmeng > 0 ? p.Kwmeng : null);
+            WennLeer("kunde", p.Kunde.Length > 0 ? p.Kunde : null);
+            var ende = p.Fa.Select(a => a.Ende).Where(e => e.Length > 0).DefaultIfEmpty(string.Empty).Max();
+            WennLeer("eckendtermin", ende!.Length > 0 ? ende : null);
             f["wunsch_sap"] = p.Wunsch.Length > 0 ? p.Wunsch : null;
             f["bereit_sap"] = p.Bereit.Length > 0 ? p.Bereit : null;
             f["liefer_sap"] = p.Liefer.Length > 0 ? p.Liefer : null;

@@ -708,6 +708,8 @@ function readForm(m, root) {
 /* Punkt 9 (Fabio 26.11.2026): TVAV und Angebote füllen sich nach Kundenauftrag und Position aus SAP (ShopKdTerminSet, api/sap/kdtermin).
    Schalter Shopfloor:SapKdTerminEnabled; ausgeschaltet oder bei SAP-Fehler wird nichts geändert, nur „nicht gefunden“ gibt einen Hinweis. */
 const KD_MODS = ["tvav", "angebote"];
+/* Sammelmail Fabio 02.12. B2: auch die Rückstandslisten (VkNr, Typencode, Kunde, Bestellmenge, Eckendtermin, nur leere Felder) */
+const kdMod = k => KD_MODS.includes(k) || /^rs_/.test(k);
 async function kdLookup(m, form, rec) {
   const box = $("#kdHint"); if (!box) return;
   const v = readForm(m, form); if (!v.ka_nr || !v.ka_pos) { box.hidden = true; return; }
@@ -758,7 +760,7 @@ async function openRecord(m, rec, opt) {
         if (f.type === "calc") return `<div class="fld"><label>${esc(f.label)}</label><div class="calcval" data-calc="${f.key}">${esc(f.fmt === "date" ? fmtDate(computed[f.key]) : fmtNum(computed[f.key], f.digits))}</div></div>`;
         return `<div class="fld ${wide ? "wide" : ""}"><label for="${id}">${esc(f.label)}${isReq(f, isNew) ? ' <span class="req">*</span>' : ""}${f.unit ? ` <span class="muted">[${esc(f.unit)}]</span>` : ""}${srcTag(f, rec && rec.meta)}</label>${inputHtml(f, vals[f.key], id)}</div>`;
       }).join("")}</div></fieldset>`).join("")}
-      ${KD_MODS.includes(m.key) ? '<div class="tvinfo" id="kdHint" hidden></div>' : ""}
+      ${kdMod(m.key) ? '<div class="tvinfo" id="kdHint" hidden></div>' : ""}
       ${(S.cfg.notify_rules || {})[m.key] && (S.cfg.notify_rules[m.key].notify || []).length ? `<div class="notify-box" id="ntBox"></div>` : ""}
       ${rec ? `<details class="hist" id="histBox"><summary>Änderungsverlauf</summary><div>Lade…</div></details>` : ""}
     </form>
@@ -777,7 +779,7 @@ async function openRecord(m, rec, opt) {
   });
   form.onsubmit = e => { e.preventDefault(); save(); };
   $("#saveBtn").onclick = save;
-  if (KD_MODS.includes(m.key)) form.addEventListener("change", e => { const k = e.target && e.target.dataset && e.target.dataset.k; if (k === "ka_nr" || k === "ka_pos") kdLookup(m, form, rec); });
+  if (kdMod(m.key)) form.addEventListener("change", e => { const k = e.target && e.target.dataset && e.target.dataset.k; if (k === "ka_nr" || k === "ka_pos") kdLookup(m, form, rec); });
   const nt = $("#ntBox");
   const renderNt = () => {
     if (!nt) return;

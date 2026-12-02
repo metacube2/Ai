@@ -172,6 +172,47 @@ public class ShopfloorFabio0212Punkt78Tests
         Assert.Equal("2026-10-15", orderRows[0]!["day"]!.GetValue<string>());
     }
 
+    // ---------------------------------------------------------------- Sammelmail B2: Rueckstandslisten Stammfelder
+
+    [Fact]
+    public void Rueckstand_Fuellt_Stammfelder_Nur_Wenn_Leer()
+    {
+        var p = new ShopfloorSapKdTermin.Position("419371", "10", "1200", "47110", "NAT 8252", 30, "2026-12-01", "", "2026-12-10", 30, 30, "E",
+            [new("FA", "1241683", 10, "2026-12-04", "2026-12-07", ""), new("FA", "1241690", 20, "2026-12-09", "2026-12-11", "")],
+            [new("PA", "9000001", 5, "2026-12-20", "2026-12-22", "E")]) { Kunde = "Muster AG" };
+        var neu = ShopfloorSapKdTermin.Felder("rs_tx", p, null, false);
+        Assert.Equal("47110", neu["vknr"]!.GetValue<string>());
+        Assert.Equal("NAT 8252", neu["typencode"]!.GetValue<string>());
+        Assert.Equal(30, neu["bestellmenge"]!.GetValue<int>());
+        Assert.Equal("Muster AG", neu["kunde"]!.GetValue<string>());
+        Assert.Equal("2026-12-09", neu["eckendtermin"]!.GetValue<string>());   // spaetester FA-Endtermin, Planauftrag zaehlt nicht
+
+        var bestehend = new JsonObject { ["vknr"] = "von Hand", ["kunde"] = "Kunde aus Excel", ["bestellmenge"] = 12 };
+        var lauf = ShopfloorSapKdTermin.Felder("rs_tx", p, bestehend, true);
+        Assert.False(lauf.ContainsKey("vknr"));
+        Assert.False(lauf.ContainsKey("kunde"));
+        Assert.False(lauf.ContainsKey("bestellmenge"));
+        Assert.True(lauf.ContainsKey("typencode"));
+        Assert.True(lauf.ContainsKey("liefer_sap"));
+
+        // ohne Name1 im Set (heutiger Stand) und ohne FA: kein Kunde, kein Eckendtermin
+        var lager = p with { Sobkz = "", Fa = [], Pa = [] };
+        var f2 = ShopfloorSapKdTermin.Felder("rs_seh", lager with { Kunde = "" }, null, false);
+        Assert.False(f2.ContainsKey("kunde"));
+        Assert.False(f2.ContainsKey("eckendtermin"));
+
+        var js = File.ReadAllText(Path.Combine(ShopfloorTestEnv.ProjectRoot, "wwwroot", "shopfloor", "app.js"));
+        Assert.Contains("const kdMod = k => KD_MODS.includes(k) || /^rs_/.test(k);", js);
+    }
+
+    [Fact]
+    public void Kundenname_Aus_Name1()
+    {
+        var rows = Rows("""[{"Typ":"KD","Vbeln":"419371","Posnr":"000010","Matnr":"47110","Name1":"Muster AG","Kwmeng":"30"}]""");
+        var p = ShopfloorSapKdTermin.Parse(rows, ["F"]).Single().Value;
+        Assert.Equal("Muster AG", p.Kunde);
+    }
+
     // ---------------------------------------------------------------- Schreiben: Handwerte bleiben
 
     [Fact]
