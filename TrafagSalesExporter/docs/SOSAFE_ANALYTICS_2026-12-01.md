@@ -1,6 +1,6 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-02 09:12 (**Versand echt**: Modus smtp ueber Graph, Klick-Stufen ab Stichtag 02.12.2026, nur Serverkonfiguration); davor 2026-12-02 08:45 (deployed 08:40 `cd3066e2`: Reiter als Unterpunkte im linken Menue); davor 2026-12-02 07:27 (deployed 07:25 `b419b83c`: Outbox; davor 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
+Stand: 2026-12-02 09:09 (**Versand echt**: Modus smtp ueber Graph, Klick-Stufen ab Stichtag 02.12.2026, nur Serverkonfiguration); davor 2026-12-02 08:45 (deployed 08:40 `cd3066e2`: Reiter als Unterpunkte im linken Menue); davor 2026-12-02 07:27 (deployed 07:25 `b419b83c`: Outbox; davor 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
 *ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
@@ -254,7 +254,7 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
 - **Produktiv geprueft 08:44:** Menue zeigt unter Netzwerk > SoSafe Analytics die neun Unterpunkte mit richtigen Adressen. Die
   Reiteransicht hinter dem Passwort ist noch nicht im Browser angesehen (Seite nach dem Neustart gesperrt, entsperrt nur Ingo).
 
-## Versand echt, Stichtag 02.12.2026 (02.12. 09:12)
+## Versand echt, Stichtag 02.12.2026 (02.12. 09:09)
 
 - **Entscheid Ingo 02.12.** (Begruendung Ingo: mit der Outbox ist alles soweit scharf, Falsches wird vor dem Senden verworfen; Rueckfrage
   mit Auswahl beantwortet): Versand auf echt, Klick-Stufen ab dem Tag der Kaderinfo von Oscar, **02.12.2026**.
@@ -265,7 +265,7 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   und Zeitraum. Gesendetes laesst sich nicht zurueckholen, nur vorher verwerfen. Gezaehlt wird ab dem 02.12.: alle Klicks davor sind
   Refresher an die Person und erscheinen unter „fruehere Klicks“; Teamleiter-, Bereichsleiter- und Laendermails entstehen erst mit
   Klicks ab dem 02.12. (fruehestens Wochenbericht KW 49).
-- **Achtung Outbox:** Entwuerfe, die vor 09:12 abgelegt wurden, tragen den Text ohne Stichtag und Status test zaehlt als offen. Vor dem
+- **Achtung Outbox:** Entwuerfe, die vor 09:09 abgelegt wurden, tragen den Text ohne Stichtag und Status test zaehlt als offen. Vor dem
   ersten echten Versand offene Eintraege verwerfen und den Bericht neu „In Outbox legen“.
 - **Noch offen:** Reiteransicht und Modusanzeige im Browser ansehen (Seite gesperrt, Ingo entsperrt); HR → P&C im Text (Laura); hr@;
   Anleitung PDF auf Outbox nachfuehren; Rechtsfrage DE/AT/IT (Empfehlung an Oscar/HR).

@@ -1,6 +1,6 @@
 # Last Change
 
-## 2026-12-02 09:12: SoSafe Versand echt, Klick-Stufen ab 02.12.2026 (nur Serverkonfiguration)
+## 2026-12-02 09:09: SoSafe Versand echt, Klick-Stufen ab 02.12.2026 (nur Serverkonfiguration)
 
 - Outbox „Markierte versenden“ geht an die echten Empfaenger; alte Entwuerfe vorher verwerfen und neu ablegen.
 
