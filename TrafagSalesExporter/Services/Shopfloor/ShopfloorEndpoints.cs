@@ -544,6 +544,7 @@ public static class ShopfloorEndpoints
         g.MapGet("/mail/preview", (HttpContext c) =>
             Results.Text(Store(c).MailPreviewHtml(c.Request.Query["id"]) ?? "nicht gefunden", "text/html; charset=utf-8", Encoding.UTF8));
         g.MapGet("/forecast", (HttpContext c) => J(c, Store(c).GetForecast(c.Request.Query["monday"])));
+        g.MapGet("/forecast/orders", (HttpContext c) => J(c, Store(c).GetForecastOrders()));
         g.MapGet("/integration/schema", (HttpContext c) => J(c, Store(c).IntegrationSchema()));
 
         // --- Schreiben

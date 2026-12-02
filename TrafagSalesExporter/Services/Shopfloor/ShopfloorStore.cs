@@ -309,7 +309,7 @@ public sealed class ShopfloorStore
                 foreach (var r in rows)
                 {
                     var d = SfJson.ParseObject(r.Str("data"));
-                    if (!string.IsNullOrEmpty(sf) && !Config.IsClosed(SfJson.Str(SfJson.Get(d, sf)), m))
+                    if (!string.IsNullOrEmpty(sf) && !Config.IstErledigt(d, m))
                     {
                         open++;
                         var t = SfJson.Get(d, m.DueField ?? "-");
@@ -558,6 +558,13 @@ public sealed class ShopfloorStore
     {
         using var con = Db.Open();
         return ShopfloorForecast.GetWeek(con, monday, Prefixes);
+    }
+
+    /// <summary>Alle Auftraege des letzten Abrufs, nach Termin (Mail Fabio 02.12.2026 Punkt 3).</summary>
+    public JsonNode GetForecastOrders()
+    {
+        using var con = Db.Open();
+        return ShopfloorForecast.GetOrders(con);
     }
 
     // ------------------------------------------------------------ Mail

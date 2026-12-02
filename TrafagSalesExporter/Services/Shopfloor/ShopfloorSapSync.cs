@@ -632,6 +632,10 @@ public sealed class ShopfloorSapSync : BackgroundService
                 ["disponent"] = Text(x, "Dispo"),
                 ["arbeitsplatz"] = string.Empty
             };
+            // Typ PA (Planauftrag) oder FE (Fertigungsauftrag): das Board blendet abgeschlossene FE (ohne naechsten Vorgang) aus (Fabio 02.12.)
+            var typ = Text(x, "Typ");
+            if (typ.Length > 0)
+                o["typ"] = typ;
             // nur Fertigungsauftraege (Typ FE); Planauftraege bleiben ohne Wert wie in der MD04
             if (naechsterVorgang is not null && Text(x, "Typ") != "PA" && naechsterVorgang.TryGetValue(auftrag, out var nv))
                 o["naechster_vorgang"] = nv;

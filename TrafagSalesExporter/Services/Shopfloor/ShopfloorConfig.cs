@@ -198,6 +198,8 @@ public sealed class ShopfloorModuleDef
     public string? Sheet { get; init; }
     public int HeaderRow { get; init; }
     public List<string> Closed { get; init; } = [];
+    /// <summary>Erledigt, sobald „Datum Abschluss“ gefuellt ist, statt nach dem Status (Rueckstandslisten, Mail Fabio 02.12.2026 Punkt 4).</summary>
+    public bool ErledigtNachAbschluss { get; init; }
     public List<ShopfloorFieldDef> Fields { get; init; } = [];
 }
 
@@ -267,6 +269,7 @@ public sealed class ShopfloorConfig
                 Sheet = SfJson.GetString(mo, "sheet"),
                 HeaderRow = (int)(SfJson.AsDouble(mo["header_row"]) ?? 0),
                 Closed = Strings(mo["closed"]),
+                ErledigtNachAbschluss = SfJson.Truthy(mo["erledigt_nach_abschluss"]),
                 Fields = (mo["fields"] as JsonArray ?? []).OfType<JsonObject>().Select(f => new ShopfloorFieldDef(
                     SfJson.GetString(f, "key") ?? string.Empty,
                     SfJson.GetString(f, "label") ?? string.Empty,
@@ -330,6 +333,15 @@ public sealed class ShopfloorConfig
     public static ShopfloorConfig FromJson(string json) => new(json);
 
     public static ShopfloorConfig Load(string path) => new(File.ReadAllText(path, System.Text.Encoding.UTF8));
+
+    /// <summary>
+    /// Ist ein Eintrag erledigt? Rueckstandslisten (<see cref="ShopfloorModuleDef.ErledigtNachAbschluss"/>): sobald „abschluss“ gefuellt
+    /// ist (Mail Fabio 02.12.2026 Punkt 4); sonst nach dem Status (Entscheid Fabio 17.11.2026). Ohne Statusfeld nie erledigt.
+    /// </summary>
+    public bool IstErledigt(JsonObject daten, ShopfloorModuleDef mod)
+        => mod.ErledigtNachAbschluss
+            ? SfJson.Truthy(SfJson.Get(daten, "abschluss"))
+            : !string.IsNullOrEmpty(mod.StatusField) && IsClosed(SfJson.Str(SfJson.Get(daten, mod.StatusField)), mod);
 
     public bool IsClosed(string? status, ShopfloorModuleDef? mod = null)
     {

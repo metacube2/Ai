@@ -126,8 +126,12 @@ function parseDateInput(s) {
 }
 const isClosed = (st, m) => { const s = String(st || "").trim().toLowerCase(); return /^(erl|storn|abgesagt)/.test(s) || ((m && m.closed) || S.cfg.closed_status).includes(s); };
 /* 2026-11-19 (Entscheid Fabio 17.11.): offen/abgeschlossen nur nach dem Status. Abschlussdatum gesetzt, Status aber offen, ist ein
-   Widerspruch: bleibt offen und wird gekennzeichnet, bis die Dispo ihn bereinigt (nichts automatisch aufloesen). */
-const isWiderspruch = (m, r) => !!(m.status_field && r.data && r.data.abschluss && !isClosed(r.data[m.status_field], m));
+   Widerspruch: bleibt offen und wird gekennzeichnet, bis die Dispo ihn bereinigt (nichts automatisch aufloesen).
+   2026-12-02 (Mail Fabio 02.12. Punkt 4): Rueckstandslisten (Modul-Schalter erledigt_nach_abschluss in shopfloor_config.json) sind
+   erledigt, sobald «Datum Abschluss» gefuellt ist; der Status zaehlt dort nicht mehr, einen Widerspruch gibt es dort nicht. */
+const nachAbschluss = m => !!(m && m.erledigt_nach_abschluss);
+const recErledigt = (m, r) => nachAbschluss(m) ? !!(r.data && r.data.abschluss) : isClosed((r.data || {})[m.status_field || "status"], m);
+const isWiderspruch = (m, r) => !nachAbschluss(m) && !!(m.status_field && r.data && r.data.abschluss && !isClosed(r.data[m.status_field], m));
 function statusClass(st, m) {
   const s = String(st || "").toLowerCase();
   if (!s) return "";
@@ -537,7 +541,7 @@ function dueOf(m, r) {
   const v = f && f.type === "calc" ? computeRecord(m, r.data)[m.due_field] : r.data[m.due_field];
   return typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null;
 }
-const isOpenRec = (m, r) => m.status_field ? !isClosed(r.data[m.status_field], m) : true;
+const isOpenRec = (m, r) => m.status_field ? !recErledigt(m, r) : true;
 const isOverdue = (m, r, today) => { const d = dueOf(m, r); return isOpenRec(m, r) && d && d < today; };
 async function viewList(m, openNr) {
   await loadRecords(m.key);
@@ -595,7 +599,7 @@ function renderListBody(m) {
   const ls = listState(m); const cols = listCols(m); const today = todayIso();
   let rows = S.cache[m.key] || [];
   const total = rows.length; const sf = m.status_field;
-  const openCount = sf ? rows.filter(r => !isClosed(r.data[sf], m)).length : null;
+  const openCount = sf ? rows.filter(r => !recErledigt(m, r)).length : null;
   const odCount = m.due_field ? rows.filter(r => isOverdue(m, r, today)).length : 0;
   const oc = $("#odCnt"); if (oc) oc.textContent = odCount ? `(${odCount})` : "";
   // Statusband ueber alle Eintraege des Moduls (2026-10-08): im Termin offen / ueberfaellig / erledigt
@@ -605,8 +609,8 @@ function renderListBody(m) {
     lbar.hidden = !sf || !total;
     if (sf && total) lbar.innerHTML = gxStack([{ cls: "s-open", n: openCount - odCount, lab: m.due_field ? "offen im Termin" : "offen" }, ...(m.due_field ? [{ cls: "s-od", n: odCount, lab: "überfällig" }] : []), { cls: "s-done", n: done, lab: "erledigt" }]);
   }
-  if (sf && ls.status === "open") rows = rows.filter(r => !isClosed(r.data[sf], m));
-  if (sf && ls.status === "closed") rows = rows.filter(r => isClosed(r.data[sf], m));
+  if (sf && ls.status === "open") rows = rows.filter(r => !recErledigt(m, r));
+  if (sf && ls.status === "closed") rows = rows.filter(r => recErledigt(m, r));
   if (ls.status === "overdue") rows = rows.filter(r => isOverdue(m, r, today));
   if (ls.st) rows = rows.filter(r => String(r.data[sf] || "").trim() === ls.st);
   Object.entries(ls.f || {}).forEach(([k, v]) => { if (v) rows = rows.filter(r => String(r.data[k] ?? "").trim() === v); });
@@ -943,7 +947,7 @@ async function syncTvFromRs(m) {
       const k = "tv_" + rm.key.slice(3); if (!(m.fields || []).some(f => f.key === k)) continue;
       const recs = await loadRecords(rm.key); let qty = 0, pos = 0, wid = 0;
       /* offen = Status nicht abgeschlossen (Entscheid Fabio 17.11.2026; bis 19.11. nach leerem Abschlussdatum wie Patch 06) */
-      (recs || []).forEach(r => { const d = r.data || {}; if (isClosed(d[rm.status_field || "status"], rm)) return; if (isWiderspruch(rm, r)) wid++; const q = Number(d.menge_rs); if (q) { qty += q; pos++; } });
+      (recs || []).forEach(r => { const d = r.data || {}; if (recErledigt(rm, r)) return; if (isWiderspruch(rm, r)) wid++; const q = Number(d.menge_rs); if (q) { qty += q; pos++; } });
       changes[k] = qty; info.push({ k, dept: rm.dept || rm.key.slice(3).toUpperCase(), mod: rm.key, qty, pos, wid });
     }
     TV_INFO = { at: new Date(), rows: info };
@@ -1130,7 +1134,7 @@ async function viewGaeste(m) {
   }));
   document.querySelectorAll("[data-gp]").forEach(b => b.onclick = () => {
     const g = b.dataset.gp; const tr = b.closest("tr"); const info = tr.querySelector('[data-gk="info"]').value.trim();
-    openRecord(S.mods.pendenzen, null, { preset: { abteilung: g, beschreibung: info }, title: `Pendenz aus Freitag: ${g}` });
+    openRecord(S.mods.pendenzen, null, { preset: { abteilung: (S.cfg.gaeste_abteilung || {})[g] || g, beschreibung: info }, title: `Pendenz aus Freitag: ${g}` });   // Fabio 02.12.: Qualitaetssicherung = Q / MQS
   });
 }
 
@@ -2030,7 +2034,7 @@ const FC_DEPTS = [
   { dept: "DS", mod: "dw", shifts: [] },   // 2026-10-15: Dichtesensoren separat (Disponenten DS1, DS2, DSN); Leistung Stk/FTE manuell erfassen
   ];
 const SHIFT_LBL = { ma1: "Schicht 1 Früh", ma2: "Schicht 2 Spät", ma3: "Schicht 3 Nacht" };
-const FC = { sel: "TX", data: null, hist: null, monday: null, showOrders: true, ordF: {}, ordL: {} };
+const FC = { sel: "TX", data: null, hist: null, monday: null, showOrders: true, ordF: {}, ordL: {}, all: [] };
 const f1 = v => (v == null || !isFinite(v)) ? "–" : new Intl.NumberFormat("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v);
 const median = a => { const b = a.filter(x => isFinite(x)).sort((x, y) => x - y); if (!b.length) return null; const m = Math.floor(b.length / 2); return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
 const half = v => Math.round(v * 2) / 2;
@@ -2039,10 +2043,11 @@ async function viewForecast() {
   const q = new URLSearchParams(location.hash.split("?")[1] || "");
   FC.monday = q.get("monday") || iso(addDaysD(monday(new Date()), 7));
   const histFrom = iso(addDaysD(parseIso(FC.monday), -63));
-  const [d, h] = await Promise.all([
+  const [d, h, alle] = await Promise.all([
     api("GET", "api/forecast?monday=" + FC.monday),
-    api("GET", `api/daily?module=${FC_DEPTS.map(x => x.mod).join(",")}&from=${histFrom}&to=${todayIso()}`)]);
-  FC.data = d; FC.hist = h;
+    api("GET", `api/daily?module=${FC_DEPTS.map(x => x.mod).join(",")}&from=${histFrom}&to=${todayIso()}`),
+    api("GET", "api/forecast/orders").catch(() => ({ orders: [] }))]);
+  FC.data = d; FC.hist = h; FC.all = (alle && alle.orders) || [];   // Fabio 02.12. Punkt 3: Auftragsliste ueber alle Termine
   renderForecast();
 }
 
@@ -2157,7 +2162,7 @@ function renderForecast() {
   ${tips.length ? `<div class="side-card tips"><h3>Hinweise für die Planung</h3><ul>${tips.map(t => `<li>${t}</li>`).join("")}</ul></div>` : `<div class="side-card tips"><h3>Hinweise für die Planung</h3><p>Alle Abteilungen sind ausgeglichen geplant.</p></div>`}
   <div class="tabs">${all.map(c => `<button data-ft="${c.def.dept}" aria-pressed="${c.def.dept === sel.def.dept}">${c.def.dept}</button>`).join("")}</div>
   <div id="fcDetail"></div>
-  ${unassigned.length ? `<details class="hist" id="fcUna" style="margin-top:22px"><summary>Nicht zugeordnete Aufträge (${unassigned.length})</summary><p class="muted" style="font-size:13px">Zuordnung über den Disponenten: ${Object.entries(d.prefix || S.cfg.forecast_prefix || {}).map(([k, v]) => `${k} = ${v.join(", ")}…`).join(" · ")}. Anpassbar in <code>shopfloor_config.json</code> (<code>forecast_prefix</code>).</p>${fcOrderTable(unassigned, "una")}</details>` : ""}`;
+  ${unassigned.length ? `<details class="hist" id="fcUna" style="margin-top:22px"><summary>Nicht zugeordnete Aufträge (${unassigned.length})</summary><p class="muted" style="font-size:13px">Zuordnung über den Disponenten: ${Object.entries(d.prefix || S.cfg.forecast_prefix || {}).map(([k, v]) => `${k} = ${v.join(", ")}…`).join(" · ")}. Anpassbar in <code>shopfloor_config.json</code> (<code>forecast_prefix</code>).</p>${fcOrderTable((FC.all || []).filter(o => o.dept !== "CZ" && !FC_DEPTS.some(x => x.dept === o.dept)), "una")}</details>` : ""}`;
   document.querySelectorAll("[data-fw]").forEach(b => b.onclick = () => { const n = Number(b.dataset.fw); const m = n === 0 ? iso(addDaysD(monday(new Date()), 7)) : iso(addDaysD(parseIso(FC.monday), n)); history.replaceState(null, "", "#/m/forecast?monday=" + m); viewForecast(); });
   document.querySelectorAll("[data-ft],[data-fd]").forEach(b => b.onclick = () => { FC.sel = b.dataset.ft || b.dataset.fd; renderForecast(); });
   $("#fcFile").onchange = e => e.target.files[0] && fcImportFile(e.target.files[0]);
@@ -2197,13 +2202,19 @@ function fcRenderDetail(c) {
   </tbody></table></div>
   <div class="chart" style="margin-top:18px"><h3>${def.dept}: Menge vs. Kapazität</h3><div class="legend"><span><i style="background:var(--brand)"></i>Geplante Menge</span><span><i style="background:var(--ink)"></i>Kapazität</span></div>
     ${barLineSvg(rows.map(r => ({ day: r.day, bar: r.menge, line: r.kap })), 150)}</div>
-  ${c.orders.length ? `<details class="hist" open id="fcOrd"><summary>Aufträge ${def.dept} (${c.orders.length})</summary>${fcOrderTable(c.orders, "d_" + def.dept)}</details>` : ""}`;
+  ${(al => al.length ? `<details class="hist" open id="fcOrd"><summary>Aufträge ${def.dept}, alle Termine (${al.length})</summary>${fcOrderTable(al, "d_" + def.dept)}</details>` : "")((FC.all || []).filter(o => o.dept === def.dept))}`;
   $("#fcDetail").querySelectorAll("[data-fk]").forEach(el => el.onchange = () => fcSavePlan(def.dept, el.dataset.fday, el.dataset.fk, el.value));
   $("#fcLeistung").onchange = async e => { await api("POST", "api/forecast/settings", { dept: def.dept, changes: { leistung: parseNum(e.target.value) } }); await fcReload(); toast("Leistung gespeichert"); };
   const od = $("#fcOrd"); if (od) od.ontoggle = () => FC.showOrders = od.open;
 }
-/* Patch 10 (2026-11-20): Forecast-Auftragslisten mit Suche und Filtern (Tag, Disponent, Arbeitsplatz, Nächster Vorgang); Filter bleiben beim Neuladen erhalten */
-const FC_OF0 = () => ({ q: "", day: "", disp: "", ap: "", nv: "" });
+/* Patch 10 (2026-11-20): Forecast-Auftragslisten mit Suche und Filtern (Tag, Disponent, Arbeitsplatz, Nächster Vorgang); Filter bleiben beim Neuladen erhalten
+   Mail Fabio 02.12.2026: (1) Suche mit mehreren Begriffen, getrennt durch Leerzeichen, Komma, Semikolon oder Zeilenumbruch (Liste aus Excel),
+   Treffer sobald einer passt (ODER); (2) abgeschlossene Fertigungsauftraege (kein naechster Vorgang) per Schalter ausblenden, beim Oeffnen
+   ausgeblendet; (3) durchgehende Liste aller Auftraege des letzten SAP-Abrufs, sortiert nach Termin, statt nur der gewaehlten Woche. */
+const FC_OF0 = () => ({ q: "", day: "", disp: "", ap: "", nv: "", zu: true });
+const fcBegriffe = q => String(q || "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
+/* abgeschlossen = Fertigungsauftrag (Typ FE) ohne naechsten Vorgang; nur wenn die Liste ueberhaupt naechste Vorgaenge kennt */
+const fcAbgeschlossen = (o, nv) => nv && o.typ === "FE" && !o.naechster_vorgang;
 function fcOrderTable(list, key = "x") {
   const f = FC.ordF[key] = FC.ordF[key] || FC_OF0();
   /* Patch 09 (2026-11-19): Spalte «Nächster Vorgang» (wie MD04, MDEZ-USEX1), sobald das Backend o.naechster_vorgang liefert */
@@ -2213,8 +2224,10 @@ function fcOrderTable(list, key = "x") {
   const days = [...new Set(list.map(o => o.day).filter(Boolean))].sort();
   const sel = (fk, lbl, vals, fmt = v => v) => vals.length > 1 ? `<label class="fsel"><span>${lbl}</span><select class="field-in" data-fof="${fk}" data-fok="${key}"><option value="">alle</option>${vals.map(v => `<option value="${esc(v)}" ${f[fk] === v ? "selected" : ""}>${esc(fmt(v))}</option>`).join("")}</select></label>` : "";
   const r = fcOrderRows(key);
+  const kannZu = nv && list.some(o => o.typ === "FE");
   return `<div class="toolbar" style="margin:10px 0 0">
-    <input class="field-in search" type="search" data-foq="${key}" placeholder="Suchen (Auftrag, Material, Kurztext …)" value="${esc(f.q)}" autocomplete="off">
+    <input class="field-in search" type="search" data-foq="${key}" placeholder="Suchen (Auftrag, Material, Kurztext …; mehrere mit Leerzeichen, Komma oder aus Excel einfügen)" value="${esc(f.q)}" autocomplete="off">
+    ${kannZu ? `<label class="fsel" style="gap:6px"><input type="checkbox" data-fozu="${key}" ${f.zu ? "checked" : ""}><span>Abgeschlossene ausblenden</span></label>` : ""}
     ${sel("day", "Tag", days, d => `${WD[parseIso(d).getDay()]} ${fmtDate(d).slice(0, 6)}`)}
     ${sel("disp", "Disponent", uniq("disponent"))}
     ${sel("ap", "Arbeitsplatz", uniq("arbeitsplatz"))}
@@ -2225,14 +2238,15 @@ function fcOrderTable(list, key = "x") {
 }
 function fcOrderRows(key) {
   const { list, nv } = FC.ordL[key] || { list: [], nv: false }, f = FC.ordF[key] || FC_OF0();
-  const words = String(f.q || "").toLowerCase().split(/\s+/).filter(Boolean);
-  const hit = list.filter(o => (!f.day || o.day === f.day) && (!f.disp || String(o.disponent || "") === f.disp) && (!f.ap || String(o.arbeitsplatz || "") === f.ap) && (!f.nv || String(o.naechster_vorgang || "") === f.nv)
-    && (!words.length || (h => words.every(w => h.includes(w)))([o.auftrag, o.material, o.text, o.disponent, o.arbeitsplatz, o.naechster_vorgang].map(x => x == null ? "" : String(x)).join(" ").toLowerCase())));
+  const words = fcBegriffe(f.q);
+  const zu = list.filter(o => fcAbgeschlossen(o, nv)).length;
+  const hit = list.filter(o => !(f.zu && fcAbgeschlossen(o, nv)) && (!f.day || o.day === f.day) && (!f.disp || String(o.disponent || "") === f.disp) && (!f.ap || String(o.arbeitsplatz || "") === f.ap) && (!f.nv || String(o.naechster_vorgang || "") === f.nv)
+    && (!words.length || (h => words.some(w => h.includes(w)))([o.auftrag, o.material, o.text, o.disponent, o.arbeitsplatz, o.naechster_vorgang].map(x => x == null ? "" : String(x)).join(" ").toLowerCase())));
   const shown = hit.slice(0, 300), sum = hit.reduce((t, o) => t + (Number(o.menge) || 0), 0);
   const active = !!(words.length || f.day || f.disp || f.ap || f.nv);
-  const html = shown.length ? shown.map(o => `<tr><td>${WD[parseIso(o.day).getDay()]} ${fmtDate(o.day).slice(0, 6)}</td><td class="tab">${esc(o.auftrag || "")}</td><td><b>${esc(o.material || "")}</b></td><td>${esc(o.text || "")}</td><td class="n">${fmtNum(Number(o.menge))}</td><td>${esc(o.disponent || "")}</td><td>${esc(o.arbeitsplatz || "")}</td>${nv ? `<td>${esc(o.naechster_vorgang || "")}</td>` : ""}</tr>`).join("")
+  const html = shown.length ? shown.map(o => `<tr${fcAbgeschlossen(o, nv) ? ' class="muted"' : ""}><td>${WD[parseIso(o.day).getDay()]} ${fmtDate(o.day)}</td><td class="tab">${esc(o.auftrag || "")}</td><td><b>${esc(o.material || "")}</b></td><td>${esc(o.text || "")}</td><td class="n">${fmtNum(Number(o.menge))}</td><td>${esc(o.disponent || "")}</td><td>${esc(o.arbeitsplatz || "")}</td>${nv ? `<td>${esc(o.naechster_vorgang || "")}</td>` : ""}</tr>`).join("")
     : `<tr><td colspan="${nv ? 8 : 7}" class="muted">Keine Aufträge für diese Suche bzw. diesen Filter</td></tr>`;
-  const cnt = `${active ? `${fmtNum(hit.length)} von ` : ""}${fmtNum(list.length)} Aufträgen · ${fmtNum(Math.round(sum))} Stk.${hit.length > shown.length ? ` · erste ${shown.length} angezeigt` : ""}`;
+  const cnt = `${active || (f.zu && zu) ? `${fmtNum(hit.length)} von ` : ""}${fmtNum(list.length)} Aufträgen · ${fmtNum(Math.round(sum))} Stk.${f.zu && zu ? ` · ${fmtNum(zu)} abgeschlossene ausgeblendet` : ""}${hit.length > shown.length ? ` · erste ${shown.length} angezeigt` : ""}`;
   return { html, cnt, active };
 }
 function fcOrderRefresh(key) {
@@ -2244,9 +2258,17 @@ function fcOrderRefresh(key) {
 (() => {
   let t;
   document.addEventListener("input", e => { const k = e.target && e.target.dataset ? e.target.dataset.foq : null; if (k == null || !FC.ordF[k]) return; clearTimeout(t); const v = e.target.value; t = setTimeout(() => { FC.ordF[k].q = v; fcOrderRefresh(k); }, 150); });
-  document.addEventListener("change", e => { const d = e.target && e.target.dataset; if (!d || d.fof == null || !FC.ordF[d.fok]) return; FC.ordF[d.fok][d.fof] = e.target.value; fcOrderRefresh(d.fok); });
+  document.addEventListener("change", e => { const d = e.target && e.target.dataset; if (!d) return;
+    if (d.fozu != null && FC.ordF[d.fozu]) { FC.ordF[d.fozu].zu = e.target.checked; fcOrderRefresh(d.fozu); return; }
+    if (d.fof == null || !FC.ordF[d.fok]) return; FC.ordF[d.fok][d.fof] = e.target.value; fcOrderRefresh(d.fok); });
+  /* Liste aus Excel einfuegen: Zeilenumbrueche und Tabs werden zu Leerzeichen (ein einzeiliges Feld wuerde sie sonst verschlucken) */
+  document.addEventListener("paste", e => { const el = e.target; if (!el || !el.dataset || el.dataset.foq == null || !e.clipboardData) return;
+    const txt = e.clipboardData.getData("text"); if (!/[\r\n\t]/.test(txt)) return; e.preventDefault();
+    const v = txt.replace(/[\r\n\t]+/g, " ").trim(); const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? el.value.length;
+    el.value = (el.value.slice(0, a) + (a > 0 && !/\s$/.test(el.value.slice(0, a)) ? " " : "") + v + " " + el.value.slice(b)).trimStart();
+    el.dispatchEvent(new Event("input", { bubbles: true })); });
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-forst]"); if (!b) return; const k = b.dataset.forst; FC.ordF[k] = FC_OF0();
-    document.querySelectorAll(`[data-foq="${k}"],[data-fok="${k}"]`).forEach(el => el.value = ""); fcOrderRefresh(k); });
+    document.querySelectorAll(`[data-foq="${k}"],[data-fok="${k}"]`).forEach(el => el.value = ""); document.querySelectorAll(`[data-fozu="${k}"]`).forEach(el => el.checked = true); fcOrderRefresh(k); });
 })();
 async function fcSavePlan(dept, day, k, v) {
   try { await api("POST", "api/forecast/plan", { dept, day, changes: { [k]: v === "" ? null : parseNum(v) } }); await fcReload(); setSync("gespeichert " + new Date().toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" })); }

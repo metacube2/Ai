@@ -1258,7 +1258,9 @@
      "col": "AV",
      "group": "Abschluss (Dispo / TL)"
     }
-   ]
+   ],
+   "erledigt_nach_abschluss": true,
+   "_hinweis_abschluss": "Mail Fabio 02.12.2026 Punkt 4: erledigt und ausgeblendet, sobald Datum Abschluss gefuellt ist; Status zaehlt nicht mehr"
   },
   {
    "key": "tr5",
@@ -1938,7 +1940,9 @@
      "col": "AV",
      "group": "Abschluss (Dispo / TL)"
     }
-   ]
+   ],
+   "erledigt_nach_abschluss": true,
+   "_hinweis_abschluss": "Mail Fabio 02.12.2026 Punkt 4: erledigt und ausgeblendet, sobald Datum Abschluss gefuellt ist; Status zaehlt nicht mehr"
   },
   {
    "key": "tx",
@@ -2716,7 +2720,9 @@
      "col": "AV",
      "group": "Abschluss (Dispo / TL)"
     }
-   ]
+   ],
+   "erledigt_nach_abschluss": true,
+   "_hinweis_abschluss": "Mail Fabio 02.12.2026 Punkt 4: erledigt und ausgeblendet, sobald Datum Abschluss gefuellt ist; Status zaehlt nicht mehr"
   },
   {
    "key": "dw",
@@ -3466,7 +3472,9 @@
      "col": "AV",
      "group": "Abschluss (Dispo / TL)"
     }
-   ]
+   ],
+   "erledigt_nach_abschluss": true,
+   "_hinweis_abschluss": "Mail Fabio 02.12.2026 Punkt 4: erledigt und ausgeblendet, sobald Datum Abschluss gefuellt ist; Status zaehlt nicht mehr"
   },
   {
    "key": "ppd",
@@ -4414,7 +4422,8 @@
      "col": "O",
      "group": "Ausführender Bereich"
     }
-   ]
+   ],
+   "_hinweis_entfernt": "Mail Fabio 02.12.2026 Punkt 5: Seite aus Navigation und Ablauf entfernt (Agenda-Eintrag geloescht); Modul und Eintraege bleiben in der Datenbank"
   },
   {
    "key": "logistik",
@@ -5177,6 +5186,8 @@
    "IT",
    "GFS",
    "Masterdata",
+   "Facility Management",
+   "Prozesstechnik",
    "Diverse"
   ],
   "abgleich": [
@@ -5335,8 +5346,14 @@
    "GFS",
    "CZ",
    "IT",
-   "Masterdata"
+   "Masterdata",
+   "Qualitätssicherung (Wareneingangsprüfung)",
+   "Facility Management",
+   "Prozesstechnik"
   ]
+ },
+ "gaeste_abteilung": {
+  "Qualitätssicherung (Wareneingangsprüfung)": "Q / MQS"
  },
  "agenda": [
   {
@@ -5432,13 +5449,6 @@
   {
    "label": "7.3 PPA-Angebote Verkauf (PPA-AV)",
    "module": "angebote",
-   "must": false,
-   "sub": true,
-   "ablauf": false
-  },
-  {
-   "label": "7.4 CZ ↔ CH Anfragen / Materialbestellungen",
-   "module": "czch",
    "must": false,
    "sub": true,
    "ablauf": false

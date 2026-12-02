@@ -289,7 +289,7 @@ public static class ShopfloorExcelImport
                         store.SaveRecord(con, module, nr, b.Data is null ? SfJson.CloneObject(data) : changes, user, Quelle);
                     // Widerspruch nach der Uebernahme: Abschlussdatum gesetzt, Status nicht abgeschlossen (Entscheid Fabio 17.11.)
                     var nachher = b.Data is null ? data : Merge(b.Data, changes);
-                    if (mod.StatusField is { } stf && SfJson.Truthy(SfJson.Get(nachher, "abschluss")) &&
+                    if (!mod.ErledigtNachAbschluss && mod.StatusField is { } stf && SfJson.Truthy(SfJson.Get(nachher, "abschluss")) &&
                         !store.Config.IsClosed(SfJson.Str(SfJson.Get(nachher, stf)), mod))
                         widersprueche++;
                 }

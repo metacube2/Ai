@@ -180,7 +180,7 @@ public static class ShopfloorSapKdTermin
         foreach (var (modul, nr, d) in eintraege)
         {
             if (!cfg.Modules.TryGetValue(modul, out var mod)) continue;
-            if (!string.IsNullOrEmpty(mod.StatusField) && cfg.IsClosed(SfJson.Str(SfJson.Get(d, mod.StatusField)), mod)) continue;
+            if (!string.IsNullOrEmpty(mod.StatusField) && cfg.IstErledigt(d, mod)) continue;
             var key = (NormVbeln(SfJson.Str(SfJson.Get(d, "ka_nr"))), NormPosnr(SfJson.Str(SfJson.Get(d, "ka_pos"))));
             if (key.Item1.Length == 0 || key.Item2.Length == 0) continue;
             geprueft++;

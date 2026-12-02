@@ -49,7 +49,7 @@ public static class ShopfloorForecast
         return best ?? "?";
     }
 
-    private static readonly string[] OrderFields = ["auftrag", "material", "text", "menge", "disponent", "arbeitsplatz", "art", "kunde", "naechster_vorgang"];
+    private static readonly string[] OrderFields = ["auftrag", "material", "text", "menge", "disponent", "arbeitsplatz", "art", "kunde", "naechster_vorgang", "typ"];
 
     /// <summary>Ersetzt alle Auftraege im Datumsbereich der Datei.</summary>
     public static JsonObject ImportOrders(SqliteConnection con, IEnumerable<JsonNode?> rows, string user, string source = "Upload",
@@ -91,6 +91,26 @@ public static class ShopfloorForecast
     private static bool IsEmpty(JsonNode? n)
         => n is null || (n is JsonValue v && (v.GetValueKind() == System.Text.Json.JsonValueKind.Null ||
                                               (v.GetValueKind() == System.Text.Json.JsonValueKind.String && v.GetValue<string>().Length == 0)));
+
+    /// <summary>
+    /// Alle Auftraege des letzten Imports bzw. SAP-Abrufs (dessen Datumsbereich), nach Termin und Auftrag sortiert
+    /// (Mail Fabio 02.12.2026 Punkt 3: durchgehende Liste statt Wochenansicht). Aeltere Tage frueherer Abrufe bleiben aussen vor.
+    /// </summary>
+    public static JsonObject GetOrders(SqliteConnection con)
+    {
+        var orders = new JsonArray();
+        var imp = ShopfloorDb.QueryOne(con, "SELECT von, bis FROM fc_imports ORDER BY id DESC LIMIT 1");
+        if (imp is not null)
+            foreach (var r in ShopfloorDb.Query(con, "SELECT * FROM fc_orders WHERE day BETWEEN ? AND ? ORDER BY day, id", imp.Str("von"), imp.Str("bis")))
+            {
+                var d = SfJson.ParseObject(r.Str("data"));
+                d["id"] = r.Long("id");
+                d["day"] = r.Str("day");
+                d["dept"] = r.Str("dept");
+                orders.Add(d);
+            }
+        return new JsonObject { ["orders"] = orders, ["von"] = imp?.Str("von"), ["bis"] = imp?.Str("bis") };
+    }
 
     public static JsonObject GetWeek(SqliteConnection con, string? monday, IReadOnlyDictionary<string, string[]>? prefixes = null)
     {

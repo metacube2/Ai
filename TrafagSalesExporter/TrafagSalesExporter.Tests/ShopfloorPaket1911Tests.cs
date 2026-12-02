@@ -267,7 +267,7 @@ public class ShopfloorPaket1911Tests
             var tx = vorschau["listen"]!.AsArray().OfType<JsonObject>().Single(l => (string?)l["module"] == "rs_tx");
             Assert.Equal(1, (int)tx["neu"]!);
             Assert.Equal(vorher - 1, (int)tx["nur_im_board"]!);
-            Assert.Equal(1, (int)vorschau["widersprueche"]!);
+            Assert.Equal(0, (int)vorschau["widersprueche"]!);   // seit 02.12. (Fabio): Rueckstandslisten erledigt nach Datum Abschluss, kein Widerspruch mehr
             var tr5 = vorschau["ziele"]!.AsArray().OfType<JsonObject>().Single(l => (string?)l["module"] == "tr5");
             Assert.Equal(1, (int)tr5["geaendert"]!);   // 700 -> 800
             Assert.Null(vorschau["sicherung"]);

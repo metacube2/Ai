@@ -37,7 +37,7 @@ public class ShopfloorPaket2711Tests
     {
         var agenda = (JsonNode.Parse(Cfg().RawJson)!["agenda"] as JsonArray)!.OfType<JsonObject>().ToList();
         var aus = agenda.Where(a => !ImAblauf(a)).Select(a => (string)a["module"]!).ToHashSet();
-        foreach (var k in new[] { "highlights", "zust", "ea", "rs_seh", "rs_tr5", "rs_tx", "rs_dw", "grafik", "tvav", "angebote", "czch", "forecast" })
+        foreach (var k in new[] { "highlights", "zust", "ea", "rs_seh", "rs_tr5", "rs_tx", "rs_dw", "grafik", "tvav", "angebote", "forecast" })   // czch seit 02.12. ganz aus der Navigation (Fabio)
             Assert.Contains(k, aus);
         Assert.All(agenda.Where(a => Flag(a, "sub")), a => Assert.False(ImAblauf(a)));
     }
@@ -234,7 +234,7 @@ public class ShopfloorPaket2711Tests
     {
         var cfg = Cfg();
         var root = JsonNode.Parse(cfg.RawJson)!.AsObject();
-        Assert.Equal(new[] { "GFS", "CZ", "IT", "Masterdata" }, root["lists"]!["gaeste"]!.AsArray().Select(x => (string)x!).ToArray());
+        Assert.Equal(new[] { "GFS", "CZ", "IT", "Masterdata", "Qualitätssicherung (Wareneingangsprüfung)", "Facility Management", "Prozesstechnik" }, root["lists"]!["gaeste"]!.AsArray().Select(x => (string)x!).ToArray());
         var abt = root["lists"]!["abteilung"]!.AsArray().Select(x => (string)x!).ToList();
         foreach (var a in new[] { "GFS", "IT", "Masterdata", "CZ" })
             Assert.Contains(a, abt);
