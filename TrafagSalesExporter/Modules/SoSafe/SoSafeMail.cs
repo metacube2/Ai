@@ -39,6 +39,10 @@ public sealed class SoSafeMailOptions
     /// </summary>
     public string HrKopie { get; set; } = string.Empty;
 
+    /// <summary>Blindkopie jeder Mail (z. B. Ablage der ICT), mit ; getrennt; leer = keine. Steht in der Outbox sichtbar.</summary>
+    public string BccKopie { get; set; } = string.Empty;
+    public List<string> BccAdressen => SoSafeOutbox.Adressen(BccKopie);
+
     public DateOnly? RegelnAbDatum => DateOnly.TryParseExact(RegelnAb?.Trim(), "yyyy-MM-dd", out var d) ? d : null;
     public List<string> HrAdressen => (HrKopie ?? string.Empty).Split([";", ","], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         .Where(a => a.Contains('@')).ToList();

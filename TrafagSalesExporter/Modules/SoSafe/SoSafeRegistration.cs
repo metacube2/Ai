@@ -73,6 +73,8 @@ internal sealed class SoSafeStartUndSicherung(
             await using (var db = await dbFactory.CreateDbContextAsync(stoppingToken))
             {
                 await db.Database.EnsureCreatedAsync(stoppingToken);
+                // Outbox (02.12.2026) auch in einer schon bestehenden Datenbank anlegen
+                await db.Database.ExecuteSqlRawAsync(SoSafeOutbox.CreateSql, stoppingToken);
                 await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;", stoppingToken);
             }
             logger.LogInformation("SoSafe: Datenbank bereit unter {Pfad}", pfad);

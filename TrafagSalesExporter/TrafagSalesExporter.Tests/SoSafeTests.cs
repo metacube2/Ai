@@ -353,6 +353,57 @@ public sealed class SoSafeTests : IDisposable
     }
 
     [Fact]
+    public async Task Outbox_Ablegen_Zeigt_Echte_Empfaenger_Und_Versendet_Nur_Markierte()
+    {
+        var tl = new SoSafeVorgesetzter("Team Leiter", "tl@x.test", SoSafeQuelle.AD);
+        var bericht = new SoSafeBericht(new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), "KW:2026-12-07", "KW 50",
+            [Team(Person("eins@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 1, Vorgesetzter = tl },
+                  Person("zwei@x.test", "ACL-Test-CH-Mitarbeiter", Klick(false)) with { Stufe = 2, Vorgesetzter = tl })], []);
+        _optionen.Mail = new SoSafeMailOptions { Modus = "test", Host = "smtp.test", Absender = "ict@x.test", TestEmpfaenger = "tester@x.test",
+            RegelnAb = "2026-12-01", HrKopie = "hr@x.test", BccKopie = "archiv@x.test" };
+
+        var (neu, ersetzt) = await _service.InOutboxAsync(bericht, "koi", erneut: false);
+        Assert.Equal((2, 0), (neu, ersetzt));
+        var ob = (await _service.LadeAsync()).Outbox!;
+        var person = Assert.Single(ob, e => e.An == "eins@x.test");
+        var chef = Assert.Single(ob, e => e.An == "tl@x.test");
+        Assert.Equal(("Mitarbeitende", "", "archiv@x.test"), (person.Rolle, person.Cc, person.Bcc));
+        Assert.Equal(("Teamleiter", "hr@x.test"), (chef.Rolle, chef.Cc));
+        Assert.All(ob, e => Assert.Equal(SoSafeOutbox.Entwurf, e.Status));
+        Assert.DoesNotContain("[TEST]", chef.Text);
+
+        // nochmals ablegen: offene Eintraege werden ersetzt, nicht verdoppelt
+        Assert.Equal((0, 2), await _service.InOutboxAsync(bericht, "koi", erneut: false));
+
+        // Test: nur der markierte geht raus, an den Testempfaenger, mit den echten Empfaengern im Kopf
+        var gesendet = new List<MailMessage>();
+        Assert.Equal((1, 0), await _service.OutboxSendenAsync([chef.Id], "koi", gesendet.Add));
+        var m = Assert.Single(gesendet);
+        Assert.Equal("tester@x.test", m.To.Single().Address);
+        Assert.Empty(m.CC);
+        Assert.Contains("[TEST] Diese Mail ginge an: Team Leiter <tl@x.test> (Teamleiter)", m.Body);
+        Assert.Contains("[TEST] Cc: hr@x.test", m.Body);
+        Assert.Contains("[TEST] Bcc: archiv@x.test", m.Body);
+        ob = (await _service.LadeAsync()).Outbox!;
+        Assert.Equal(SoSafeOutbox.Test, ob.Single(e => e.An == "tl@x.test").Status);
+        Assert.Equal(SoSafeOutbox.Entwurf, ob.Single(e => e.An == "eins@x.test").Status);
+
+        // echt: An/Cc/Bcc wie angezeigt, danach gesendet und einmal je Zeitraum
+        _optionen.Mail = new SoSafeMailOptions { Modus = "smtp", Host = "smtp.test", Absender = "ict@x.test", RegelnAb = "2026-12-01",
+            HrKopie = "hr@x.test", BccKopie = "archiv@x.test" };
+        Assert.Equal((1, 0), await _service.OutboxSendenAsync([chef.Id], "koi", gesendet.Add));
+        var echt = gesendet.Last();
+        Assert.Equal(("tl@x.test", "hr@x.test", "archiv@x.test"), (echt.To.Single().Address, echt.CC.Single().Address, echt.Bcc.Single().Address));
+        Assert.Equal(SoSafeOutbox.Gesendet, (await _service.LadeAsync()).Outbox!.Single(e => e.An == "tl@x.test").Status);
+        // erneut ablegen: der gesendete Teamleiter kommt nicht mehr, nur der offene Personen-Eintrag wird ersetzt
+        Assert.Equal((0, 1), await _service.InOutboxAsync(bericht, "koi", erneut: false));
+
+        // verwerfen: verschwindet aus der Outbox
+        await _service.OutboxVerwerfenAsync([person.Id]);
+        Assert.DoesNotContain((await _service.LadeAsync()).Outbox!, e => e.An == "eins@x.test");
+    }
+
+    [Fact]
     public void Mailoptionen_Melden_Was_Fehlt()
     {
         var o = new SoSafeMailOptions { Modus = "smtp", Host = "smtp.test", Absender = "ict@x.test", Benutzer = "ict@x.test" };

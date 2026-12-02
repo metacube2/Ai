@@ -6,7 +6,7 @@ namespace TrafagSalesExporter.Modules.SoSafe;
 
 /// <summary>Alle Daten fuer die Seite in einem Zug (13'500 Zustellungen passen bequem in den Speicher).</summary>
 public sealed record SoSafeDaten(List<SsZustellung> Zustellungen, Dictionary<string, SsPerson> Personen, Dictionary<string, SsGruppenregel> Regeln,
-    List<SsImport> Importe, List<SsMailProtokoll> Protokoll);
+    List<SsImport> Importe, List<SsMailProtokoll> Protokoll, List<SsOutbox>? Outbox = null);
 
 public sealed class SoSafeService(
     IDbContextFactory<SoSafeDbContext> dbFactory,
@@ -29,7 +29,8 @@ public sealed class SoSafeService(
         var regeln = SoSafeAuswertung.RegelnNachGruppe(await db.Gruppenregeln.AsNoTracking().ToListAsync(ct));
         var importe = await db.Importe.AsNoTracking().OrderByDescending(i => i.Id).Take(50).ToListAsync(ct);
         var protokoll = await db.MailProtokoll.AsNoTracking().OrderByDescending(p => p.Id).ToListAsync(ct);
-        return new SoSafeDaten(zustellungen, personen, regeln, importe, protokoll);
+        var outbox = await db.Outbox.AsNoTracking().Where(o => o.Status != SoSafeOutbox.Verworfen).OrderByDescending(o => o.Id).ToListAsync(ct);
+        return new SoSafeDaten(zustellungen, personen, regeln, importe, protokoll, outbox);
     }
 
     /// <summary>Liest den SoSafe-Export ein. Dieselbe Zustellung (Kampagne, Template, Mail, Versandzeit) wird aktualisiert, nicht verdoppelt.</summary>
@@ -251,6 +252,64 @@ public sealed class SoSafeService(
         }
         _bereichsleiter[teamleiterMail.Trim()] = (chef, jetzt);
         return chef;
+    }
+
+    /// <summary>Legt die Mails eines Berichts in die Outbox (Wunsch Ingo 02.12.2026); versendet wird erst dort.</summary>
+    public async Task<(int Neu, int Ersetzt)> InOutboxAsync(SoSafeBericht bericht, string benutzer, bool erneut, CancellationToken ct = default)
+    {
+        var o = options.CurrentValue.Mail;
+        await Sperre.WaitAsync(ct);
+        try
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(ct);
+            var protokoll = await db.MailProtokoll.Where(p => p.Zeitraum == bericht.Schluessel).ToListAsync(ct);
+            var bestehend = await db.Outbox.Where(e => e.Zeitraum == bericht.Schluessel).ToListAsync(ct);
+            var (neu, ersetzt) = await Task.Run(() => SoSafeOutbox.Ablegen(bericht, o, benutzer, Jetzt, protokoll, bestehend, erneut, Bereichsleiter), ct);
+            db.Outbox.AddRange(neu);
+            await db.SaveChangesAsync(ct);
+            logger.LogInformation("SoSafe: {Neu} Mails in die Outbox gelegt, {Ersetzt} ersetzt ({Zeitraum}, {Benutzer})", neu.Count, ersetzt.Count, bericht.Schluessel, benutzer);
+            return (neu.Count, ersetzt.Count);
+        }
+        finally
+        {
+            Sperre.Release();
+        }
+    }
+
+    /// <summary>Versendet die markierten Outbox-Eintraege (nur per Knopf) und schreibt das Protokoll.</summary>
+    public async Task<(int Ok, int Fehler)> OutboxSendenAsync(IReadOnlyCollection<long> ids, string benutzer, Action<MailMessage>? send = null,
+        CancellationToken ct = default)
+    {
+        var o = options.CurrentValue.Mail;
+        await Sperre.WaitAsync(ct);
+        try
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(ct);
+            var markiert = await db.Outbox.Where(e => ids.Contains(e.Id)).OrderBy(e => e.Id).ToListAsync(ct);
+            var zeitraeume = markiert.Select(e => e.Zeitraum).Distinct().ToList();
+            var protokoll = await db.MailProtokoll.Where(p => zeitraeume.Contains(p.Zeitraum)).ToListAsync(ct);
+            var zeilen = await Task.Run(() => SoSafeOutbox.Senden(markiert, o, benutzer, Jetzt, protokoll, send ?? SoSafeVersand.Transport(o)), ct);
+            db.MailProtokoll.AddRange(zeilen);
+            await db.SaveChangesAsync(ct);
+            var ok = zeilen.Count(z => z.Status != SoSafeVersand.Fehler);
+            logger.LogInformation("SoSafe: Outbox {Ok} versendet ({Modus}), {Fehler} Fehler, durch {Benutzer}", ok, o.IstTest ? "Test" : "echt", zeilen.Count - ok, benutzer);
+            return (ok, zeilen.Count - ok);
+        }
+        finally
+        {
+            Sperre.Release();
+        }
+    }
+
+    /// <summary>Markierte offene Outbox-Eintraege verwerfen (nicht senden).</summary>
+    public async Task<int> OutboxVerwerfenAsync(IReadOnlyCollection<long> ids, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        var markiert = await db.Outbox.Where(e => ids.Contains(e.Id)).ToListAsync(ct);
+        foreach (var e in markiert.Where(SoSafeOutbox.Offen))
+            e.Status = SoSafeOutbox.Verworfen;
+        await db.SaveChangesAsync(ct);
+        return markiert.Count;
     }
 
     /// <summary>Versendet die Mails eines Berichts (nur per Knopf) und schreibt das Protokoll.</summary>

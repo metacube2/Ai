@@ -271,6 +271,9 @@ else
             </table>
             <MudText Typo="Typo.caption" Class="mt-2">Daten von @(_daten.Zustellungen.Count == 0 ? "–" : SoSafeSeite.Datum(_daten.Zustellungen.Min(z => z.Gesendet))) bis @(_daten.Zustellungen.Count == 0 ? "–" : SoSafeSeite.Datum(_daten.Zustellungen.Max(z => z.Gesendet))), @_daten.Zustellungen.Count Zustellungen.</MudText>
         </MudTabPanel>
+        <MudTabPanel Text="@($"Outbox ({(_daten?.Outbox ?? []).Count(SoSafeOutbox.Offen)})")">
+            @OutboxAnsicht()
+        </MudTabPanel>
         <MudTabPanel Text="Versand">
             @{ var mo = Opt.CurrentValue.Mail; var fehlt = mo.Fehlt(); }
             <MudText Typo="Typo.body2" Class="mb-2">Modus: <b>@mo.Modus</b>, Weg: <b>@mo.WegText</b>, Absender @mo.Absender@(mo.IstTest ? $", Testempfaenger {mo.TestEmpfaenger}" : "")</MudText>
@@ -333,6 +336,9 @@ else
     private string _overrideName = string.Empty;
     private string _overrideVorgesetzter = string.Empty;
     private string? _versandBereit;
+    private readonly HashSet<long> _markiert = [];
+    private bool _outboxBereit;
+    private bool _zeigeErledigt;
     private bool _erneut;
 
     protected override async Task OnInitializedAsync()
@@ -539,6 +545,125 @@ else
         }
     }
 
+    private async Task InOutbox(SoSafeBericht b)
+    {
+        _laeuft = true;
+        try
+        {
+            var (neu, ersetzt) = await Ss.InOutboxAsync(b, _benutzer, _erneut);
+            await Laden();
+            Melde($"{neu} Mails in die Outbox gelegt{(ersetzt > 0 ? $", {ersetzt} offene ersetzt" : "")}. Ansehen und versenden im Reiter Outbox.", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Melde("Ablegen nicht moeglich: " + ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _laeuft = false;
+        }
+    }
+
+    private void Markieren(long id, bool an) { if (an) _markiert.Add(id); else _markiert.Remove(id); _outboxBereit = false; }
+
+    private async Task OutboxSenden()
+    {
+        if (!_outboxBereit)
+        {
+            _outboxBereit = true;
+            return;
+        }
+        _outboxBereit = false;
+        _laeuft = true;
+        try
+        {
+            var (ok, fehler) = await Ss.OutboxSendenAsync(_markiert.ToList(), _benutzer);
+            _markiert.Clear();
+            await Laden();
+            Melde($"{ok} Mails versendet ({(Opt.CurrentValue.Mail.IstTest ? "Test" : "echt")}), {fehler} Fehler.", fehler > 0 ? Severity.Warning : Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Melde("Versand nicht moeglich: " + ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _laeuft = false;
+        }
+    }
+
+    private async Task OutboxVerwerfen()
+    {
+        _laeuft = true;
+        try
+        {
+            var n = await Ss.OutboxVerwerfenAsync(_markiert.ToList());
+            _markiert.Clear();
+            _outboxBereit = false;
+            await Laden();
+            Melde($"{n} Mails verworfen.", Severity.Info);
+        }
+        finally
+        {
+            _laeuft = false;
+        }
+    }
+
+    private RenderFragment OutboxAnsicht() => __builder =>
+    {
+        var mo = Opt.CurrentValue.Mail;
+        var alle = _daten?.Outbox ?? [];
+        var offen = alle.Where(SoSafeOutbox.Offen).ToList();
+        var zeigen = _zeigeErledigt ? alle : offen;
+        var markiertOffen = offen.Count(e => _markiert.Contains(e.Id));
+        <MudText Typo="Typo.body2" Class="mb-2">Hier liegen die Mails aus „In Outbox legen“. An, Cc und Bcc sind die echten Empfaenger. Versendet wird nur, was markiert ist, mit „Markierte versenden“. Modus <b>@mo.Modus</b>@(mo.IstTest ? $": jede Mail geht nur an den Testempfaenger {mo.TestEmpfaenger}, mit Hinweis auf die echten Empfaenger" : ": Versand an die echten Empfaenger").</MudText>
+        <div class="d-flex flex-wrap gap-2 align-center mb-3">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => { foreach (var e in offen) _markiert.Add(e.Id); _outboxBereit = false; }">Alle offenen markieren</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => { _markiert.Clear(); _outboxBereit = false; }">Markierung aufheben</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Filled" Color="@(_outboxBereit ? Color.Warning : Color.Primary)" Disabled="@(_laeuft || !mo.Bereit || markiertOffen == 0)" OnClick="OutboxSenden">
+                @(_outboxBereit ? $"Jetzt {markiertOffen} Mails senden ({(mo.IstTest ? "Test" : "echt")})" : $"Markierte versenden ({markiertOffen})")
+            </MudButton>
+            @if (_outboxBereit)
+            {
+                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => _outboxBereit = false">abbrechen</MudButton>
+            }
+            <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Secondary" Disabled="@(_laeuft || markiertOffen == 0)" OnClick="OutboxVerwerfen">Markierte verwerfen</MudButton>
+            <MudCheckBox T="bool" @bind-Value="_zeigeErledigt" Label="auch gesendete anzeigen" Dense="true" />
+            @if (!mo.Bereit)
+            {
+                <MudText Typo="Typo.caption">Versand nicht bereit: @SoSafeSeite.Liste(mo.Fehlt())</MudText>
+            }
+        </div>
+        <table class="ss-tabelle">
+            <tr><th></th><th>Zeitraum</th><th>Rolle</th><th>An</th><th>Cc</th><th>Bcc</th><th>Betreff</th><th>Status</th><th>Erstellt</th><th></th></tr>
+            @foreach (var e in zeigen)
+            {
+                var schluessel = "ob|" + e.Id;
+                var istOffen = SoSafeOutbox.Offen(e);
+                <tr>
+                    <td>@if (istOffen) { <MudCheckBox T="bool" Value="@_markiert.Contains(e.Id)" ValueChanged="@(v => Markieren(e.Id, v))" Dense="true" /> }</td>
+                    <td>@e.Zeitraum</td>
+                    <td>@e.Rolle</td>
+                    <td>@e.EmpfaengerName<br /><small>@e.An</small></td>
+                    <td><small>@e.Cc</small></td>
+                    <td><small>@e.Bcc</small></td>
+                    <td>@e.Betreff</td>
+                    <td>@e.Status@if (e.GesendetAm is { } g) {<br /><small>@SoSafeSeite.Datum(g) @e.GesendetVon</small>}@if (e.Fehler is not null) {<br /><small>@e.Fehler</small>}</td>
+                    <td><small>@SoSafeSeite.Datum(e.ErstelltAm)<br />@e.ErstelltVon</small></td>
+                    <td><MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => VorschauUmschalten(schluessel)">@(_vorschau.Contains(schluessel) ? "ausblenden" : "Text")</MudButton></td>
+                </tr>
+                @if (_vorschau.Contains(schluessel))
+                {
+                    <tr><td colspan="10"><div class="ss-mailvorschau"><b>@e.Betreff</b><br />@e.Text</div></td></tr>
+                }
+            }
+        </table>
+        @if (zeigen.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Class="mt-2">Keine Mails in der Outbox. In den Reitern Erstbericht oder Wochen mit „In Outbox legen“ fuellen.</MudText>
+        }
+    };
+
     private async Task Senden(SoSafeBericht b)
     {
         if (_versandBereit != b.Schluessel)
@@ -578,13 +703,9 @@ else
         <MudText Typo="Typo.subtitle1">@b.Titel</MudText>
         <MudText Typo="Typo.body2" Class="mb-2">@b.AllePersonen.Count() Personen mit Klick, @b.Zaehlend Fehlklicks (bestaetigt), @b.Fraglich fraglich; @b.Teams.Count Vorgesetzte; @b.OhneVorgesetzten.Count Personen ohne Vorgesetzten. Versandplan: @mitMail Mails (@plan.Anzahl(SoSafeRolle.Mitarbeitende) an Mitarbeitende, @plan.Anzahl(SoSafeRolle.Teamleiter) an Teamleiter, @plan.Anzahl(SoSafeRolle.Bereichsleiter) an Bereichsleiter, @plan.Anzahl(SoSafeRolle.Laenderverantwortlicher) an Laenderverantwortliche).</MudText>
         <div class="d-flex flex-wrap gap-2 align-center mb-3">
-            <MudButton Variant="Variant.Filled" Color="@(_versandBereit == b.Schluessel ? Color.Warning : Color.Primary)" Size="Size.Small" Disabled="@(_laeuft || !mo.Bereit || mitMail == 0)" OnClick="() => Senden(b)">
-                @(_versandBereit == b.Schluessel ? $"Jetzt {mitMail} Mails senden ({(mo.IstTest ? "Test" : "echt")})" : "Mails senden")
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" Disabled="@(_laeuft || mitMail == 0)" OnClick="() => InOutbox(b)">
+                @($"In Outbox legen ({mitMail})")
             </MudButton>
-            @if (_versandBereit == b.Schluessel)
-            {
-                <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="() => _versandBereit = null">abbrechen</MudButton>
-            }
             <MudCheckBox T="bool" @bind-Value="_erneut" Label="erneut senden (auch wenn schon gesendet)" Dense="true" />
             @if (!mo.Bereit)
             {

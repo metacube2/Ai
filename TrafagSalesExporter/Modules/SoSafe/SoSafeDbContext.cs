@@ -10,6 +10,7 @@ public sealed class SoSafeDbContext(DbContextOptions<SoSafeDbContext> options) :
     public DbSet<SsPerson> Personen => Set<SsPerson>();
     public DbSet<SsGruppenregel> Gruppenregeln => Set<SsGruppenregel>();
     public DbSet<SsMailProtokoll> MailProtokoll => Set<SsMailProtokoll>();
+    public DbSet<SsOutbox> Outbox => Set<SsOutbox>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -27,6 +28,11 @@ public sealed class SoSafeDbContext(DbContextOptions<SoSafeDbContext> options) :
         {
             e.ToTable("MailProtokoll");
             e.HasIndex(x => new { x.Zeitraum, x.VorgesetzterMail });
+        });
+        b.Entity<SsOutbox>(e =>
+        {
+            e.ToTable("Outbox");
+            e.HasIndex(x => new { x.Zeitraum, x.An });
         });
     }
 }
