@@ -319,7 +319,7 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   dem Stichtag „nur zur Information“, P&C, Massnahme). Echt wurde nichts versendet; die 4 Entwuerfe KW 48 liegen offen in der Outbox.
   Nebenbefund: SoSafe-Vorlagen enthalten teils Platzhalter im Betreff (z. B. „$NICKNAME$ geteiltes Dokument“), kommt so aus dem Export.
 - **Anleitung fuer Alex** (Auftrag Ingo „Doku fuer Alex, wie er Mails in die Outbox legt und selber testen kann, als PDF auf meinen
-  Desktop“): `Anleitung_SoSafe_Outbox_Alex.pdf` auf Ingos Desktop (OneDrive), 6 Seiten mit fuenf Screenshots (echte Namen, deshalb
+  Desktop“): `Anleitung_SoSafe_Outbox_Alex.pdf` auf Ingos Desktop (OneDrive), 5 Seiten mit fuenf Screenshots (echte Namen, deshalb
   nicht im Repo; Hinweis „nur intern“ im PDF, ohne Passwort). Inhalt: Zugang, wer bekommt welche Mail, Woche in die Outbox, Selbsttest,
   Mailtext, echt versenden (zweiter Klick), Reiter Versand, Server-Schluessel. Die alte `Anleitung_SoSafe_Wochenversand.pdf` (direkter
   Versand) ist damit *ueberholt*.
