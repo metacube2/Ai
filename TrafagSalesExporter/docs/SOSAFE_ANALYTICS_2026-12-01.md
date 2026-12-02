@@ -1,6 +1,6 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-02 09:09 (**Versand echt**: Modus smtp ueber Graph, Klick-Stufen ab Stichtag 02.12.2026, nur Serverkonfiguration); davor 2026-12-02 08:45 (deployed 08:40 `cd3066e2`: Reiter als Unterpunkte im linken Menue); davor 2026-12-02 07:27 (deployed 07:25 `b419b83c`: Outbox; davor 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
+Stand: 2026-12-02 09:24 (Bezeichnungen korrigiert, deployed 09:21 `070b4cd5`, Server-Modus heisst jetzt „echt“); davor 2026-12-02 09:09 (**Versand echt**: Modus smtp ueber Graph, Klick-Stufen ab Stichtag 02.12.2026, nur Serverkonfiguration); davor 2026-12-02 08:45 (deployed 08:40 `cd3066e2`: Reiter als Unterpunkte im linken Menue); davor 2026-12-02 07:27 (deployed 07:25 `b419b83c`: Outbox; davor 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
 *ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
@@ -258,7 +258,7 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
 
 - **Entscheid Ingo 02.12.** (Begruendung Ingo: mit der Outbox ist alles soweit scharf, Falsches wird vor dem Senden verworfen; Rueckfrage
   mit Auswahl beantwortet): Versand auf echt, Klick-Stufen ab dem Tag der Kaderinfo von Oscar, **02.12.2026**.
-- **Server** `appsettings.Production.json`, Abschnitt `SoSafe:Mail`: `Modus` test → **smtp** (Weg bleibt graph, Absender ict@),
+- **Server** `appsettings.Production.json`, Abschnitt `SoSafe:Mail`: `Modus` test → **smtp** (Weg bleibt graph, Absender ict@; *seit 09:22 heisst der Wert „echt“, siehe unten*),
   `RegelnAb` = **2026-12-02**; `TestEmpfaenger` bleibt eingetragen (zurueck auf test genuegt `Modus`). Sicherung der Datei vorher im
   Scratchpad. Kein Deploy; die App liest die Datei bei Aenderung neu ein. HR-Kopie bleibt aus (`HrKopie` leer, Entscheid 01.12.).
 - **Wirkung:** „Markierte versenden“ in der Outbox geht jetzt an die echten Empfaenger (An/Cc/Bcc wie angezeigt), einmal je Empfaenger
@@ -269,3 +269,18 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   ersten echten Versand offene Eintraege verwerfen und den Bericht neu „In Outbox legen“.
 - **Noch offen:** Reiteransicht und Modusanzeige im Browser ansehen (Seite gesperrt, Ingo entsperrt); HR → P&C im Text (Laura); hr@;
   Anleitung PDF auf Outbox nachfuehren; Rechtsfrage DE/AT/IT (Empfehlung an Oscar/HR).
+
+## Bezeichnungen korrigiert (02.12. 09:24)
+
+- **Auftrag Ingo 02.12.** („prüfe alle Bezeichnungen“, danach „korrigieren alles“), ausgeloest durch die Frage, warum „smtp“ steht,
+  obwohl ueber Graph versendet wird.
+- **Umsetzung (`070b4cd5`, deployed 09:21, bitgleich, Tests 1'995/1'995):** (1) Modus heisst **echt** (`SoSafe:Mail:Modus` = echt,
+  der alte Wert smtp gilt weiter; Anzeige `ModusText` aus/test/echt); Server um 09:22 auf „echt“ umgestellt. (2/3) Hinweis im Reiter
+  Versand: versendet wird im Reiter Outbox, echt hoechstens einmal je **Empfaenger** und Zeitraum. (4) Protokoll-Spalten „Empfaenger
+  (Rolle)“, „gesendet an“, „Fehlklicks“. (5) Outbox-Status lesbar: Entwurf, im Test gesendet (offen), gesendet, Fehler (offen),
+  verworfen. (6) Zeitraum lesbar: „KW 48/2026 (23.11. bis 29.11.2026)“ bzw. „Erstbericht … bis …“ statt Schluessel. (7) Kachel
+  „Wiederholer (mehr als 1 Fehlklick)“ statt „Wiederholungstaeter“. (8) Wochen-Tabelle erklaert Klickwoche gegen Versandwoche der
+  Grafiken; Spalte „Klicks inkl. fraglich“. (9) Zaehlungen heissen „Fehlklick(s)“; die Regeln behalten „Klick“ wie im Wortlaut der
+  IT-Leitung; Spalte „Einzelne Klicks (Datum, Simulation)“. (10) Knopf „Graph-Anmeldung prüfen (ohne Mail)“. (11) Rolle
+  „Länderverantwortlicher“ (bestehende Outbox-/Protokollzeilen behalten den alten Text). Dazu echte Umlaute in allen sichtbaren Texten
+  und Meldungen der Seite. Die Mailtexte selbst sind unveraendert (offen nur HR → P&C).

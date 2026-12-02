@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-02 09:24: SoSafe Bezeichnungen korrigiert, deployed 09:21 (`070b4cd5`), Modus heisst „echt“
+
+- Versandhinweis auf Outbox, lesbare Zeitraeume und Status, Fehlklicks/Wiederholer einheitlich, echte Umlaute.
+
 ## 2026-12-02 09:09: SoSafe Versand echt, Klick-Stufen ab 02.12.2026 (nur Serverkonfiguration)
 
 - Outbox „Markierte versenden“ geht an die echten Empfaenger; alte Entwuerfe vorher verwerfen und neu ablegen.
