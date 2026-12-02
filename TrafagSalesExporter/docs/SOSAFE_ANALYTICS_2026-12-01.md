@@ -1,6 +1,6 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-02 09:24 (Bezeichnungen korrigiert, deployed 09:21 `070b4cd5`, Server-Modus heisst jetzt „echt“); davor 2026-12-02 09:09 (**Versand echt**: Modus smtp ueber Graph, Klick-Stufen ab Stichtag 02.12.2026, nur Serverkonfiguration); davor 2026-12-02 08:45 (deployed 08:40 `cd3066e2`: Reiter als Unterpunkte im linken Menue); davor 2026-12-02 07:27 (deployed 07:25 `b419b83c`: Outbox; davor 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
+Stand: 2026-12-02 10:20 (Versand nach Kaderinformation Oscar, deployed 10:15 `c4b2d55b`, Stichtag bleibt 02.12.; Anleitung Alex folgt); davor 2026-12-02 09:24 (Bezeichnungen korrigiert, deployed 09:21 `070b4cd5`, Server-Modus heisst jetzt „echt“); davor 2026-12-02 09:09 (**Versand echt**: Modus smtp ueber Graph, Klick-Stufen ab Stichtag 02.12.2026, nur Serverkonfiguration); davor 2026-12-02 08:45 (deployed 08:40 `cd3066e2`: Reiter als Unterpunkte im linken Menue); davor 2026-12-02 07:27 (deployed 07:25 `b419b83c`: Outbox; davor 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
 *ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
@@ -284,3 +284,33 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   IT-Leitung; Spalte „Einzelne Klicks (Datum, Simulation)“. (10) Knopf „Graph-Anmeldung prüfen (ohne Mail)“. (11) Rolle
   „Länderverantwortlicher“ (bestehende Outbox-/Protokollzeilen behalten den alten Text). Dazu echte Umlaute in allen sichtbaren Texten
   und Meldungen der Seite. Die Mailtexte selbst sind unveraendert (offen nur HR → P&C).
+
+## Versand nach der Kaderinformation von Oscar (02.12. 10:20)
+
+- **Anlass:** Kaderinformation „IT-Sicherheit: Gemeinsam besser gegen Cyberangriffe geschützt“ (Oscar Schwark, CIO, 02.12. 09:52, an das
+  Kader; von Alex an Ingo mit der Frage, ob der Prozess der Kommunikation entspricht). Abgleich (Chat 02.12.): drei Abweichungen (wer die
+  Mails bekommt, ab wann Klicks zaehlen, Log fuer P&C), dazu fruehere Klicks nur im ersten Mail und „P&C“ statt „HR“.
+- **Entscheide Ingo 02.12.:** „passe das an wie im Mail beschrieben“; Stichtag **bleibt 02.12.2026** (Rueckfrage beantwortet: keine
+  rueckwirkenden Karten fuer Klicks vor der Ankuendigung; das „seit 01.06.2026“ in Oscars Beispiel stammt aus unserer Testmail).
+- **Umsetzung (`c4b2d55b`, deployed 10:15, bitgleich, Tests 2'002/2'002):**
+  - Schweiz: jede Woche **eine Mail je Teamleiter mit allen seinen Mitarbeitenden mit Klick** (jede Stufe), **Bereichsleiter**
+    (Vorgesetzter des Teamleiters im AD) **in Kopie**; fehlt er, ohne Kopie mit Hinweis. *Ueberholt:* Abschnitt 15:35 vom 01.12. „2 Klicks an
+    den Teamleiter, ab 3 an den Bereichsleiter ohne Teamleiter“.
+  - 1. Klick (und Refresher) weiter zusaetzlich an die Person selbst (Auftrag Phishing Training).
+  - Tochtergesellschaften unveraendert (ab 2 Klicks an die Laenderverantwortlichen); die Kaderinformation gilt fuer Bubikon.
+  - **P&C-Log:** eine Mail mit allen Personen, Gruppe, Vorgesetztem, Klicks und Massnahme, deutsch, an `SoSafe:Mail:PncLog` (erste Adresse An,
+    weitere Cc). **Adresse noch leer**, der Versandplan zeigt dann den Hinweis „P&C-Log nicht geplant“. Damit kommt die am 01.12.
+    zurueckgestellte Frage (Mail an HR, Datenschutz, Sammelpostfach) wieder auf den Tisch: Adresse von P&C/Laura bzw. Alex noetig.
+  - **Fruehere Klicks nur im ersten echten Mail je Empfaenger** (gesendete Mails im Protokoll; Testmails zaehlen nicht). Klicks ab
+    Stichtag vor dem Zeitraum „zaehlen fuer die Massnahme“, Klicks **vor dem Stichtag** „nur zur Information“. Die Massnahme mit
+    Klicknummer steht in jedem Mail.
+  - **„HR“ → „P&C“** in allen Texten (Regeln, Massnahme, Auftrag, Hinweis, Protokoll „Cc P&C“). Teamleiter-Auftrag: Massnahme je Person
+    umsetzen, ab 2. Klick Gespraech mit Notiz an P&C, ab 3. zusammen mit dem Bereichsleiter.
+  - **Outbox:** „In Outbox legen“ verwirft offene Eintraege desselben Zeitraums, deren Empfaenger nicht mehr im Plan steht (z. B. alte
+    Bereichsleiter-Mails). Neu **„Markierte als Test senden“** an eine Adresse der eigenen Domaene (@trafag.com), unabhaengig vom Modus,
+    Status bleibt, Protokoll „test“ (zaehlt nicht als gesendet) — fuer Alex zum Selbsttesten waehrend der Modus echt ist.
+  - Versandplan auf der Seite mit Spalte „Kopie“.
+- **Sprache (Hinweis Oscar 02.12.: ausserhalb Bubikon und Deutschland englisch):** gilt bereits: deutsch fuer CH, MSATRDE (MS/MSA),
+  DE-GFS, TRDE (Sales DE) und **AT**; alle anderen englisch. Offen: Oesterreich (6 Personen) nach Oscars Wortlaut englisch? Entscheid Ingo.
+- **Noch offen:** P&C-Adresse; AT-Sprache; Ansicht hinter dem Passwort im Browser (Ingo entsperrt), danach Anleitung fuer Alex als PDF
+  (Desktop Ingo); Rechtsfrage DE/AT/IT.

@@ -1,5 +1,10 @@
 # Last Change
 
+## 2026-12-02 10:20: SoSafe nach Kaderinformation deployed 10:15 (`c4b2d55b`); Infosatz-Job Toleranzen nach Fabio in T76
+
+- SoSafe: Teamleiter woechentlich mit Bereichsleiter in Kopie, P&C-Log (Adresse fehlt), fruehere Klicks nur im ersten Mail, P&C statt HR, Testversand aus der Outbox.
+- SAP T76: Infosatz-Job Toleranzen aus allen KNMT 1100, S_RUECK fuer die 168 Rueckstaende; Z_KOI_ZD05_VGL geloescht.
+
 ## 2026-12-02 09:50: Shopfloor Wuensche Fabio 1–6 deployed 09:46 (`f308280e`), ZD05 von Fabio abgenommen
 
 - Forecast: ODER-Suche, abgeschlossene ausblenden, Liste ueber alle Termine; Rueckstand erledigt nach Datum Abschluss; 7.4 CZ-CH weg; Gaeste QS/FM/Prozesstechnik.

@@ -89,7 +89,7 @@ ST22 „Heute“ nach den Tests: 3 Dumps, alle Benutzer FPA (`RFC_NO_AUTHORITY`,
 Methode in `T76K912969` mit `DPC_EXT_GET_ENTITYSET_2026-12-01_zd05_wie_report_vorher.abap` zurueckschreiben
 (`SapGuiKlasseAendernMitAuftrag.vbs` + `SapGuiKlassenMethodeQuelltext.vbs`, Auftrag ausdruecklich setzen), Klasse ueber das SE24-
 Einstiegsbild aktivieren, `abap-read` gegen die Vorher-Datei 0 Unterschiede. Oder den Auftrag nie freigeben und so zuruecksetzen.
-Testreport loeschen: SE38 `Z_KOI_ZD05_VGL` (lokal, ohne Transport).
+Testreport loeschen: SE38 `Z_KOI_ZD05_VGL` (lokal, ohne Transport). *Erledigt 02.12. (Agent sap-t76, nach Abnahme ZD05 durch Fabio): in T76 geloescht, TADIR/TRDIR/E071 leer; Quelltext bleibt hier im Ordner.*
 
 ## 5. Offen / fuer Ingo
 
@@ -104,7 +104,7 @@ Testreport loeschen: SE38 `Z_KOI_ZD05_VGL` (lokal, ohne Transport).
    Disponenten. Vorher galt im Set nur die INT4-Grenze. ZD05 hat in P76 dieselbe Grenze. In T76 kein Fall. Nicht abgefangen.
 5. **Layout `/TRAFAG` in P76:** in T76 ohne Wirkung fuer 003 (65 = 65). In P76 nicht geprueft (nicht freigegeben).
 6. In P76 nachpruefen (nur mit Freigabe): Zaehlung je Disponent Board gegen ZD05 nach dem Import; B66360, C24254, E11229.
-7. **Testreport `Z_KOI_ZD05_VGL`** liegt als `$TMP`-Objekt in T76 (aktiv, nicht transportiert). Fruehere Testreports wurden nach
+7. **Testreport `Z_KOI_ZD05_VGL`** lag als `$TMP`-Objekt in T76 (aktiv, nicht transportiert; *am 02.12. geloescht*). Fruehere Testreports wurden nach
    dem Test geloescht (Plan 13.11.); hier stehen gelassen, damit der Vergleich nach dem P76-Import oder einer Aenderung in T76 mit
    einem Klick wiederholt werden kann. Entscheid Ingo: behalten oder loeschen (SE38).
 8. Nebenwirkung: Der ZD05-Lauf im GUI hat den Benutzerparameter `DGR` (Disponent) von KOI in T76 auf 003 gesetzt (Memory-Id des
