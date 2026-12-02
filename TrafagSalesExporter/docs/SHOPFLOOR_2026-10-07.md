@@ -1,4 +1,4 @@
-# Operations (Shopfloor), Grundstand 2026-10-07, nachgefuehrt bis 2026-12-01 09:04 (Abschnitt 31: Antworten Fabio 01.12., TRCZ = CZ deployed `450c532b`, ZD05 1:1 wartet auf Ingo); davor 2026-11-30 14:50 (Abschnitt 30: Punkt 13 Radar je Stichtag deployed, `d79eac7a`); davor 2026-11-30 14:39 (Abschnitt 30: Mailversand vorbereitet, `3120c8ea`, Modus aus); davor 2026-11-30 14:12 (Abschnitt 30: Punkte 14 bis 20 aus der Mail Fabio 27.11. deployed, `2016d4a0`, `3e899154`, `c15ce9d4`); davor 2026-11-30 14:00 (Abschnitt 30: 14, 15, 16, 19, 20 deployed, 17 und 18 in Arbeit); davor 2026-11-27 16:00 (Abschnitt 29: ZD05 Disponenten 001–006 und FA als Zugang produktiv, deployed `76615393`); davor 2026-11-27 (Abschnitt 8: `ShopZd05Set` ist nicht die Logik von ZD05, Befund `saptasks/shopfloor_sap/ZD05_ANALYSE_2026-11-27.md`); davor bis 2026-11-26 (Abschnitt 28.10: Mail Fabio 26.11., TV MTS entfernt, Meeting-Modus nur Abweichungen, Mailversand mit Schalter aus, Welle 2 und Punkt 9 in T76 in Arbeit); davor bis 2026-11-25 12:30 (Abschnitt 28.9: Antwort Fabio 25.11. mit Entscheiden E1 bis E3 und Freigabe Meeting-Modus; davor 06:50, Abschnitt 28: Paket Fabio 24.11., Welle 1 deployed `d8e74d2`: Kommunikation Einkauf und Offene K-Auf entfernt, Materialverfuegbarkeit je KW, Radar Verzug Einkauf/GFS); davor bis 2026-11-20 12:55 (27.6: Patch 10 Forecast Suche/Filter deployed `e3248a4`); davor bis 2026-11-19 10:12 (Abschnitt 27: Paket Fabio 19.11., deployed `591c96c`; 27.5 Fabios Antwort und Entscheide); davor bis 2026-11-17 abends (Abschnitt 26: Entscheide Fabio 17.11., AE TX = SAP, Rueckstandslisten Excel gegen Board gemessen, Plan Paket B/C; Abschnitt 25: Ergaenzung Fabio 17.11., Schnittstellen-Seite, TX-Mengen aus dem MES, Rueckstandslisten geprueft; Abschnitt 24: CO-PA und Arbeitsplatzfilter M* ein; Abschnitt 23: Layoutfilter eingeschaltet; Abschnitt 22: Paket Fabio 13.11.)
+# Operations (Shopfloor), Grundstand 2026-10-07, nachgefuehrt bis 2026-12-02 09:50 (Abschnitt 32: Mail Fabio 02.12., ZD05 abgenommen, Mailversand bestaetigt, Wuensche 1–6 deployed `f308280e`); davor 2026-12-01 09:04 (Abschnitt 31: Antworten Fabio 01.12., TRCZ = CZ deployed `450c532b`, ZD05 1:1 wartet auf Ingo); davor 2026-11-30 14:50 (Abschnitt 30: Punkt 13 Radar je Stichtag deployed, `d79eac7a`); davor 2026-11-30 14:39 (Abschnitt 30: Mailversand vorbereitet, `3120c8ea`, Modus aus); davor 2026-11-30 14:12 (Abschnitt 30: Punkte 14 bis 20 aus der Mail Fabio 27.11. deployed, `2016d4a0`, `3e899154`, `c15ce9d4`); davor 2026-11-30 14:00 (Abschnitt 30: 14, 15, 16, 19, 20 deployed, 17 und 18 in Arbeit); davor 2026-11-27 16:00 (Abschnitt 29: ZD05 Disponenten 001–006 und FA als Zugang produktiv, deployed `76615393`); davor 2026-11-27 (Abschnitt 8: `ShopZd05Set` ist nicht die Logik von ZD05, Befund `saptasks/shopfloor_sap/ZD05_ANALYSE_2026-11-27.md`); davor bis 2026-11-26 (Abschnitt 28.10: Mail Fabio 26.11., TV MTS entfernt, Meeting-Modus nur Abweichungen, Mailversand mit Schalter aus, Welle 2 und Punkt 9 in T76 in Arbeit); davor bis 2026-11-25 12:30 (Abschnitt 28.9: Antwort Fabio 25.11. mit Entscheiden E1 bis E3 und Freigabe Meeting-Modus; davor 06:50, Abschnitt 28: Paket Fabio 24.11., Welle 1 deployed `d8e74d2`: Kommunikation Einkauf und Offene K-Auf entfernt, Materialverfuegbarkeit je KW, Radar Verzug Einkauf/GFS); davor bis 2026-11-20 12:55 (27.6: Patch 10 Forecast Suche/Filter deployed `e3248a4`); davor bis 2026-11-19 10:12 (Abschnitt 27: Paket Fabio 19.11., deployed `591c96c`; 27.5 Fabios Antwort und Entscheide); davor bis 2026-11-17 abends (Abschnitt 26: Entscheide Fabio 17.11., AE TX = SAP, Rueckstandslisten Excel gegen Board gemessen, Plan Paket B/C; Abschnitt 25: Ergaenzung Fabio 17.11., Schnittstellen-Seite, TX-Mengen aus dem MES, Rueckstandslisten geprueft; Abschnitt 24: CO-PA und Arbeitsplatzfilter M* ein; Abschnitt 23: Layoutfilter eingeschaltet; Abschnitt 22: Paket Fabio 13.11.)
 
 *Titel am 2026-11-12 (Doku-Pruefung) ergaenzt; bis dahin „Operations (Shopfloor), Stand 2026-10-07“. Die Stand-Zeilen unten
 stehen nicht in zeitlicher Folge; die juengste ist die vom 2026-11-17.*
@@ -1644,3 +1644,37 @@ Mail von Ingo in den Chat kopiert. Auftrag Ingo 01.12. „mache die tasks die du
   Zurueck: Modus `test` oder `aus`.
 - *Nachtrag 02.12. 06:59:* ZD05 wird mit `sap-language=DE` abgerufen (Materialtexte deutsch wie Marcos ZD05, Entscheid Ingo), `beb6ba35`, deployed
   06:59 (bitgleich); wirkt ab dem naechsten ZD05-Import. Infosatz-Job in T76 fertig (Abschnitt Infosatz im PLAN/BAU), TMVFU P76 pflegt Ingo.
+
+## 32. Mail Fabio 02.12. (Antwort auf Ingos Mail vom 02.12.; Stand 2026-12-02 09:50)
+
+- **ZD05 abgenommen:** Fabio hat den Import vom 02.12. mit Marcos Liste verglichen: alle 28 Materialien, Unterdeckungsdaten und Mengen
+  gleich. Damit ist Abschnitt 31 (ZD05 1:1, Weg a, `T76K912969`) erledigt. Pruefreport `Z_KOI_ZD05_VGL` in T76: Agent sap-t76 prueft/loescht.
+- **Mailversand bestaetigt:** Test-Pendenz SFP-26-061, Mail von shopfloor_CH@ um 08:33 bei Fabio, Inhalt und Link richtig (Pendenz loescht Fabio).
+- **Neue Wuensche 1–6, umgesetzt (`f308280e`, deployed 09:46, bitgleich, Tests 2'000/2'000; Auftrag Ingo „mach was Fabio noch gesagt hat“):**
+  1. Forecast-Auftragsliste: Suche mit mehreren Begriffen, getrennt durch Leerzeichen, Komma, Semikolon oder Zeilenumbruch (Einfuegen
+     aus Excel wandelt Zeilenumbrueche in Leerzeichen), Treffer sobald einer passt (ODER). Produktiv geprueft: zwei Materialien → 13 Auftraege.
+  2. Schalter „Abgeschlossene ausblenden“ (beim Oeffnen an): abgeschlossen = Fertigungsauftrag (Typ FE) ohne naechsten Vorgang. Dafuer
+     speichert der SAP-Abruf neu den Typ (PA/FE, `typ` in `fc_orders`). **Der Schalter erscheint erst nach dem naechsten SAP-Abruf (12:45)**,
+     vorher kennt das Board den Typ nicht; Excel-Importe ohne Typ blenden nichts aus.
+  3. Auftragsliste je Abteilung (und „Nicht zugeordnete“) ueber **alle Termine des letzten Abrufs** nach Termin statt nur der Woche
+     (`GET api/forecast/orders`, Datumsbereich des letzten Imports; Datum jetzt mit Jahr). Produktiv: 2'762 Auftraege 02.12.–23.12., TX 387.
+     Die Wochentabelle (Auslastung) bleibt wochenweise.
+  4. Rueckstandslisten SEH, TR5, TX, DW: **erledigt und ausgeblendet, sobald „Datum Abschluss“ gefuellt ist**; Status zaehlt dort nicht mehr
+     (Modulschalter `erledigt_nach_abschluss`; Board-Zaehler, Filter offen/erledigt, Terminverschiebungen TV, Ueberfaellig, Statuszahlen
+     im Server, Kundentermin-Abgleich). *Ueberholt fuer diese vier Listen:* Entscheid Fabio 17.11. „nur nach Status“ und die ⚠-Widerspruch-
+     Markierung (gilt weiter fuer die uebrigen Listen). Das Abschlussdatum wird weiter automatisch gesetzt, wenn der Status auf erledigt wechselt.
+     Produktiv: Rueckstand TX 331 Eintraege, 6 offen.
+  5. Seite „7.4 CZ ↔ CH Anfragen / Materialbestellungen“ aus Navigation und Ablauf entfernt (Agenda-Eintrag geloescht); Modul `czch` und
+     seine Eintraege bleiben in der Datenbank (Mailregel `czch` bleibt, wirkt nur bei Aenderungen, die ohne Seite nicht mehr entstehen).
+  6. Freitag: Gaeste: neue feste Zeilen „Qualitätssicherung (Wareneingangsprüfung)“, „Facility Management“, „Prozesstechnik“; Pendenz aus
+     der QS-Zeile bekommt die Abteilung „Q / MQS“ (`gaeste_abteilung`, kein zweiter Abteilungseintrag); Facility Management und
+     Prozesstechnik neu in der Liste „Betroffene Abteilung“.
+- **In Vorbereitung (Fabio, Punkt 7/8), nicht gebaut:** 7a Stoerungen aus der SharePoint-Liste „Stoerungen“ (Site Betriebsunterhalt,
+  /Lists/Strungserfassung; Datum UTC, 23:00Z = Folgetag CH): braucht zuerst Leserecht fuer unsere App (Sites.Selected auf diese Site, ICT);
+  ~1 Tag. 7b Wartungen/offene Instandhaltungen aus Operations1 (REST, Orders mit Status not-started, in-progress, paused, problem; ohne
+  Tasks): Token des technischen Benutzers gibt Samuel an Ingo, Ablage nur auf dem Server; ~1 Tag. 8 Verkauf „Verrechnung bis morgen“
+  (VTTK disponiert, STTRG 1, STDIS X, ueber VTTP Lieferungen, LIPS-FKSTA ≠ C, Wert VBAP-NETWR/KWMENG × LFIMG in CHF zum Tageskurs, ohne IC CZ
+  24687/301497; Fabio P76 02.12. 11:00 rund 374'000 CHF in 55 Lieferungen): Schaetzung ~1 Tag, Vergleich nur in P76 moeglich.
+- **Infosatz-Job 70953:** Antworten Fabio (Toleranzen aus allen KNMT VKORG 1100, UEBTK nicht, 168 Altfaelle als Rueckstand, Staffel
+  C16421 = Handtest FPA in T76) gehen in den Nachtrag der Bau-Notiz `saptasks/infosatz_70953_job/BAU_T76_2026-12-01.md` (Agent sap-t76 laeuft).
+- **Termin:** Fabio heute Nachmittag (nicht 13:30) oder Donnerstag 03.12. Nachmittag; Vorschlag an Ingo: heute 14:00.

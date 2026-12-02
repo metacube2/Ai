@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-02 09:50: Shopfloor Wuensche Fabio 1–6 deployed 09:46 (`f308280e`), ZD05 von Fabio abgenommen
+
+- Forecast: ODER-Suche, abgeschlossene ausblenden, Liste ueber alle Termine; Rueckstand erledigt nach Datum Abschluss; 7.4 CZ-CH weg; Gaeste QS/FM/Prozesstechnik.
+
 ## 2026-12-02 09:24: SoSafe Bezeichnungen korrigiert, deployed 09:21 (`070b4cd5`), Modus heisst „echt“
 
 - Versandhinweis auf Outbox, lesbare Zeitraeume und Status, Fehlklicks/Wiederholer einheitlich, echte Umlaute.
