@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-02 09:12: SoSafe Versand echt, Klick-Stufen ab 02.12.2026 (nur Serverkonfiguration)
+
+- Outbox „Markierte versenden“ geht an die echten Empfaenger; alte Entwuerfe vorher verwerfen und neu ablegen.
+
 ## 2026-12-02 08:45: SoSafe Reiter als Unterpunkte im linken Menue, deployed 08:40 (`cd3066e2`)
 
 - SoSafe Analytics ist im Menue eine Gruppe: Uebersicht plus je Reiter ein Unterpunkt `/sosafe/{reiter}`, ohne Scrollen ueber die Grafiken.
