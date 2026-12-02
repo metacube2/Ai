@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-02 11:12: SoSafe Musterfaelle in der Outbox, deployed 11:10 (`7dc2a549`)
+
+- Knopf „Musterfälle in Outbox legen“: erfundene Faelle fuer jede Stufe und Rolle, nur Testversand.
+
 ## 2026-12-02 10:30: Finance Mapping fuer Andreas: Importe produktiv, TRES-Alias deployed 10:23 (`9cc0bd12`)
 
 - Teams Andreas 10:04 („ist etwas noch offen?“): Export 01.12. nachgemessen, Mapping war nie importiert (0 bestaetigt).

@@ -1,6 +1,6 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-02 10:38 (produktiv hinter dem Passwort geprueft, Testmails KW 48 an Ingo, Anleitung fuer Alex als PDF auf Ingos Desktop); davor 2026-12-02 10:20 (Versand nach Kaderinformation Oscar, deployed 10:15 `c4b2d55b`, Stichtag bleibt 02.12.); davor 2026-12-02 09:24 (Bezeichnungen korrigiert, deployed 09:21 `070b4cd5`, Server-Modus heisst jetzt „echt“); davor 2026-12-02 09:09 (**Versand echt**: Modus smtp ueber Graph, Klick-Stufen ab Stichtag 02.12.2026, nur Serverkonfiguration); davor 2026-12-02 08:45 (deployed 08:40 `cd3066e2`: Reiter als Unterpunkte im linken Menue); davor 2026-12-02 07:27 (deployed 07:25 `b419b83c`: Outbox; davor 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
+Stand: 2026-12-02 11:12 (Musterfaelle in der Outbox, deployed 11:10 `7dc2a549`); davor 2026-12-02 10:38 (produktiv hinter dem Passwort geprueft, Testmails KW 48 an Ingo, Anleitung fuer Alex als PDF auf Ingos Desktop); davor 2026-12-02 10:20 (Versand nach Kaderinformation Oscar, deployed 10:15 `c4b2d55b`, Stichtag bleibt 02.12.); davor 2026-12-02 09:24 (Bezeichnungen korrigiert, deployed 09:21 `070b4cd5`, Server-Modus heisst jetzt „echt“); davor 2026-12-02 09:09 (**Versand echt**: Modus smtp ueber Graph, Klick-Stufen ab Stichtag 02.12.2026, nur Serverkonfiguration); davor 2026-12-02 08:45 (deployed 08:40 `cd3066e2`: Reiter als Unterpunkte im linken Menue); davor 2026-12-02 07:27 (deployed 07:25 `b419b83c`: Outbox; davor 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
 *ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
@@ -324,3 +324,16 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   Mailtext, echt versenden (zweiter Klick), Reiter Versand, Server-Schluessel. Die alte `Anleitung_SoSafe_Wochenversand.pdf` (direkter
   Versand) ist damit *ueberholt*.
 - **Noch offen:** P&C-Adresse; AT-Sprache; Rechtsfrage DE/AT/IT.
+
+## Musterfaelle in der Outbox (02.12. 11:12)
+
+- **Wunsch Ingo 02.12.:** „Mails fuer verschiedene Faelle in die Box legen, 1 Falschklick, 2 und mehr, dann habe ich alle Faelle und sehe,
+  wer was bekommt“. Echte Faelle ab 2 Klicks gibt es mit Stichtag 02.12. noch nicht.
+- **Umsetzung (`7dc2a549`, deployed 11:10, bitgleich, Tests 2'004/2'004):** Knopf **„Musterfälle in Outbox legen“** im Reiter Outbox
+  (`Modules/SoSafe/SoSafeMuster.cs`). Erfundene Personen und Adressen `@muster.invalid`, Zeitraum „Musterfälle (erfunden, nur Test)“
+  (erste volle Woche nach dem Stichtag): Schweiz Anna (1. Klick, mit einem Klick vor dem Stichtag), Beat (2.), Carla (3., gelbe Karte),
+  Daniel (4., rote Karte) unter „Muster Teamleiter“ mit „Muster Bereichsleiter“ in Kopie; USA Emma (1. Klick, Mail an die Person, englisch)
+  und Frank (2. Klick, an „Muster Länderverantwortlicher“, englisch); P&C-Log an `p-und-c@muster.invalid` (nie an die echte P&C-Adresse).
+  Ergibt 5 Mails: Anna, Emma, Teamleiter, Laenderverantwortlicher, P&C. Erneutes Ablegen ersetzt die offenen Musterfaelle.
+  **Echter Versand wird abgewiesen** (Fehler „Musterfall (erfunden): nur mit Markierte als Test senden“), Testversand an die eigene
+  Adresse geht.
