@@ -1635,3 +1635,6 @@ Mail von Ingo in den Chat kopiert. Auftrag Ingo 01.12. „mache die tasks die du
 - *Nachtrag 02.12. 06:44:* **`T76K912969` laut Ingo nach P76 importiert** (vor 06:43; von Claude in P76 nicht nachgeprueft, keine Lesefreigabe).
   Der erste ZD05-Import nach neuer Logik ist der Lauf heute 06:45. Nebenbefund: nach einem App-Start holt der ZD05-Zeitplan den letzten
   verpassten 06:45-Termin sofort nach (01.12. nach dem Deploy: 24 Positionen), wie der normale Abgleich.
+- *Nachtrag 02.12. 06:47:* **Erster ZD05-Import mit neuer Logik 06:45: 28 Positionen** (01.12.: 24), 0 Disponenten mit Fehler (Serverprotokoll).
+  In den Board-Daten vom 02.12. stehen **B66360, C24254 und E11229** (Kopie von `shopfloor.db` nur gelesen). Naechster Schritt: Mail an Fabio,
+  Vergleich mit Marcos Liste vom 02.12.
