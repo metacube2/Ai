@@ -846,3 +846,11 @@ Anlass: Teams-Nachricht Andreas 02.12. 10:04 („ist etwas von deiner Seite noch
 - **Offen:** DE 73 „pruefen“ und 91 „wohl falsch“ aus der Vorpruefung 24.11.; Entscheide Andreas (Entscheid 1 schriftlich,
   Indien 5 Artikel, Pruefzeugnisse EN10204, Abnahme Gruppenstufe); Spanien Lieferant (Santi), Deutschland (Rohail).
   Mail an Andreas als `Downloads\Mail_Andreas_Finance_Stand_2026-12-02.eml` mit PDF vom 24.11., Versand Ingo.
+- **Wirknachweis Export 02.12. 10:32** (Export Dashboard „Zentrale Datei neu erzeugen“ auf Wunsch Ingo, statt 12:10 abzuwarten):
+  `Mapping_2026-12-02.xlsx` 747 Zeilen bestaetigt und wirksam (TRDE 569, TRUK 98, TRES 79, TRUS 1; Pruefer koi 02.12.).
+  Sales_All Finance Details 2025/2026 (109'490 Zeilen, je TSC gleich wie 01.12.): Mapping-Spalte TRDE 1'713 Zeilen (Regel bzw.
+  Hand bestaetigt), TRUK 548, TRUK/TRUS 4 auf TR IT. TRDE Issue Topic 1 -> 5 fuer 1'713 Zeilen, **Gruppenmarge TRDE 2,55 -> 3,85 Mio.
+  CHF**; TRUK Topic 2 1'502 -> 954, Marge +0,13 Mio. CHF. **Entscheid 1 neu: 7'753 Zeilen, 10,31 Mio. CHF Umsatz, Kosten TR AG 4,14
+  statt lokal 6,34 = 2,20 Mio. CHF** (DE 1,35, ES 0,57, US 0,29). Neue Spalten: Supplier Origin, Supplier Type, Cost Source, Margin
+  Status ueberall gefuellt; leer nur fachlich begruendet: Cost Timing bei Topic 8/9 (284 Zeilen ohne Kosten), Delivering Entity bei
+  Lokal/Extern/Unklar und 97 Intern-Zeilen mit Topic 7/10 (FR 95, UK 2), Issue Topic = kein Thema, Mapping = keine Zuordnung.

@@ -5,6 +5,7 @@
 - Teams Andreas 10:04 („ist etwas noch offen?“): Export 01.12. nachgemessen, Mapping war nie importiert (0 bestaetigt).
 - Importiert ueber `/finance-cockpit/mapping`: DE/UK 664, Belegbruecken TRDE 1, TRUK/TRUS 3, TRES 79 (nach dem Fix).
 - Fix: Import kannte `TRES` nicht (Sites `TRSE`), Alias in `MaterialMappingStore`, Suite 2'003/2'003, deployed nach Absprache mit der Parallelsitzung.
+- Export 02.12. 10:32 manuell neu erzeugt und geprueft: 747 Mapping-Zeilen wirksam, Marge TRDE 2,55 -> 3,85 Mio. CHF, Entscheid 1 = 2,20 Mio. CHF, neue Spalten gefuellt.
 - Mail an Andreas als `Downloads\Mail_Andreas_Finance_Stand_2026-12-02.eml` (PDF 24.11. im Anhang), Versand Ingo. FINANCE_SUPPLIER 15.
 
 ## 2026-12-02 10:20: SoSafe nach Kaderinformation deployed 10:15 (`c4b2d55b`); Infosatz-Job Toleranzen nach Fabio in T76
