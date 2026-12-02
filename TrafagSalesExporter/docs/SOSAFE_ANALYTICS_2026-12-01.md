@@ -1,6 +1,6 @@
 # SoSafe Analytics: Auswertung der Phishing-Simulation
 
-Stand: 2026-12-02 07:27 (deployed 07:25 `b419b83c`: Outbox; davor 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
+Stand: 2026-12-02 08:45 (deployed 08:40 `cd3066e2`: Reiter als Unterpunkte im linken Menue); davor 2026-12-02 07:27 (deployed 07:25 `b419b83c`: Outbox; davor 15:34 `369a7013`: Versandplan nach Grafik IT-Leitung, Mailtext nach IT-Leitung; Modus test; offen: Stichtag, hr@); davor (deployed 14:28 `11530e83`: Ansprechpartner im Mailtext, *ueberholt 15:16: Satz entfernt*); davor (deployed 13:59 `457cc533`: Graph-Versand, Klick-Stufen, fruehere Klicks in der Mail, vorerst ohne Mail an HR; Testmails von Ingo abgenommen „passt tiptop“; offen: Stichtag, dann Modus echt, Anrede); davor 14:01 (deployed 13:59 `457cc533`, Stichtag fehlt, Modus test); davor (Klick-Stufen deployed 13:33 `d0bccb10`, Stichtag und HR-Adresse fehlen noch; *ueberholt: HR-Adresse vorerst nicht noetig*); davor (Graph-Versand deployed 13:12, `923bf4dd`; Modus test, Weg graph; Testmail 13:22 angekommen, Versand Ende zu Ende belegt; echt = Modus smtp, Entscheid Ingo). Davor 10:16 deployed `d2b72110`;
 *ueberholt:* „10:13 gebaut, nicht deployed, Passwort und Mailpasswort fehlen“ (Seitenpasswort gesetzt, Mailpasswort entfaellt mit Graph).
 
 ## 1. Zweck und Auftrag
@@ -240,3 +240,16 @@ Gruppenregeln eintragen (Werte im Chat 01.12., nicht im Repo), SMTP-Konto ICT, M
   Status entwurf → test (Modus test: nur an den Testempfaenger, Kopf mit An/Cc/Bcc) → gesendet (echt, einmal je Empfaenger und
   Zeitraum) bzw. fehler/verworfen. Jede Sendung steht weiter im Reiter Versand (Protokoll).
 - **Anleitung PDF** (Downloads) beschreibt noch den direkten Versand; nachzufuehren.
+
+## Reiter als Unterpunkte im linken Menue (02.12. 08:45)
+
+- **Wunsch Ingo 02.12.:** die Reiter (Erstbericht, Wochen, Fraglich, Ohne Vorgesetzten, Gruppen und Regeln, Import, Outbox, Versand)
+  links im Menue als Unterpunkte, weil man sonst ueber Kacheln und Grafiken lange zum Reiter scrollen muss.
+- **Umsetzung (`cd3066e2`, deployed 08:40, bitgleich, Tests 1'994/1'994):** Menueeintrag `network-sosafe` (unter Netzwerk) ist jetzt eine
+  Gruppe mit neun Unterpunkten: Uebersicht (`/sosafe`, wie bisher mit Kacheln, Grafiken und Reitern) und je Reiter `/sosafe/{reiter}`
+  (`erstbericht`, `wochen`, `fraglich`, `ohne-vorgesetzten`, `gruppen`, `import`, `outbox`, `versand`; Liste `SoSafeSeite.Reiter`). Eine
+  Reiter-Adresse zeigt den Reiter direkt oben, ohne Kacheln und Grafiken; ein Klick auf einen anderen Reiter nimmt die Adresse mit, damit
+  das Menue den richtigen Unterpunkt markiert. Der bestehende Link-Eintrag in der Produktiv-DB wird beim Start einmalig zur Gruppe
+  umgestellt (Sichtbarkeit bleibt). Zaehler wie „Fraglich (75)“ stehen nur auf den Reitern, nicht im Menue.
+- **Produktiv geprueft 08:44:** Menue zeigt unter Netzwerk > SoSafe Analytics die neun Unterpunkte mit richtigen Adressen. Die
+  Reiteransicht hinter dem Passwort ist noch nicht im Browser angesehen (Seite nach dem Neustart gesperrt, entsperrt nur Ingo).

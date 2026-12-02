@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-02 08:45: SoSafe Reiter als Unterpunkte im linken Menue, deployed 08:40 (`cd3066e2`)
+
+- SoSafe Analytics ist im Menue eine Gruppe: Uebersicht plus je Reiter ein Unterpunkt `/sosafe/{reiter}`, ohne Scrollen ueber die Grafiken.
+
 ## 2026-12-02 07:27: SoSafe Outbox deployed 07:25 (`b419b83c`), ZD05 deutsch (`beb6ba35`), Shopfloor-Mail echt, Infosatz-Job in T76 fertig
 
 - SoSafe: „In Outbox legen“, Reiter Outbox mit An/Cc/Bcc und Text, Auswahl, „Markierte versenden“.
