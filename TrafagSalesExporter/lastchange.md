@@ -1,5 +1,12 @@
 # Last Change
 
+## 2026-12-02 10:30: Finance Mapping fuer Andreas: Importe produktiv, TRES-Alias deployed 10:23 (`9cc0bd12`)
+
+- Teams Andreas 10:04 („ist etwas noch offen?“): Export 01.12. nachgemessen, Mapping war nie importiert (0 bestaetigt).
+- Importiert ueber `/finance-cockpit/mapping`: DE/UK 664, Belegbruecken TRDE 1, TRUK/TRUS 3, TRES 79 (nach dem Fix).
+- Fix: Import kannte `TRES` nicht (Sites `TRSE`), Alias in `MaterialMappingStore`, Suite 2'003/2'003, deployed nach Absprache mit der Parallelsitzung.
+- Mail an Andreas als `Downloads\Mail_Andreas_Finance_Stand_2026-12-02.eml` (PDF 24.11. im Anhang), Versand Ingo. FINANCE_SUPPLIER 15.
+
 ## 2026-12-02 10:20: SoSafe nach Kaderinformation deployed 10:15 (`c4b2d55b`); Infosatz-Job Toleranzen nach Fabio in T76
 
 - SoSafe: Teamleiter woechentlich mit Bereichsleiter in Kopie, P&C-Log (Adresse fehlt), fruehere Klicks nur im ersten Mail, P&C statt HR, Testversand aus der Outbox.
