@@ -158,6 +158,34 @@ public sealed class GraphMailClient
         }
     }
 
+    /// <summary>
+    /// Liest JSON lesend aus Graph (GET), z. B. eine SharePoint-Liste fuer das Shopfloor-Board (Fabio Punkt 7a, 2026-12-02). Nur
+    /// Erweiterung, der Mailversand bleibt unberuehrt. <paramref name="pfadOderUrl"/> ist ein Pfad unter /v1.0 oder eine ganze
+    /// Graph-Adresse (@odata.nextLink). 403 heisst hier: Sites.Selected oder das Leserecht auf der Site fehlt.
+    /// </summary>
+    public string Lesen(string pfadOderUrl)
+    {
+        var url = pfadOderUrl.StartsWith(GraphHost, StringComparison.OrdinalIgnoreCase)
+            ? pfadOderUrl
+            : $"{GraphHost}/v1.0/{pfadOderUrl.TrimStart('/')}";
+        for (var versuch = 1; ; versuch++)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", Token(erzwingen: versuch > 1));
+            using var resp = Schicke(req, "Graph");
+            var text = Lies(resp);
+            if (resp.IsSuccessStatusCode)
+                return text;
+            if (resp.StatusCode == HttpStatusCode.Unauthorized && versuch == 1)
+                continue;
+            string meldung = text;
+            try { meldung = JsonNode.Parse(text)?["error"]?["message"]?.GetValue<string>() ?? text; } catch (JsonException) { }
+            var hinweis = resp.StatusCode == HttpStatusCode.Forbidden ? " (Leserecht fehlt: Sites.Selected und Recht read auf der Site, ICT)" : string.Empty;
+            meldung = $"HTTP {(int)resp.StatusCode} {meldung}{hinweis}";
+            throw new GraphMailException("Graph", meldung.Length > 450 ? meldung[..450] : meldung);
+        }
+    }
+
     /// <summary>Graph-Fehlertext mit Hinweis; 403 ErrorAccessDenied heisst fast immer: Exchange-Freigabe fehlt oder ist noch nicht aktiv.</summary>
     public static string GraphFehler(int status, string antwort, string absender)
     {

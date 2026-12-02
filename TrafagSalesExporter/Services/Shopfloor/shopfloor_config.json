@@ -4918,6 +4918,21 @@
      "digits": 1
     },
     {
+     "key": "verrechnung_morgen",
+     "label": "Verrechnung bis morgen",
+     "type": "num",
+     "group": "Auftragseingang & Umsatz",
+     "unit": "CHF",
+     "src": "sap",
+     "sap": {
+      "tabelle": "ShopVerrSet (ZPOWERBI_EINKAUF_SRV): VTTK, VTTP, LIPS, VBAP",
+      "feld": "VBAP-NETWR ÷ KWMENG × LIPS-LFIMG, in CHF zum Tageskurs (Kurstyp M)",
+      "selektion": "Transporte disponiert (STTRG 1, STDIS X, noch nicht abgefertigt), Lieferpositionen mit FKSTA ungleich C, ohne Auftraggeber 24687 und 301497 (IC CZ); Stand beim SAP-Abruf",
+      "status": "definiert 02.12.2026 (Wunsch Fabio Punkt 8), Transport noch nicht in P76, Schalter aus",
+      "bemerkung": "Kein Ziel, keine Ampel. Kontrolle Fabio P76 02.12.2026 11:00: rund 374'000 CHF in 55 Lieferungen."
+     }
+    },
+    {
      "key": "ae_tx",
      "label": "AE Transmitter (TR5 + TX)",
      "type": "num",

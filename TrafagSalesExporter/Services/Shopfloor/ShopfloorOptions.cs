@@ -86,6 +86,21 @@ public sealed class ShopfloorOptions
     /// <summary>Nenner der Materialverfuegbarkeit je KW aus ShopMatBezugSet (2026-11-26). Erst nach T76K912954 in P76 (Abnahme KW 47 = 1'525).</summary>
     public bool SapNennerEnabled { get; set; }
 
+    /// <summary>
+    /// Verkauf „Verrechnung bis morgen“ aus ShopVerrSet schreiben (Fabio Punkt 8, 2026-12-02). Erst einschalten, wenn der Transport in
+    /// P76 ist und die Vorschau (GET sap/verrechnung) Fabios Kontrolle trifft (P76 02.12. 11:00 rund 374'000 CHF in 55 Lieferungen).
+    /// </summary>
+    public bool SapVerrechnungEnabled { get; set; }
+
+    /// <summary>Auftraggeber ohne Verrechnung bis morgen (Intercompany CZ), kommagetrennt. Fabio 02.12.: 24687 und 301497.</summary>
+    public string VerrechnungOhneKunden { get; set; } = "24687,301497";
+
+    public string[] VerrechnungOhneKundenListe()
+        => VerrechnungOhneKunden.Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    /// <summary>Unterhalt automatisch statt Handeingabe (Fabio Punkt 7, 2026-12-02), Standard aus; siehe <see cref="ShopfloorUnterhaltOptions"/>.</summary>
+    public ShopfloorUnterhaltOptions Unterhalt { get; set; } = new();
+
     /// <summary>Planauftraege mit diesen Beschaffungsarten nicht anzeigen (Entscheid Fabio E2 25.11.2026: nur Eigenfertigung = ohne F).</summary>
     public List<string> PaBeskzAusschluss { get; set; } = ["F"];
 

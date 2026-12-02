@@ -112,6 +112,9 @@ public static class ShopfloorEndpoints
         services.AddHostedService<ShopfloorMailSender>();   // 2026-11-26: versendet erst, wenn Shopfloor:Mail bereit ist (Standard aus)
         services.AddSingleton<ShopfloorSapSync>();
         services.AddHostedService(sp => sp.GetRequiredService<ShopfloorSapSync>());
+        // Unterhalt aus SharePoint und Operations1 (Fabio Punkt 7, 2026-12-02), beide Schalter Standard aus
+        services.AddSingleton<ShopfloorUnterhaltSync>();
+        services.AddHostedService(sp => sp.GetRequiredService<ShopfloorUnterhaltSync>());
         // Operations KPI Liefertreue (2026-10-14), Doku docs/OPERATIONS_KPI_2026-10-14.md
         services.AddSingleton<KpiLiefertreueSync>();
         services.AddHostedService(sp => sp.GetRequiredService<KpiLiefertreueSync>());
@@ -255,6 +258,36 @@ public static class ShopfloorEndpoints
         try
         {
             return J(c, await c.RequestServices.GetRequiredService<ShopfloorSapSync>().NennerVorschauAsync(day, c.RequestAborted));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return Results.Json(new { ok = false, meldung = ex.GetBaseException().Message }, statusCode: 502);
+        }
+    }
+
+    /// <summary>Verkauf „Verrechnung bis morgen“ (Fabio Punkt 8, 2026-12-02): GET = Vorschau mit Liste je Lieferung, POST = schreiben.</summary>
+    private static async Task<IResult> Verrechnung(HttpContext c, bool write)
+    {
+        try
+        {
+            return J(c, await c.RequestServices.GetRequiredService<ShopfloorSapSync>().VerrechnungAsync(write, c.RequestAborted));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return Results.Json(new { ok = false, meldung = ex.GetBaseException().Message }, statusCode: 502);
+        }
+    }
+
+    /// <summary>Unterhalt (Fabio Punkt 7, 2026-12-02): GET = Vorschau, POST = schreiben; quelle = stoerungen oder operations1.</summary>
+    private static async Task<IResult> Unterhalt(HttpContext c, string quelle, bool write)
+    {
+        try
+        {
+            var sync = c.RequestServices.GetRequiredService<ShopfloorUnterhaltSync>();
+            var result = quelle == "stoerungen"
+                ? await sync.StoerungenAsync(write, c.RequestAborted)
+                : await sync.Operations1Async(write, c.RequestAborted);
+            return J(c, result);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -497,6 +530,14 @@ public static class ShopfloorEndpoints
         g.MapGet("/sap/nenner", async Task<IResult> (HttpContext c) => await Nenner(c));
         g.MapGet("/sap/copa", async Task<IResult> (HttpContext c) => await CoPa(c, false));
         g.MapPost("/sap/copa", async Task<IResult> (HttpContext c) => await CoPa(c, true));
+        // Fabio 02.12.2026 Punkt 8 und 7: Verrechnung bis morgen (SAP), Stoerungen (SharePoint), offene Instandhaltungen (Operations1)
+        g.MapGet("/sap/verrechnung", async Task<IResult> (HttpContext c) => await Verrechnung(c, false));
+        g.MapPost("/sap/verrechnung", async Task<IResult> (HttpContext c) => await Verrechnung(c, true));
+        g.MapGet("/unterhalt/status", (HttpContext c) => J(c, c.RequestServices.GetRequiredService<ShopfloorUnterhaltSync>().LastResult.DeepClone()));
+        g.MapGet("/unterhalt/stoerungen", async Task<IResult> (HttpContext c) => await Unterhalt(c, "stoerungen", false));
+        g.MapPost("/unterhalt/stoerungen", async Task<IResult> (HttpContext c) => await Unterhalt(c, "stoerungen", true));
+        g.MapGet("/unterhalt/operations1", async Task<IResult> (HttpContext c) => await Unterhalt(c, "operations1", false));
+        g.MapPost("/unterhalt/operations1", async Task<IResult> (HttpContext c) => await Unterhalt(c, "operations1", true));
         g.MapPost("/sap/vorrat", async Task<IResult> (HttpContext c) => await Vorrat(c, true));
         g.MapGet("/sap/morgenwerte", (HttpContext c) => Morgenwerte(c, false));
         g.MapPost("/sap/morgenwerte", (HttpContext c) => Morgenwerte(c, true));

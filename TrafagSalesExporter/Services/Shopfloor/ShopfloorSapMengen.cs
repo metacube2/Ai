@@ -148,10 +148,11 @@ public static class ShopfloorSapMengen
 
     /// <summary>
     /// Push-Items aus den Werten; Felder mit einem manuell erfassten Wert (Wert da, aber ohne SAP-Quelle) bleiben aus.
-    /// <paramref name="existing"/> liefert je Modul den Tagessatz (data, meta) oder null.
+    /// <paramref name="existing"/> liefert je Modul den Tagessatz (data, meta) oder null. <paramref name="quelle"/> (seit 2026-12-02,
+    /// Fabio Punkt 7) ist die Quelle der automatischen Werte: ein Wert dieser Quelle wird ersetzt, jeder andere gilt als Handwert.
     /// </summary>
     public static (JsonArray Items, JsonArray Skipped) BuildItems(JsonObject computed, Func<string, JsonObject?> existing,
-        Func<string, string, bool>? sapOwned = null)
+        Func<string, string, bool>? sapOwned = null, string quelle = "SAP")
     {
         var day = (string)computed["day"]!;
         var items = new JsonArray();
@@ -165,7 +166,7 @@ public static class ShopfloorSapMengen
             foreach (var (key, value) in (JsonObject)node!)
             {
                 var hasValue = data?[key] is not null;
-                var fromSap = string.Equals((string?)meta?[key]?["src"], "SAP", StringComparison.OrdinalIgnoreCase);
+                var fromSap = string.Equals((string?)meta?[key]?["src"], quelle, StringComparison.OrdinalIgnoreCase);
                 // 2026-11-10 (Patch 07, Fabio): ein manuell ueberschriebenes SAP-Feld (src = sap in der Konfiguration) bekommt den
                 // SAP-Wert und das Kennzeichen zurueck; nur echte Handfelder bleiben unangetastet.
                 if (hasValue && !fromSap && !(sapOwned?.Invoke(module, key) ?? false))

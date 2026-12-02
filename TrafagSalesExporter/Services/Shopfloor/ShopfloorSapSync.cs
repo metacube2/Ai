@@ -253,6 +253,19 @@ public sealed class ShopfloorSapSync : BackgroundService
                     _logger.LogWarning(ex, "Shopfloor: Kundenauftragstermine aus SAP fehlgeschlagen.");
                 }
             }
+            // Verkauf „Verrechnung bis morgen“ (ShopVerrSet), Fabio Punkt 8, 2026-12-02: Stand beim Abruf, auf den Abfragetag.
+            if (options.SapVerrechnungEnabled)
+            {
+                try
+                {
+                    LastResult["verrechnung"] = await VerrechnungCoreAsync(client, baseUrl, from, true, ct);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+                {
+                    LastResult["verrechnung"] = new JsonObject { ["ok"] = false, ["meldung"] = ex.GetBaseException().Message };
+                    _logger.LogWarning(ex, "Shopfloor: Verrechnung bis morgen aus SAP fehlgeschlagen.");
+                }
+            }
             if (options.SapNennerEnabled)
             {
                 try
@@ -455,6 +468,35 @@ public sealed class ShopfloorSapSync : BackgroundService
         result["ergebnis"] = items.Count == 0 ? new JsonArray() : store.ApplyPush(new ShopfloorPush { Items = items }, "SAP");
         result["geschrieben"] = true;
         _logger.LogInformation("Shopfloor: Verkauf CO-PA aus SAP fuer {Day} geschrieben", dayIso);
+        return result;
+    }
+
+    /// <summary>Verkauf „Verrechnung bis morgen“ (Fabio Punkt 8). Endpunkte GET (Vorschau) / POST (schreiben) sap/verrechnung.</summary>
+    public async Task<JsonObject> VerrechnungAsync(bool write, CancellationToken ct)
+    {
+        var (client, baseUrl) = await CreateClientAsync(ct);
+        using (client)
+            return await VerrechnungCoreAsync(client, baseUrl, DateOnly.FromDateTime(DateTime.Today), write, ct);
+    }
+
+    private async Task<JsonObject> VerrechnungCoreAsync(HttpClient client, string baseUrl, DateOnly day, bool write, CancellationToken ct)
+    {
+        var rows = await ReadAsync(client, baseUrl, ShopfloorSapVerrechnung.Set, string.Empty, ct);
+        var result = ShopfloorSapVerrechnung.Compute(day, rows, _options.CurrentValue.VerrechnungOhneKundenListe());
+        result["ok"] = true;
+        result["geschrieben"] = false;
+        if (!write)
+            return result;
+        var store = _stores.Store;
+        var dayIso = (string)result["day"]!;
+        var (items, skipped) = ShopfloorSapMengen.BuildItems(result,
+            module => store.GetDaily(module, dayIso, dayIso)[module]?[dayIso] as JsonObject, store.Config.IsSapField);
+        result["uebersprungen_manuell"] = skipped;
+        result["ergebnis"] = items.Count == 0 ? new JsonArray() : store.ApplyPush(new ShopfloorPush { Items = items }, "SAP");
+        result["geschrieben"] = true;
+        // Liste je Lieferung nur in der Vorschau, nicht im Status
+        (result["detail"] as JsonObject)?.Remove("je_lieferung");
+        _logger.LogInformation("Shopfloor: Verrechnung bis morgen aus SAP fuer {Day} geschrieben", dayIso);
         return result;
     }
 
@@ -676,7 +718,8 @@ public sealed class ShopfloorSapSync : BackgroundService
         var rows = new List<JsonElement>();
         for (var page = 0; page < 10; page++)
         {
-            var url = $"{baseUrl.TrimEnd('/')}/{set}?$format=json&$top={pageSize}&$skip={page * pageSize}&$filter={Uri.EscapeDataString(filter)}"
+            var url = $"{baseUrl.TrimEnd('/')}/{set}?$format=json&$top={pageSize}&$skip={page * pageSize}"
+                      + (filter.Length > 0 ? $"&$filter={Uri.EscapeDataString(filter)}" : string.Empty)
                       + (deutsch ? "&sap-language=DE" : string.Empty);
             using var response = await client.GetAsync(url, ct);
             if (!response.IsSuccessStatusCode)
@@ -709,6 +752,7 @@ public sealed class ShopfloorSapSync : BackgroundService
             ShopfloorSapCoPa.Set => "T76K912866",
             Zd05Set or OrderSet => "T76K912718",
             ShopfloorSapKdTermin.Set or ShopfloorSapKdTermin.NennerSet => ShopfloorSapKdTermin.Transport,
+            ShopfloorSapVerrechnung.Set => ShopfloorSapVerrechnung.Transport,
             _ => null
         };
         return transport is null
