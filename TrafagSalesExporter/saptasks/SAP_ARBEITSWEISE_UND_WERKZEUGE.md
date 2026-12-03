@@ -1,6 +1,6 @@
 # SAP: Arbeitsweise und Werkzeuge
 
-Stand: 2026-11-19 (Fabios Paket `sap-werkzeug.zip` verglichen: vier korrigierte GUI-Skripte und drei P76-Exporthilfen uebernommen, Abschnitt 6 und 7; Token-Regel in Abschnitt 6 „Auswerten“); davor 2026-11-12 (Doku-Pruefung: ueberholte Stellen im Grundtext markiert, vor allem Passworteingabe, Sitzungsindex 0, Reihenfolge der Gateway-Caches, Quelltext lesen; neuer Unterabschnitt „Gateway-Caches“ in Abschnitt 3, nur aus vorhandenen Quellen zusammengetragen. Der Grundtext stammt vom 2026-09-03 und ist nicht durchgehend nachgezogen; wo er einem juengeren datierten Nachtrag, `docs/rag/LEARNINGS.md` oder `.claude/agents/sap-t76.md` widerspricht, steht das an der Stelle als Vermerk); davor 2026-09-03, Abschnitt 7 ergaenzt 2026-11-11 („Erst Plan, dann genau den Plan ausfuehren“), Nachträge bis 2026-11-06 am Ende (zuletzt SE09: Auftraege verschmelzen, Objekte von Hand aufnehmen, `SapGuiT76Hilfe.vbs`), Abschnitt 3 berichtigt 2026-11-02 (Aktivieren trotz Syntaxfehler), dazu eingeschobene Nachträge bis 2026-10-16 in den Abschnitten 0, 3 und 6
+Stand: 2026-12-03 14:08 (zitierte P76-Fassung nie schreiben als ueberholt markiert, Entscheid Freigabe je Schritt); davor 2026-11-19 (Fabios Paket `sap-werkzeug.zip` verglichen: vier korrigierte GUI-Skripte und drei P76-Exporthilfen uebernommen, Abschnitt 6 und 7; Token-Regel in Abschnitt 6 „Auswerten“); davor 2026-11-12 (Doku-Pruefung: ueberholte Stellen im Grundtext markiert, vor allem Passworteingabe, Sitzungsindex 0, Reihenfolge der Gateway-Caches, Quelltext lesen; neuer Unterabschnitt „Gateway-Caches“ in Abschnitt 3, nur aus vorhandenen Quellen zusammengetragen. Der Grundtext stammt vom 2026-09-03 und ist nicht durchgehend nachgezogen; wo er einem juengeren datierten Nachtrag, `docs/rag/LEARNINGS.md` oder `.claude/agents/sap-t76.md` widerspricht, steht das an der Stelle als Vermerk); davor 2026-09-03, Abschnitt 7 ergaenzt 2026-11-11 („Erst Plan, dann genau den Plan ausfuehren“), Nachträge bis 2026-11-06 am Ende (zuletzt SE09: Auftraege verschmelzen, Objekte von Hand aufnehmen, `SapGuiT76Hilfe.vbs`), Abschnitt 3 berichtigt 2026-11-02 (Aktivieren trotz Syntaxfehler), dazu eingeschobene Nachträge bis 2026-10-16 in den Abschnitten 0, 3 und 6
 
 Diese Datei beantwortet eine einzige Frage: **Wie kommt eine neue Sitzung schnell zu
 belastbaren SAP-Ergebnissen, ohne dieselben Sackgassen noch einmal zu durchlaufen?**
@@ -644,7 +644,7 @@ Messung, keine neue Regel.)*
 
 Geltende Regel, woertlich aus `.claude/agents/sap-t76.md`: „Gateway-Aenderungen: MPC nur ueber `MPC_EXT->DEFINE`, danach in
 T76 zuerst `/IWBEP`, dann `/IWFND` Cache leeren, dann `$metadata` und das Set pruefen.“ Fuer P76 steht dort: „nie schreiben,
-nie Caches leeren, nie Transporte freigeben oder importieren — das macht Ingo.“
+nie Caches leeren, nie Transporte freigeben oder importieren — das macht Ingo.“ *(Ueberholt 2026-12-03: Entscheid Ingo „Freigabe je Schritt“; P76 nur mit ausdruecklicher Freigabe fuer den einzelnen Schritt, Lesen wie Schreiben, Transporte nur Ingo. Gueltige Fassung in `.claude/agents/sap-t76.md` Abschnitt Grenzen.)*
 
 Die beiden Faelle dahinter, woertlich aus `docs/rag/LEARNINGS.md`:
 

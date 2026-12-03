@@ -1,6 +1,6 @@
 # RAG-Einstieg: Ladereihenfolge und Abschlussregel
 
-Stand: 2026-11-26 (Qdrant-Absatz: Autostart bei Anmeldung; davor Qdrant-Absatz: Suchseite im Browser `Tools/Qdrant/Start-Suche.ps1`); davor 2026-11-12 (Doku-Pruefung: Kopfstand nachgefuehrt, Schritt 1a Koordinationsdatei in die Ladereihenfolge aufgenommen); davor 2026-11-10 (Abschlussregel Punkt 6: Reindex mit `-WennVeraltet`, `1161767`); davor 2026-10-29 (Abschlussregel um LEARNINGS und Kurzauskunft ergaenzt wie `CLAUDE.md` 3 und 3a); davor 2026-10-22 (Archiv `docs/archiv/`, Umfang von `lastchange.md`; davor 2026-10-01 Verweis auf `LEARNINGS.md`)
+Stand: 2026-12-03 14:08 (Absatz Skills und Werkzeug Tools/Ablauf); davor 2026-11-26 (Qdrant-Absatz: Autostart bei Anmeldung; davor Qdrant-Absatz: Suchseite im Browser `Tools/Qdrant/Start-Suche.ps1`); davor 2026-11-12 (Doku-Pruefung: Kopfstand nachgefuehrt, Schritt 1a Koordinationsdatei in die Ladereihenfolge aufgenommen); davor 2026-11-10 (Abschlussregel Punkt 6: Reindex mit `-WennVeraltet`, `1161767`); davor 2026-10-29 (Abschlussregel um LEARNINGS und Kurzauskunft ergaenzt wie `CLAUDE.md` 3 und 3a); davor 2026-10-22 (Archiv `docs/archiv/`, Umfang von `lastchange.md`; davor 2026-10-01 Verweis auf `LEARNINGS.md`)
 
 ## Ladereihenfolge fuer eine neue Sitzung
 
@@ -40,6 +40,16 @@ lesen. Antwortet sie nicht, laeuft Qdrant nicht (`Tools/Qdrant/Start-Suche.ps1`;
 geplante Aufgabe es bei der Anmeldung, README 3).
 Im Browser sucht man dieselbe Sammlung seit 2026-11-26 ueber `Tools/Qdrant/Start-Suche.ps1`
 (Adresse <http://127.0.0.1:6340/>, Beschreibung in `Tools/Qdrant/README.md` Abschnitt 8).
+
+## Skills und Werkzeug `Tools/Ablauf` (seit 2026-12-03)
+
+Wiederkehrende Ablaeufe stehen als Skills unter `.claude/skills/` und werden bei Bedarf geladen (Liste im Skill-Verzeichnis der
+Sitzung): `koordination`, `aufgabe-abschliessen`, `wochen-todo`, `arbeitszweig-worktree`, `ui-aenderung`, `paket-pruefen`,
+`sap-gui-sitzung`, `sap-lesen`, `sap-transportauftrag`, `gateway-set-aendern`, `sap-plan-zwei-phasen`. Dazu private Skills des
+Benutzers (Deploy, Produktivpruefung, P76, Transport nach P76, Berechtigungsfall, Mailentwurf, Ampel), die nicht im Repository liegen.
+**Skills beschreiben das Wie; die Pflichten und Grenzen in `CLAUDE.md`, `router.md` und den Agentendefinitionen gelten unveraendert.**
+Uhrzeiten in Koordination, Kopfstand, `lastchange.md` und Wochen_Todo setzt `dotnet run --project Tools/Ablauf -- …` aus der Uhr
+(`Tools/Ablauf/README.md`); nie von Hand tippen. Herkunft: Katalog vom 03.12.2026, Wochen_Todo 183.
 
 ## Abschlussregel: committen und Doku nachfuehren
 

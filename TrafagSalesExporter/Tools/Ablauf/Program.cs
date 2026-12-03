@@ -32,7 +32,7 @@ public static class Program
                 case "koord":
                     return Koord(a, jetzt);
                 case "stand":
-                    Console.WriteLine(Stand(a.Datei(), a.Muss("text"), jetzt, a.Flag("titel")));
+                    Console.WriteLine(Stand(a.Datei(), a.Muss("text"), jetzt, a.Flag("im-titel")));
                     return 0;
                 case "lastchange":
                     Console.WriteLine(LastChange(a.Pfad("lastchange.md"), a.Muss("titel"), a.Alle("punkt"), jetzt));
@@ -60,7 +60,7 @@ public static class Program
           koord reservieren --agent "<Sitzungsname>" --bereich "<Auftrag>" --dateien "<Dateien>"
           koord schliessen  --treffer "<Teil des Sitzungsnamens>" --ergebnis "<Ergebnis, Tests, Deploy, Doku>"
           koord aufraeumen  [--tage 7] [--probe]
-          stand      --datei <md> --text "<was>" [--titel]     (Zeile "Stand: …" bzw. mit --titel "nachgefuehrt bis …")
+          stand      --datei <md> --text "<was>" [--im-titel]  (Zeile "Stand: …" bzw. mit --im-titel "nachgefuehrt bis …")
           lastchange --titel "<Titel>" --punkt "<Zeile>" [--punkt …]
           todo setze --nr <Nr> --schritt "<Text>" [--status "<Status>"] [--erledigt]
           selbsttest
@@ -302,7 +302,7 @@ public static class Program
         else
         {
             var i = d.Zeilen.FindIndex(x => x.StartsWith("Stand: ", StringComparison.Ordinal));
-            if (i < 0) throw new AblaufFehler("Zeile „Stand: “ nicht gefunden (bei Titelstand --titel angeben).");
+            if (i < 0) throw new AblaufFehler("Zeile „Stand: “ nicht gefunden (bei Titelstand --im-titel angeben).");
             d.Zeilen[i] = "Stand: " + neu + d.Zeilen[i]["Stand: ".Length..];
         }
         d.Schreibe();
@@ -477,7 +477,7 @@ public sealed class Args
 {
     private readonly Dictionary<string, List<string>> _opt = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _flags = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly HashSet<string> Schalter = new(StringComparer.OrdinalIgnoreCase) { "probe", "titel", "erledigt" };
+    private static readonly HashSet<string> Schalter = new(StringComparer.OrdinalIgnoreCase) { "probe", "im-titel", "erledigt" };
     public string Befehl { get; }
     public string Unter { get; } = "";
 

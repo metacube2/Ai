@@ -19,7 +19,7 @@ dotnet run --project Tools/Ablauf -- <befehl> …
 | `koord reservieren --agent "…" --bereich "…" --dateien "…"` | neue Zeile oben, Status „in Arbeit seit TT.MM. HH:mm“ |
 | `koord schliessen --treffer "<Teil des Sitzungsnamens>" --ergebnis "…"` | setzt den Status der einen passenden offenen Zeile auf „abgeschlossen TT.MM. HH:mm, Reservierung frei.“ |
 | `koord aufraeumen [--tage 7] [--probe]` | verschiebt abgeschlossene Zeilen und alte Kurzindex-Zeilen unveraendert in die Historie; juengere bekommen eine Kurzindex-Zeile; prueft, dass keine Zeile verloren geht |
-| `stand --datei <md> --text "…" [--titel]` | setzt „Stand: JJJJ-MM-TT HH:mm (…); davor …“ voran; mit `--titel` in der Titelzeile hinter „nachgefuehrt bis “ |
+| `stand --datei <md> --text "…" [--im-titel]` | setzt „Stand: JJJJ-MM-TT HH:mm (…); davor …“ voran; mit `--im-titel` in der Titelzeile hinter „nachgefuehrt bis “ |
 | `lastchange --titel "…" --punkt "…"` | neuer Abschnitt oben in `lastchange.md` |
 | `todo setze --nr <Nr> --schritt "…" [--status "…"] [--erledigt]` | stellt „Stand TT.MM. HH:mm: …“ vor den naechsten Schritt, prueft die Feldzahl; danach `wochen_todo_xlsx.py` laufen lassen |
 | `selbsttest` | prueft alle Befehle an Wegwerfdateien |

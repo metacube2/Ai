@@ -1,5 +1,10 @@
 # Last Change
 
+## 2026-12-03 14:09: Skills aus den md-Dateien: 18 Skills, Werkzeug Tools/Ablauf, Koordinationsdatei aufgeraeumt
+
+- Elf Skills unter .claude/skills, sieben private; Uhrzeiten setzt Tools/Ablauf; Koordination 175 KB -> 36 KB; P76-Regel Freigabe je Schritt.
+- Noch nicht gekuerzt: CLAUDE.md, router.md, init.md (erst nach Erprobung in neuer Sitzung, Wochen_Todo 183).
+
 ## 2026-12-03 08:48: Infosatz-Job: 168 Altfaelle in P76 als Rueckstand eingetragen (Freigabe Ingo)
 
 - Gegenprobe: alle 168 schon R, unbekannt 0.

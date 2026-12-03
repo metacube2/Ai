@@ -48,7 +48,7 @@ Commit (`CLAUDE.md` 3 Punkt 6).
 dotnet run --project Tools/Ablauf -- stand --datei <pfad.md> --text "<was sich geändert hat>"
 ```
 
-Mit `--titel` für Dateien, deren Titelzeile „nachgefuehrt bis …“ trägt. Danach Titel, Abschnitt 1 und frühere Abschnitte
+Mit `--im-titel` für Dateien, deren Titelzeile „nachgefuehrt bis …“ trägt. Danach Titel, Abschnitt 1 und frühere Abschnitte
 derselben Datei auf Widersprüche lesen: Überholtes als überholt markieren, die datierte Historie nicht umschreiben. Erledigtes
 bekommt am betroffenen Absatz den Vermerk `*Erledigt JJJJ-MM-TT HH:MM:*` (`router.md` Regel 10), unveränderte Absätze keinen.
 
