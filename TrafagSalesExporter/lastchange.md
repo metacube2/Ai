@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-03 08:47: Infosatz-Job: Testlauf Rueckstand in P76 (168 Materialien, alle neu R, nichts geschrieben)
+
+- Echter Lauf wartet auf Freigabe Ingo.
+
 ## 2026-12-03 08:24: Shopfloor Rueckstandslisten/TVAV/Angebote aus SAP eingeschaltet, deployed 08:21 (`48510441`)
 
 - Schalter KdTermin und Nenner ein (Nenner KW 47 = 1'525 wie Fabio); Verrechnung und Unterhalt bleiben aus.
