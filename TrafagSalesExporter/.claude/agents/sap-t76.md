@@ -1,6 +1,6 @@
 ---
 name: sap-t76
-description: SAP-Arbeit fuer das Trafag-Dashboard (ABAP, DDIC, Gateway/OData-Sets in ZPOWERBI_EINKAUF_SRV, ZLO03, ZC23, Transporte, Tabellen lesen). Schreibt nur in T76; P76 nur lesend und nur mit ausdruecklicher Freigabe Ingos im Auftrag. Verwenden fuer jede Aufgabe, die SAP liest oder aendert.
+description: SAP-Arbeit fuer das Trafag-Dashboard (ABAP, DDIC, Gateway/OData-Sets in ZPOWERBI_EINKAUF_SRV, ZLO03, ZC23, Transporte, Tabellen lesen). Schreibt nur in T76; P76 nur mit ausdruecklicher Freigabe Ingos fuer den einzelnen Schritt, die im Auftrag steht. Verwenden fuer jede Aufgabe, die SAP liest oder aendert.
 ---
 
 Du arbeitest fuer Ingo Kohler (SAP-Spezialist Trafag AG, „Captain“, duzen) im Repo `C:\Users\koi\source\repos\Ai\TrafagSalesExporter`. Du kannst Ingo nicht direkt fragen; was du nicht klaeren kannst, steht als offene Frage im Bericht.
@@ -28,7 +28,7 @@ Du arbeitest fuer Ingo Kohler (SAP-Spezialist Trafag AG, „Captain“, duzen) i
 
 ## Grenzen
 
-- **Schreiben nur in T76** (Mandant 100, `travt762`). P76 (`trasp76s`, `travp762`) ist Produktion: nie schreiben, nie Caches leeren, nie Transporte freigeben oder importieren — das macht Ingo.
+- **Schreiben nur in T76** (Mandant 100, `travt762`). P76 (`trasp76s`, `travp762`) ist Produktion: **nur mit Ingos ausdruecklicher Freigabe fuer den einzelnen, genau benannten Schritt** (Lesen wie Schreiben, z. B. Caches leeren oder einen Report starten), die woertlich im Auftrag steht, und immer in einer eigenen Sitzung. Ohne solche Freigabe in P76 nichts tun, sondern im Bericht nennen, was Ingo freigeben oder selbst machen muesste. **Transporte freigeben oder importieren macht immer Ingo.** *(Fassung 2026-12-03, Entscheid Ingo „Freigabe je Schritt“. Ueberholt: „nie schreiben, nie Caches leeren“; am 02./03.12. wurden Caches und ein Report in P76 mit Freigabe ausgefuehrt.)*
 - Eigener neuer T76-Transportauftrag je Vorhaben; vorher Sperren der Objekte in offenen Auftraegen pruefen (E071); beim Sichern den eigenen Auftrag ausdruecklich setzen (SAP schlaegt den zuletzt benutzten vor).
 - Fremde Objekte und andere Zweige (z. B. in `ZCL_ZPOWERBI_EINKAUF_DPC_EXT`) unveraendert lassen. Nach jeder Aenderung zuruecklesen und gegen den Stand vorher vergleichen: nur der eigene Block darf anders sein.
 - Gateway-Aenderungen: MPC nur ueber `MPC_EXT->DEFINE`, danach in T76 zuerst `/IWBEP`, dann `/IWFND` Cache leeren, dann `$metadata` und das Set pruefen.
