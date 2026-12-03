@@ -162,7 +162,7 @@ public static class ShopfloorRueckstandSnap
                     });
             }
         }
-        foreach (var e in ShopfloorDb.Query(con, "SELECT linie, count(*) AS n FROM rs_snap_ereignis WHERE art='spaeter' GROUP BY linie"))
+        foreach (var e in ShopfloorDb.Query(con, $"SELECT {LinieSql} AS linie, count(*) AS n {EreignisFrom} WHERE e.art='spaeter' GROUP BY 1"))
         {
             var l = e.Str("linie") ?? string.Empty;
             var g = Gezaehlt(l) ? Gruppe(l) : "andere/ohne Linie";
@@ -186,7 +186,7 @@ public static class ShopfloorRueckstandSnap
     public static JsonArray Ereignisse(SqliteConnection con, bool alle = false, int max = 1000)
     {
         var arr = new JsonArray();
-        foreach (var r in ShopfloorDb.Query(con, "SELECT * FROM rs_snap_ereignis ORDER BY id DESC LIMIT ?", alle ? max : max * 4))
+        foreach (var r in ShopfloorDb.Query(con, $"SELECT e.*, {LinieSql} AS linie {EreignisFrom} ORDER BY e.id DESC"))
         {
             var l = r.Str("linie") ?? string.Empty;
             if (!alle && !Linien.Contains(l)) continue;
@@ -202,6 +202,11 @@ public static class ShopfloorRueckstandSnap
         }
         return arr;
     }
+
+    // Linie eines Ereignisses beim Auswerten aus der Position (sie kann spaeter bekannt werden, sobald SAP den Disponenten liefert),
+    // sonst die beim Ereignis gespeicherte.
+    private const string LinieSql = "COALESCE(NULLIF(s.linie,''), e.linie, '')";
+    private const string EreignisFrom = "FROM rs_snap_ereignis e LEFT JOIN rs_snap s ON s.vbeln = e.vbeln AND s.posnr = e.posnr";
 
     private static string? Leer(string s) => s.Length == 0 ? null : s;
 

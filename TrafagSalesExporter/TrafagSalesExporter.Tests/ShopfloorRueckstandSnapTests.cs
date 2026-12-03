@@ -121,6 +121,22 @@ public class ShopfloorRueckstandSnapTests
     }
 
     [Fact]
+    public void Ereignis_Ohne_Linie_Zaehlt_Unter_Der_Linie_Sobald_SAP_Den_Disponenten_Liefert()
+    {
+        using var env = new ShopfloorTestEnv();
+        Lauf(env, Pos(("900005", "10", "12345", "20261214", 1, "")), Tag1);
+        Lauf(env, Pos(("900005", "10", "12345", "20261216", 1, "")), Tag1);          // Ereignis, Linie noch unbekannt
+        using (var con = env.Db.Open())
+            Assert.Empty(ShopfloorRueckstandSnap.Ereignisse(con));
+        Lauf(env, Pos(("900005", "10", "12345", "20261216", 1, "EK3")), Tag2);       // SAP liefert Dispo, kein neues Ereignis
+
+        using var con2 = env.Db.Open();
+        var e = ShopfloorRueckstandSnap.Ereignisse(con2).Single()!;
+        Assert.Equal("TR5", (string)e["linie"]!);
+        Assert.Equal(1, (int)ShopfloorRueckstandSnap.Auswertung(con2)["linien"]!["TR5"]!["ereignisse_spaeter"]!);
+    }
+
+    [Fact]
     public void Fehlende_Position_Ist_Weg_Ausser_SAP_Liefert_Viel_Weniger_Als_Bisher()
     {
         using var env = new ShopfloorTestEnv();
