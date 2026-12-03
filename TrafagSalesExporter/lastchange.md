@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-03 08:48: Infosatz-Job: 168 Altfaelle in P76 als Rueckstand eingetragen (Freigabe Ingo)
+
+- Gegenprobe: alle 168 schon R, unbekannt 0.
+
 ## 2026-12-03 08:47: Infosatz-Job: Testlauf Rueckstand in P76 (168 Materialien, alle neu R, nichts geschrieben)
 
 - Echter Lauf wartet auf Freigabe Ingo.
