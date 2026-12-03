@@ -236,7 +236,9 @@ function navLabel(it) {
   return (m ? m[1] + " " : "") + S.mods[it.module].short;
 }
 function buildNav() {
-  const a = S.cfg.agenda;
+  // Freitags stehen die Freitagsseiten (Gäste) auch in der Navigation oben (Fabio 03.12.2026), sonst Reihenfolge der Agenda.
+  const fri = new Date().getDay() === 5;
+  const a = fri ? [...S.cfg.agenda.filter(it => it.friday), ...S.cfg.agenda.filter(it => !it.friday)] : S.cfg.agenda;
   let h = a.map(it => `<a href="#/m/${it.module}" data-m="${it.module}" class="${it.sub ? "sub" : ""}">
       <span class="dot ${it.must ? "must" : ""}"></span><span>${esc(navLabel(it))}${it.friday ? ' <span class="muted">(Fr)</span>' : ""}</span><span class="cnt" data-cnt="${it.module}"></span></a>`).join("");
   $("#nav").innerHTML = `<a href="#/" data-m="home"><span class="dot must"></span><span><b>Shop-Floor heute</b></span></a><a href="#/lz" data-m="lz"><span class="dot"></span><span>Lieferzeiten</span></a><a href="#/aenderungen" data-m="aenderungen"><span class="dot"></span><span>Änderungen</span></a><div class="sep">Ablauf</div>` + h;
@@ -463,7 +465,8 @@ async function viewHome(silent) {
 function agendaItems(isFri, all) {
   const its = S.cfg.agenda.map((it, i) => ({ ...it, i })).filter(it => all || (!(it.friday && !isFri) && it.ablauf !== false));
   const first = ((S.cfg.meeting_modus || {}).zuerst || []);
-  const rank = it => { const p = first.indexOf(it.module); return p < 0 ? first.length : p; };
+  // Fabio 03.12.2026: am Freitag kommen die Freitagsseiten (Gäste) als erste, vor den Pendenzen.
+  const rank = it => { if (isFri && it.friday) return -1; const p = first.indexOf(it.module); return p < 0 ? first.length : p; };
   return its.sort((a, b) => rank(a) - rank(b) || a.i - b.i);
 }
 function meetingItems() {
@@ -1108,7 +1111,7 @@ function aeReload() { return viewAenderungen("keep"); }
 /* ---------------------------------------------------------------- Freitag: Gäste (Fabio 27.11.2026 Punkt 17)
    Je Gast (lists.gaeste: GFS, CZ, IT, Masterdata) eine feste Zeile mit Info, Datum und Eintrag durch. Wer das Meeting führt,
    trägt während des Meetings ein; die Info wird jeden Freitag überschrieben, der Änderungsverlauf behält die alten Werte.
-   Daraus direkt eine Pendenz (Abteilung = Gast). Im Ablauf nur freitags, am Schluss nach dem Verkauf (Agenda friday: true). */
+   Daraus direkt eine Pendenz (Abteilung = Gast). Im Ablauf nur freitags (Agenda friday: true), seit 03.12.2026 als erste Seite vor den Pendenzen (vorher am Schluss nach dem Verkauf). */
 async function viewGaeste(m) {
   const recs = await loadRecords(m.key);
   const gaeste = (S.cfg.lists && S.cfg.lists.gaeste) || [];

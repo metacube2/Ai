@@ -539,6 +539,20 @@ public sealed class ShopfloorSapSync : BackgroundService
         if (items.Count > 0)
             result["ergebnis"] = store.ApplyPush(new ShopfloorPush { Items = new JsonArray(items.Select(i => (JsonNode?)i).ToArray()) }, "SAP");
         _logger.LogInformation("Shopfloor: Kundenauftragstermine {Treffer}/{Geprueft} gefunden, {Geaendert} Eintraege geaendert", treffer, geprueft, items.Count);
+        // Rueckstands-Schnappschuss (Fabio 03.12.2026): nur zaehlen, eigener Fehlerzweig, damit der Abgleich oben nicht leidet
+        if (o.SapRueckstandSnapEnabled)
+        {
+            try
+            {
+                result["schnappschuss"] = store.Db.Write(con => ShopfloorRueckstandSnap.Erfassen(con, positionen,
+                    ShopfloorRueckstandSnap.DispoAusVorrat(con), DateOnly.FromDateTime(DateTime.Today), ShopfloorDb.Now()));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+            {
+                result["schnappschuss"] = new JsonObject { ["ok"] = false, ["meldung"] = ex.GetBaseException().Message };
+                _logger.LogWarning(ex, "Shopfloor: Rueckstands-Schnappschuss fehlgeschlagen.");
+            }
+        }
         return result;
     }
 

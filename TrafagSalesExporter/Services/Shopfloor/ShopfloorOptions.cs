@@ -87,6 +87,12 @@ public sealed class ShopfloorOptions
     public bool SapNennerEnabled { get; set; }
 
     /// <summary>
+    /// Rueckstands-Schnappschuss (Entscheide Fabio 03.12.2026): im Lauf der Kundenauftragstermine je offener Position den ersten bestaetigten
+    /// Termin merken und Verschiebungen zaehlen. Wirkt nur mit <see cref="SapKdTerminEnabled"/>; legt nichts an, loest keine Mail aus.
+    /// </summary>
+    public bool SapRueckstandSnapEnabled { get; set; }
+
+    /// <summary>
     /// Verkauf „Verrechnung bis morgen“ aus ShopVerrSet schreiben (Fabio Punkt 8, 2026-12-02). Erst einschalten, wenn der Transport in
     /// P76 ist und die Vorschau (GET sap/verrechnung) Fabios Kontrolle trifft (P76 02.12. 11:00 rund 374'000 CHF in 55 Lieferungen).
     /// </summary>

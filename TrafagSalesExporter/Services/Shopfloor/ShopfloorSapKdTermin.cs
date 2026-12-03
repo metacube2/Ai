@@ -33,6 +33,9 @@ public static class ShopfloorSapKdTermin
 
         /// <summary>Kundenname KNA1-NAME1 des Auftraggebers (Eigenschaft Name1, Sammelmail Fabio 02.12. B2; leer, solange das Set sie nicht liefert).</summary>
         public string Kunde { get; init; } = string.Empty;
+
+        /// <summary>Disponent MARC-DISPO des Materials im Werk (Eigenschaft Dispo, Rueckstands-Schnappschuss 03.12.; leer, solange das Set sie nicht liefert).</summary>
+        public string Dispo { get; init; } = string.Empty;
     }
 
     /// <summary>Kundenauftrag ohne fuehrende Nullen; leer bleibt leer.</summary>
@@ -73,7 +76,7 @@ public static class ShopfloorSapKdTermin
             if (typ == "KD")
                 kd[key] = new Position(key.Item1, key.Item2, Text(x, "Werks"), Material(Text(x, "Matnr")), Text(x, "Zztyp"), Int(x, "Kwmeng"),
                     Iso(Text(x, "Wunsch")), Iso(Text(x, "Bereit")), Iso(Text(x, "Liefer")), Int(x, "Bmeng"), Int(x, "BmengLetzte"),
-                    Text(x, "Sobkz"), [], []) { Kunde = Text(x, "Name1") };
+                    Text(x, "Sobkz"), [], []) { Kunde = Text(x, "Name1"), Dispo = Text(x, "Dispo") };
             else if (typ is "FA" or "PA")
                 auf.Add((key.Item1, key.Item2,
                     new Auftrag(typ, Text(x, "Aufnr").TrimStart('0'), Int(x, "Menge"), Iso(Text(x, "Ende")), Iso(Text(x, "Verfueg")), Text(x, "Beskz")),

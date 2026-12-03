@@ -146,6 +146,7 @@ public static class ShopfloorZd05
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var neu = 0;
+        var neuErstmals = 0;
         foreach (var node in rows)
         {
             if (node is not JsonObject r) continue;
@@ -166,10 +167,15 @@ public static class ShopfloorZd05
                 else if (src is not null && Present(SfJson.Get(src, k)))
                     d[k] = SfJson.Clone(SfJson.Get(src, k));
             }
-            if (!prev.ContainsKey(m))
+            // „neu“: Material fehlte am Vortag, oder war am Vortag neu und ist noch nicht bewertet, also kein Handfeld
+            // (Bemerkung, Liefertermin, Code) gefuellt (Fabio/Ingo 03.12.2026: ein zweiter Import am Nachmittag nahm das Kennzeichen weg).
+            var erstmals = !prev.ContainsKey(m);
+            var nochNeu = !erstmals && SfJson.Truthy(SfJson.Get(prev[m], "neu")) && !Manual.Any(k => Present(SfJson.Get(d, k)));
+            if (erstmals || nochNeu)
             {
                 d["neu"] = true;
                 neu++;
+                if (erstmals) neuErstmals++;
             }
             ShopfloorDb.Exec(con, "INSERT INTO zd05_rows(day,material,data,updated_at,updated_by) VALUES(?,?,?,?,?)",
                 day, m, SfJson.Dump(d), ts, user);
@@ -186,7 +192,7 @@ public static class ShopfloorZd05
             RefreshKpi(con, day);
         return new JsonObject
         {
-            ["day"] = day, ["positionen"] = seen.Count, ["neu"] = neu, ["erledigt"] = resolved, ["vortag"] = prevDay
+            ["day"] = day, ["positionen"] = seen.Count, ["neu"] = neu, ["neu_erstmals"] = neuErstmals, ["erledigt"] = resolved, ["vortag"] = prevDay
         };
     }
 

@@ -81,6 +81,12 @@ public sealed class ShopfloorDb
         CREATE TABLE IF NOT EXISTS vorrat_auftraege (day TEXT PRIMARY KEY, data TEXT, created_at TEXT, source TEXT);
         CREATE TABLE IF NOT EXISTS kpi_exclusion (id INTEGER PRIMARY KEY AUTOINCREMENT, typ TEXT, schluessel TEXT, bezeichnung TEXT, grund TEXT,
             updated_at TEXT, updated_by TEXT);
+        CREATE TABLE IF NOT EXISTS rs_snap (vbeln TEXT, posnr TEXT, matnr TEXT, dispo TEXT, linie TEXT, erst_liefer TEXT, erst_bmeng INTEGER,
+            erst_tag TEXT, akt_liefer TEXT, akt_bmeng INTEGER, erfasst_ts TEXT, zuletzt_ts TEXT, offen INTEGER, weg_ts TEXT,
+            PRIMARY KEY(vbeln, posnr));
+        CREATE TABLE IF NOT EXISTS rs_snap_ereignis (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, tag TEXT, vbeln TEXT, posnr TEXT,
+            matnr TEXT, linie TEXT, art TEXT, alt_liefer TEXT, neu_liefer TEXT, diff_tage INTEGER, diff_erst_tage INTEGER,
+            alt_bmeng INTEGER, neu_bmeng INTEGER);
         """;
 
     /// <summary>Legt die Datei aus dem mitgelieferten Startstand an, falls sie fehlt, und das Schema.</summary>

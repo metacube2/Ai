@@ -528,6 +528,17 @@ public static class ShopfloorEndpoints
         g.MapGet("/sap/kdtermin", async Task<IResult> (HttpContext c) => J(c, await c.RequestServices.GetRequiredService<ShopfloorSapSync>()
             .KdTerminNachschlagenAsync(c.Request.Query["module"], c.Request.Query["vbeln"], c.Request.Query["posnr"], c.Request.Query["id"], c.RequestAborted)));
         g.MapGet("/sap/nenner", async Task<IResult> (HttpContext c) => await Nenner(c));
+        // Rueckstands-Schnappschuss (Entscheide Fabio 03.12.2026): nur Zaehlung, ?alle=1 auch andere Linien
+        g.MapGet("/sap/rueckstand-snap", (HttpContext c) =>
+        {
+            using var con = Store(c).Db.Open();
+            return J(c, ShopfloorRueckstandSnap.Auswertung(con, c.Request.Query["alle"] == "1"));
+        });
+        g.MapGet("/sap/rueckstand-snap/ereignisse", (HttpContext c) =>
+        {
+            using var con = Store(c).Db.Open();
+            return J(c, ShopfloorRueckstandSnap.Ereignisse(con, c.Request.Query["alle"] == "1"));
+        });
         g.MapGet("/sap/copa", async Task<IResult> (HttpContext c) => await CoPa(c, false));
         g.MapPost("/sap/copa", async Task<IResult> (HttpContext c) => await CoPa(c, true));
         // Fabio 02.12.2026 Punkt 8 und 7: Verrechnung bis morgen (SAP), Stoerungen (SharePoint), offene Instandhaltungen (Operations1)
