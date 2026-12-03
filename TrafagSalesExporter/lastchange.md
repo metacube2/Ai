@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-03 08:24: Shopfloor Rueckstandslisten/TVAV/Angebote aus SAP eingeschaltet, deployed 08:21 (`48510441`)
+
+- Schalter KdTermin und Nenner ein (Nenner KW 47 = 1'525 wie Fabio); Verrechnung und Unterhalt bleiben aus.
+
 ## 2026-12-03 08:17: Infosatz-Job `T76K912971` in P76 importiert (Ingo)
 
 - Naechster Schritt: 168 Rueckstaende eintragen, Testlauf mit Fabio.
