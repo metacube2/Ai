@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-03 08:13: Infosatz-Job Entscheide vor Freigabe 971; Shopfloor Verrechnung in P76 lesbar, ueberfaellige Auftraege wirksam
+
+- 971: S_RUECK mit, ME092/06340 unterdrueckt, KUMZA/KUMNE 1/1. Verrechnung P76 03.12. 08:13: 240'442 CHF / 60 Lieferungen.
+
 ## 2026-12-02 15:50: Shopfloor B2 Kundenname in T76 (`T76K912978`), `T76K912974` in P76, Caches offen
 
 - Rueckstandslisten bekommen Kunde aus SAP (Board `48510441`, Schalter aus); Verrechnung wartet auf Cache-Leerung in P76.
