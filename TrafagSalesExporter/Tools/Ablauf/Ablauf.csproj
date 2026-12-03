@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Hilfswerkzeug fuer die Arbeitsablaeufe (Koordination, Kopfstaende, lastchange, Wochen_Todo): setzt die Uhrzeit selbst,
+       damit sie nie von Hand getippt wird (docs/rag/LEARNINGS.md, neun Faelle bis 02.12.2026). Gehoert zu den Skills unter
+       .claude/skills/. Aufruf siehe README.md in diesem Ordner. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>ablauf</AssemblyName>
+    <RootNamespace>Ablauf</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+</Project>
