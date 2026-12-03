@@ -3,6 +3,6 @@
        (Tag agentmonitor-v<Version>, Zip AgentMonitor_win-x64_<Version>.zip). Vor jedem Release erhoehen.
        Seit 03.12.2026 (Auto-Update ueber GitHub Releases). -->
   <PropertyGroup>
-    <Version>1.4.1</Version>
+    <Version>1.4.2</Version>
   </PropertyGroup>
 </Project>

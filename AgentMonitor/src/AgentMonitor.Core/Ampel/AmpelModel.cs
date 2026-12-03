@@ -61,6 +61,27 @@ public static class AmpelFarben
     public static string Anzeige(string? farbe) => Normalisieren(farbe) ?? Grau;
 
     public static int Rang(string? farbe) => Array.IndexOf(Reihenfolge, Anzeige(farbe));
+
+    /// <summary>Farbe als Wort fuer Menschen: rot, gelb, grün, grau.</summary>
+    public static string Wort(string? farbe) => Anzeige(farbe) == Gruen ? "grün" : Anzeige(farbe);
+
+    /// <summary>Farbwert wie im Fenster (HTML und Bild beim Kopieren).</summary>
+    public static string Hex(string? farbe) => Anzeige(farbe) switch
+    {
+        Rot => "#EF4444",
+        Gelb => "#FACC15",
+        Gruen => "#22C55E",
+        _ => "#8B909C",
+    };
+
+    /// <summary>Farbpunkt als Emoji, wie Claude ihn im Chat zeigt.</summary>
+    public static string Emoji(string? farbe) => Anzeige(farbe) switch
+    {
+        Rot => "\U0001F534",   // 🔴
+        Gelb => "\U0001F7E1",  // 🟡
+        Gruen => "\U0001F7E2", // 🟢
+        _ => "⚪",         // ⚪
+    };
 }
 
 /// <summary>Summen je Farbe.</summary>
@@ -91,6 +112,9 @@ public readonly record struct AmpelSummen(int Rot, int Gelb, int Gruen, int Grau
         var t = $"{Rot} rot · {Gelb} gelb · {Gruen} grün";
         return Grau > 0 ? t + $" · {Grau} grau" : t;
     }
+
+    /// <summary>Alle vier Farben, auch mit 0: „1 rot · 13 gelb · 8 grün · 0 grau“ (Kopfzeile beim Kopieren, seit 1.4.2).</summary>
+    public string TextVoll() => $"{Rot} rot · {Gelb} gelb · {Gruen} grün · {Grau} grau";
 }
 
 public static class AmpelAnsicht

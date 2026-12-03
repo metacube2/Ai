@@ -4,9 +4,12 @@ Kleines Windows-Fenster, das live zeigt, was jede Claude-Code-Sitzung auf diesem
 Hauptagent und Unteragenten, jede Aktion mit Balken und Prozent, Aufgaben-Fortschritt, Planverbrauch
 (5 Stunden und Woche) und Tokens des Tages. Gebaut am 17.11.2026 auf Wunsch des Auftraggebers.
 
-Stand: 03.12.2026, Version 1.4.1 (Repo), installiert ist 1.4.0. 214 Tests grün. Im Autostart auf dem Windows-Entwicklungsrechner.
+Stand: 03.12.2026, Version 1.4.2 (Repo), installiert ist 1.4.0. 225 Tests grün. Im Autostart auf dem Windows-Entwicklungsrechner.
+1.4.2 (03.12. vormittags): Ampelfenster mit einem Reiter je Gruppe plus „Alle“, Knöpfe „📋 Kopieren“ (Tabelle, Bild und
+Text in einem) und „📝 Markdown für Claude“ (siehe „Ampel“ › „Reiter und Kopieren“). Das Release-Zip 1.4.2 ist gebaut und
+geprüft, nicht veröffentlicht; der installierte 1.4.0 soll sich darüber selbst aktualisieren (das ist zugleich der Test des Updaters).
 1.4.1 (03.12. mittags): keine Personen- und Firmennamen mehr im ausgelieferten Programm; Name und Rolle für den Prompt des
-Mail-Wächters kommen aus der lokalen `settings.json` (siehe „Absender“). 1.4.1 soll als erstes Release über den Updater kommen.
+Mail-Wächters kommen aus der lokalen `settings.json` (siehe „Absender“). 1.4.1 ist am 03.12. als erstes Release veröffentlicht und auf dem Entwicklungsrechner über den Update-Helfer eingespielt worden (Download von GitHub, Prüfsumme, Sicherung, Neustart); 1.4.2 soll der erste Lauf sein, den der Monitor selbst anstösst.
 Am 03.12. nachmittags kam das Auto-Update über GitHub Releases dazu (siehe „Auto-Update“); veröffentlicht ist noch kein
 Release, der Updater findet also vorerst nichts. Am 03.12. kam die Ampel dazu (siehe „Ampel“): Fenster mit dem Stand der Themen, Knopf 🚦 mit Summen, Pflegewerkzeug
 `ampel.exe` für Claude; nur Windows.
@@ -31,7 +34,9 @@ Nachziehen in den Branch: im Arbeitsverzeichnis `..\Ai-werkzeuge`
 | Klänge | eingetragen, vom Auftraggeber noch nicht gehört |
 | Mac: Hooks und Statuszeile | der Auftraggeber führt `werkzeuge/hooks-einrichten.sh` in der Mac-Sitzung selbst aus |
 | Merge nach `main` | Entscheid des Auftraggebers |
-| Auto-Update: erstes Release `agentmonitor-v1.4.1` (Stand 03.12.; 1.4.0 wird nicht veröffentlicht) | gebaut und geprüft, nicht veröffentlicht; Freigabe erteilt, Veröffentlichung durch die Hauptsitzung; braucht ausdrückliche Freigabe (subtree pull, push, `gh release create`, siehe „Auto-Update“) |
+| Auto-Update: Release `agentmonitor-v1.4.1` veröffentlicht 03.12., eingespielt über den Helfer; `agentmonitor-v1.4.2` gebaut | offen: Selbst-Update durch den Monitor (Prüfung, 3 min Ruhe, Helferstart) mit 1.4.2 belegen; jede Veröffentlichung braucht ausdrückliche Freigabe |
+| Release `agentmonitor-v1.4.2` (Reiter und Kopieren in der Ampel, Stand 03.12. vormittags) | Zip gebaut und mit Namensliste geprüft, nicht veröffentlicht; Veröffentlichung nur nach ausdrücklicher Freigabe (wie oben) |
+| Ampel 1.4.2: Einfügen in Word, Outlook und Teams | nicht von Hand geprüft. Geprüft ist die Zwischenablage selbst (Formate, CF_HTML-Bytes, Bild, Text) und die HTML-Tabelle im Browser |
 | Auto-Update: Erfolgsweg über GitHub | mit dem Release 1.4.1 prüfbar: der installierte 1.4.0 soll es selbst finden und installieren (Download, SHA256, Installation ohne Zutun) |
 | Mac: Auto-Update | nicht nachgezogen (Releases enthalten nur Windows) |
 
@@ -315,9 +320,9 @@ benannten Mutex, damit parallele Agenten sich nicht überschreiben.
   kaputter Datei, Tooltip mit Summen und Stand. Ohne Datei steht „Ampel“. Klick öffnet das Fenster. Die farbigen Punkte
   sind gezeichnete Kreise: WPF zeigt Farb-Emoji nur einfarbig.
 - **Fenster „Ampel“** (auch Tray „Ampel …“, Startoption `--ampel`): oben Summen je Farbe und „Stand“ (Feld `geaendert` der
-  Datei), darunter je Gruppe eine Überschrift mit Gruppensummen und je Punkt eine Karte mit grossem Farbpunkt, farbigem
-  Rand, Titel, Stand (umbrochen), wer, Todo, geändert und Id. In jeder Gruppe rot, gelb, grau, grün, bei gleicher Farbe
-  die Reihenfolge der Datei. Schrift grösser als im Hauptfenster (dort höchstens 13,5): Titel 21, Stand 18,5, Angaben 15,5, Gruppen 23, mal Tray › Grösse (auf dem Laptop 100 %),
+  Datei), darunter die Knöpfe und die Reiter (seit 1.4.2, siehe unten), dann je Punkt eine Karte mit grossem Farbpunkt, farbigem
+  Rand, Titel, Stand (umbrochen), wer, Todo, geändert und Id. Je Gruppe rot, gelb, grau, grün, bei gleicher Farbe
+  die Reihenfolge der Datei. Gruppenüberschriften mit Gruppensummen stehen seit 1.4.2 nur noch im Reiter „Alle“. Schrift grösser als im Hauptfenster (dort höchstens 13,5): Titel 21, Stand 18,5, Angaben 15,5, Gruppen 23, mal Tray › Grösse (auf dem Laptop 100 %),
   Strg+Mausrad vergrössert. Schliessen blendet aus. Höchstens 92 % des Arbeitsbereichs hoch, damit die Titelleiste nie
   oberhalb des Bildschirms liegt.
 - **Neu laden:** `AmpelQuelle` (gehört der App, nicht dem Fenster) beobachtet die Datei mit einem `FileSystemWatcher`
@@ -329,6 +334,45 @@ benannten Mutex, damit parallele Agenten sich nicht überschreiben.
 Am 03.12. im installierten Monitor angesehen (UI-Automation, Probedaten danach gelöscht): Knopf mit Summen, Fenster mit
 vier Farben, Live-Neuladen nach `setze`, Fehlermeldung bei kaputtem JSON mit letztem Stand, leere Ampel mit Hinweis.
 
+### Reiter und Kopieren (seit 1.4.2)
+
+Wunsch vom 03.12. vormittags: den Stand je Thema zeigen und weitergeben können, ohne abzuschreiben.
+
+- **Reiter:** „Alle“ zuerst, dann je Gruppe mit Punkten einer in Dateireihenfolge (gleichnamige Gruppen zusammengelegt,
+  leere weggelassen). Der Reiterkopf zeigt Name und Summen als gezeichnete Kreise, z. B. „Garten 1● 2● 1●“, nur Farben,
+  die vorkommen, in der Reihenfolge rot, gelb, grau, grün. Die Leiste bricht um, wenn das Fenster schmal ist. Der gewählte
+  Reiter bleibt beim Neuladen (Dateiänderung); verschwindet seine Gruppe, gilt wieder „Alle“. Gemerkt wird er nur, solange
+  der Monitor läuft; beim Start steht „Alle“. Logik in `Core/Ampel/AmpelReiter.cs` (`AmpelReiterBau.Aufbauen`, `Waehlen`).
+- **„📋 Kopieren“ (Strg+C):** legt den gewählten Reiter (bei „Alle“ alles) in **einem** Zwischenablage-Objekt in drei
+  Formaten ab:
+  - `HTML Format` (CF_HTML): Kopfzeile „Ampel <Reiter> · Stand <geaendert der Datei> · n rot · n gelb · n grün · n grau“
+    und eine Tabelle mit Farbe (farbige Zelle mit ● und Wort), Titel, Stand, wer, Todo, geändert; nur Inline-Styles und
+    `bgcolor`, im Reiter „Alle“ eine Gruppenzeile über alle Spalten. Der Kopf mit `StartHTML`, `EndHTML`, `StartFragment`,
+    `EndFragment` zählt **Bytes in UTF-8** (zehnstellig, `Core/Ampel/AmpelExport.cs` › `CfHtml.Erzeugen`, getestet mit
+    Umlauten und Emoji). Die Bytes gehen als `MemoryStream` in die Zwischenablage, damit WPF sie nicht selbst kodiert.
+  - Bild (`Bitmap` und `PNG`): eigens aufgebautes Visual im Stil des Fensters (`App/Ampel/AmpelBild.cs`), mit
+    `RenderTargetBitmap` gerendert, 860 Punkte breit, 1,5-fach (bei sehr langen Listen kleiner, nie abgeschnitten), deckend.
+  - Unicode-Text: Tabelle mit Rahmenzeichen (┌─┬┐ │ ├┼┤ └┴┘) und 🔴🟡🟢⚪ wie im Chat, Spaltenbreiten aus dem Inhalt mit
+    Obergrenze (Titel 36, Stand 48), lange Texte an Wörtern umbrochen, zu lange Wörter hart geteilt; Emoji zählen zwei
+    Zeichen breit. Im Reiter „Alle“ eine Gruppenzeile über alle Spalten.
+- **„📝 Markdown für Claude“ (Strg+Umschalt+C):** nur Text. Kopf „## Ampel <Reiter>“, Stand und Summen, je Punkt eine
+  Zeile `| Id | Farbe | Titel | Stand | wer | Todo | geändert |` (bei „Alle“ eine Tabelle je Gruppe unter „### Gruppe“),
+  `|` im Text als `\|`, Zeilenumbrüche als Leerzeichen; darunter der Pflegebefehl
+  `ampel.exe setze --id <id> --farbe rot|gelb|gruen|grau --stand "…"` mit Pfad des Werkzeugs und der Form für die Git-Bash.
+- Rückmeldung „✓ kopiert: <Reiter> als …“ 4 s unter den Knöpfen. Hält ein anderes Programm die Zwischenablage, versucht
+  der Monitor es fünfmal und meldet sonst „Zwischenablage belegt“; er stürzt nie ab.
+- **Einfügen (erwartet, von Hand noch nicht geprüft):** Word, Outlook und Teams sollten von selbst die HTML-Tabelle nehmen
+  (bearbeitbar, mit Farben), weil sie HTML vor Bild und Text bevorzugen. Ein anderes Format
+  wählt man in Word mit **Strg+Alt+V** („Inhalte einfügen“: Bild, unformatierter Unicode-Text, HTML). Ein Texteditor oder
+  der Chat mit Claude bekommt die Rahmentabelle.
+
+Am 03.12. mit einem Prüfprogramm ausserhalb des Repos geprüft (Fenster mit erfundener Probedatei, nicht die echte
+Installation und nicht die echte `ampel.json`): Reiter mit Summen, Wechsel, Auswahl bleibt nach `setze`, fällt nach
+Entfernen der Gruppe auf „Alle“; Kopieren legt `HTML Format`, `UnicodeText`, `Bitmap` und `PNG` ab; die Rohbytes von
+`HTML Format` (über die Win32-Zwischenablage gelesen) haben genau die Länge `EndHTML` und das Fragment liegt genau zwischen
+den Offsets; Bild bei 30 Punkten 1290×4765 Pixel vollständig; HTML im Browser als Tabelle mit farbigen Zellen;
+Strg+C und Strg+Umschalt+C, solange das Fenster vorne war. **Nicht geprüft:** das Einfügen in Word, Outlook und Teams von Hand.
+
 ## Auto-Update (seit 03.12.2026)
 
 Entscheid des Auftraggebers: Quelle sind **GitHub Releases** im öffentlichen Repo `metacube2/Ai`, Tags mit Präfix `agentmonitor-v`
@@ -337,7 +381,7 @@ Benutzer. Nur Windows.
 
 ### Version
 
-Eine Nummer für alle Programme in `Directory.Build.props` (03.12.: `1.4.0`, dann `1.4.1`). Sichtbar im Tray › Update („Version
+Eine Nummer für alle Programme in `Directory.Build.props` (03.12.: `1.4.0`, dann `1.4.1`, später `1.4.2`). Sichtbar im Tray › Update („Version
 1.4.0 (Commit)“) und vorne in der Fusszeile des Fensters („v1.4.0 · …“). Das SDK hängt `+<Commit>` an; für Vergleich
 und Anzeige wird das abgeschnitten (`Core/Update/AppVersion`). Verglichen wird als Zahlen (1.10 > 1.9).
 
@@ -473,7 +517,7 @@ des Sprachdienstes `tts.ingok.ch` (eigener Mac, Qwen3-TTS).
 - **Ablauf:** Der Hook antwortet weiter sofort und ohne Inhalt. `App/Speech/SpeechService.cs` stellt den Text in eine
   Warteschlange (je Sitzung nur der neueste, älter als 45 s fällt weg), holt die MP3 beim Dienst (Zeitlimit 180 s, der
   erste Aufruf lädt die Stimme und dauert über 2 Minuten) und spielt sie über winmm ab, eine nach der anderen.
-- **Stimmen:** Vorgabe `commanderdataTNG3` für andere Benutzer, auf dem Entwicklungsrechner `horst` (in seiner `settings.json` gesetzt).
+- **Stimmen:** Vorgabe `horst` für alle (seit 1.4.2, vorher `commanderdataTNG3` für andere Benutzer); andere Stimmen nur, wenn der Schlüssel sie freigibt.
   Umschalten im Tray › Vorlesen; die Liste kommt vom Dienst (`GET voices`), dazu immer horst und commanderdataTNG3. Gibt
   der Dienst für eine Stimme 403, nimmt der Monitor einmal eine freigegebene und meldet das im Tray.
 - **Schlüssel:** gemeinsamer Paket-Schlüssel (Entscheid des Auftraggebers 27.11.). `Baue-Paket.ps1` liest ihn aus
@@ -517,12 +561,14 @@ Planverbrauch): Umgebungsvariable `AGENTMONITOR_PORT=47999` setzen.
 | `AgentMonitor.StatusLine` | `AgentMonitorStatus.exe`: liest das Statuszeilen-JSON, gibt es an `/status` weiter, schreibt „Fable 5.2 · 5h 34 % · Woche 12 % · Kontext 45 %“ |
 | `AgentMonitor.Ampel` | `ampel.exe` (seit 03.12.): Pflegewerkzeug der Ampel, ruft nur `AmpelCommands` aus Core auf |
 | `AgentMonitor.Updater` | `AgentMonitorUpdater.exe` (seit 03.12.): installiert ein entpacktes Release mit Sicherung und Rückfall (`--installiere`), prüft ein Release-Zip (`--pruefe-release`); Logik in `Core/Update` |
-| `AgentMonitor.Tests` | 214 xUnit-Tests (Stand 03.12.; davon 52 für den Mail-Wächter, 24 für die Ampel in `AmpelTests`, 56 fürs Auto-Update in `UpdateTests`) |
+| `AgentMonitor.Tests` | 225 xUnit-Tests (Stand 03.12., 1.4.2; davon 52 für den Mail-Wächter, 24 für die Ampel in `AmpelTests` und 11 für Reiter und Kopieren in `AmpelExportTests`, 56 fürs Auto-Update in `UpdateTests`) |
 
 `AgentMonitor.Core` enthält seit 20.11. auch `ActionList` (fertige Aktionen einzeln, zusammengefasst oder nur laufende) und
 `DayStats` (Tageszahlen), seit 03.12. `Ampel/` (`AmpelModel`: Datei, Farben, Summen, Sortierung; `AmpelStore`: Laden,
 atomar Speichern, `AmpelZustand` mit letztem gültigem Stand; `AmpelCommands`: setze/entferne/liste mit einstellbarer Uhr).
 In der App: `Ampel/AmpelQuelle` (Dateibeobachtung) und `Ampel/AmpelWindow`, Knopf in `MainWindow.Ampel.cs`.
+Seit 1.4.2 in Core `Ampel/AmpelReiter` (Reiter, Auswahl) und `Ampel/AmpelExport` (HTML, `CfHtml`, Unicode-Tabelle,
+Markdown), in der App `Ampel/AmpelBild` (Bild für die Zwischenablage).
 Seit 03.12. (Auto-Update) in Core `Update/` (`AppVersion`, `ReleaseFeed`, `UpdateClient`, `UpdatePackage`, `UpdatePolicy`,
 `UpdateInstaller`, `ReleaseCheck`), `MonitorState.Activity()` (alle Sitzungen, auch ausgeblendete); in der App
 `Update/UpdateService` (Zeitplan, Download, Tray-Stand, Start des Helfers). Version für alle Projekte in `Directory.Build.props`.
@@ -562,6 +608,12 @@ Release nach 1.4.0.
 
 - Bis 1.4.0 verwarf der Monitor beim Speichern der `settings.json` jedes Feld, das er nicht kannte (System.Text.Json ohne
   `JsonExtensionData`). Werte für eine neuere Version also erst eintragen, wenn sie läuft, oder danach noch einmal.
+- `WebUtility.HtmlEncode` macht aus Umlauten Zahlenzeichen („ü“ wird `&#252;`); für die Ampel-Tabelle (1.4.2) deshalb
+  nur `& < > " '` selbst maskieren, Umlaute bleiben UTF-8.
+- WPF gibt `HTML Format` beim Zurücklesen als String zurück, nicht als Bytes. Die CF_HTML-Offsets lassen sich nur an den
+  Rohbytes prüfen (`OpenClipboard`, `GetClipboardData`, `GlobalLock`), so am 03.12. gemacht.
+- Ein Test der Tastenkürzel mit `SendKeys` geht nur, wenn das Fenster wirklich vorne ist; Windows gibt einem Programm im
+  Hintergrund den Vordergrund nicht. Vorher `GetForegroundWindow` prüfen, sonst gehen die Tasten an ein fremdes Fenster.
 - Namen im Prompt-Text landen im ausgelieferten Programm. Was eine Person oder Firma nennt, gehört in die lokale
   `settings.json`, nicht in eine Konstante (1.4.1).
 

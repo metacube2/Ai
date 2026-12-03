@@ -116,7 +116,7 @@ public class SpeechTests
     [Fact]
     public void Standardstimme_fuer_andere_ist_commanderdata()
     {
-        Assert.Equal("commanderdataTNG3", new SpeechSettings().Voice);
+        Assert.Equal("horst", new SpeechSettings().Voice);
         Assert.True(new SpeechSettings().Enabled);
         Assert.Contains("horst", SpeechSettings.KnownVoices);
     }

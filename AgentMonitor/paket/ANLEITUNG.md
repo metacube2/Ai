@@ -43,7 +43,7 @@ erhalten. Gibt es schon eine andere Statuszeile, bleibt sie, und das Skript meld
 
 ## Vorlesen
 
-Am Ende jeder Antwort liest der Monitor eine kurze Zusammenfassung vor (Stimme commanderdataTNG3, Sprachdienst
+Am Ende jeder Antwort liest der Monitor eine kurze Zusammenfassung vor (Stimme horst, Sprachdienst
 `tts.ingok.ch`). Dafür schreibt Claude am Ende jeder Antwort eine Zeile, die mit 🔊 beginnt; die Anweisung dazu trägt
 das Setup in `~\.claude\CLAUDE.md` ein (markierter Block, Sicherung vorher).
 

@@ -7,10 +7,10 @@ namespace AgentMonitor.Core.Speech;
 public sealed class SpeechSettings
 {
     /// <summary>Stimme, die andere Benutzer ohne eigene Wahl bekommen (Entscheid des Auftraggebers 27.11.).</summary>
-    public const string DefaultVoice = "commanderdataTNG3";
+    public const string DefaultVoice = "horst";
 
     /// <summary>Stimmen, die im Tray immer zur Wahl stehen, auch wenn der Dienst gerade nicht antwortet.</summary>
-    public static readonly string[] KnownVoices = ["horst", DefaultVoice];
+    public static readonly string[] KnownVoices = [DefaultVoice, "commanderdataTNG3"];
 
     public bool Enabled { get; set; } = true;
     public string Voice { get; set; } = DefaultVoice;
