@@ -112,7 +112,7 @@ Deploy ja oder nein mit Commit, SAP-Auftrag und Status, nachgeführte Doku), dan
 Werkzeugaufruf mit Zeitgrenze (PowerShell, Projektordner):
 
 ```
-Start-Process powershell -ArgumentList '-NoProfile','-File','Tools\Qdrant\Reindex-Docs.ps1','-WennVeraltet' -WindowStyle Hidden
+Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','Tools\Qdrant\Reindex-Docs.ps1','-WennVeraltet' -WindowStyle Hidden
 ```
 
 Später mit `.\Tools\Qdrant\Reindex-Docs.ps1 -NurPruefen` nachsehen (Exitcode 0 aktuell, 3 veraltet). Ein Zweigwechsel kann
