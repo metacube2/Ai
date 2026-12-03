@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-03 08:17: Infosatz-Job `T76K912971` in P76 importiert (Ingo)
+
+- Naechster Schritt: 168 Rueckstaende eintragen, Testlauf mit Fabio.
+
 ## 2026-12-03 08:13: Infosatz-Job Entscheide vor Freigabe 971; Shopfloor Verrechnung in P76 lesbar, ueberfaellige Auftraege wirksam
 
 - 971: S_RUECK mit, ME092/06340 unterdrueckt, KUMZA/KUMNE 1/1. Verrechnung P76 03.12. 08:13: 240'442 CHF / 60 Lieferungen.
