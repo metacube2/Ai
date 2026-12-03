@@ -27,6 +27,9 @@ public sealed class HookServer : IAsyncDisposable
     public long EventCount { get; private set; }
     public string? StartError { get; private set; }
 
+    /// <summary>Vorlesen (seit 27.11.2026); bekommt jedes Ereignis, reagiert nur auf Stop der Hauptsitzung.</summary>
+    public Speech.SpeechService? Speech { get; set; }
+
     public HookServer(MonitorState state, MonitorSettings settings)
     {
         _state = state;
@@ -72,6 +75,7 @@ public sealed class HookServer : IAsyncDisposable
                 _state.Apply(ev, DateTimeOffset.Now);
                 LastEvent = DateTimeOffset.Now;
                 EventCount++;
+                Speech?.OnHook(ev); // nur Warteschlange, die Antwort an Claude bleibt leer
             }
         }
         catch (Exception)

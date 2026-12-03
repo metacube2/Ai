@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Update-Helfer (seit 03.12.2026): AgentMonitorUpdater.exe installiert ein entpacktes Release, waehrend der Monitor beendet
+       ist (die laufende App ueberschreibt sich nie selbst), und prueft vor der Veroeffentlichung ein Release-Zip.
+       Liegt im selben Ordner wie der Monitor (gemeinsame .NET-Laufzeit) und wird aus dem entpackten Release gestartet.
+       Die Logik steht in AgentMonitor.Core (Update). Konsolenprogramm; der Monitor startet es ohne Fenster. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>AgentMonitorUpdater</AssemblyName>
+    <RootNamespace>AgentMonitor.Updater</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AgentMonitor.Core\AgentMonitor.Core.csproj" />
+  </ItemGroup>
+
+</Project>

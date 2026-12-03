@@ -1,0 +1,7 @@
+<!-- agentmonitor-vorlesen:start (vom Agenten-Monitor-Setup eingetragen, Entfernen nimmt es wieder heraus) -->
+## Vorlesen (Agenten-Monitor)
+
+Beende jede Antwort mit einer letzten Zeile, die mit 🔊 beginnt: ein bis zwei kurze Sätze zum Vorlesen, was erledigt
+ist oder was du vom Benutzer brauchst. Ohne Markdown, Code, Pfade, Tabellen und Abkürzungen, die man nicht aussprechen
+kann. Der Agenten-Monitor liest diese Zeile über die Sprachausgabe vor.
+<!-- agentmonitor-vorlesen:end -->

@@ -1,0 +1,344 @@
+<Window x:Class="AgentMonitor.App.Mail.MailWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Mail-Wächter · Agenten-Monitor" Width="980" Height="1000" MinWidth="420" MinHeight="300"
+        Background="#1B1C21" FontFamily="Segoe UI" FontSize="12.5" TextOptions.TextFormattingMode="Ideal"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="True"
+        PreviewMouseWheel="Window_PreviewMouseWheel">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="Bg" Color="#1B1C21"/>
+        <SolidColorBrush x:Key="Card" Color="#25272E"/>
+        <SolidColorBrush x:Key="CardInner" Color="#2C2F37"/>
+        <SolidColorBrush x:Key="Line" Color="#3A3D47"/>
+        <SolidColorBrush x:Key="Text" Color="#E8E9ED"/>
+        <SolidColorBrush x:Key="Muted" Color="#9A9DA8"/>
+        <SolidColorBrush x:Key="Working" Color="#60A5FA"/>
+        <SolidColorBrush x:Key="Waiting" Color="#FBBF24"/>
+        <SolidColorBrush x:Key="Done" Color="#34D399"/>
+        <SolidColorBrush x:Key="Failed" Color="#F87171"/>
+        <BooleanToVisibilityConverter x:Key="BoolVis"/>
+
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Background" Value="#34374A"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="#4A4E66"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="b" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="TabButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="b" Background="Transparent" CornerRadius="6" Padding="12,5" BorderThickness="0,0,0,2" BorderBrush="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{StaticResource Card}"/>
+                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Working}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Text}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#1F2127"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource Text}"/>
+            <Setter Property="Padding" Value="4,3"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="Head" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,12,0,4"/>
+        </Style>
+        <Style x:Key="Small" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <!-- Text nur zeigen, wenn nicht leer -->
+        <Style x:Key="Opt" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.LayoutTransform>
+            <ScaleTransform x:Name="Zoom" ScaleX="1.4" ScaleY="1.4"/>
+        </Grid.LayoutTransform>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Kopf: Stand und Abruf -->
+        <Border Grid.Row="0" Background="{StaticResource Card}" Padding="12,8" Margin="8,8,8,4" CornerRadius="8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="&#x2709; Mail-Wächter" Foreground="{StaticResource Text}" FontWeight="SemiBold" FontSize="14"/>
+                    <TextBlock x:Name="PollStatus" Style="{StaticResource Small}" Margin="0,2,0,0"/>
+                    <TextBlock x:Name="AnalysisStatus" Style="{StaticResource Small}" Foreground="{StaticResource Working}"/>
+                </StackPanel>
+                <Button x:Name="PollButton" Grid.Column="1" Content="Jetzt abrufen" Click="Poll_Click" VerticalAlignment="Center" Margin="0"
+                        ToolTip="Outlook jetzt nach neuen Mails der beobachteten Absender durchsehen (nur lesen)"/>
+            </Grid>
+        </Border>
+
+        <!-- Reiter -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="12,4,8,4">
+            <RadioButton x:Name="TabMails" Style="{StaticResource TabButton}" Content="Mails" IsChecked="True" Checked="Tab_Checked"/>
+            <RadioButton x:Name="TabReplies" Style="{StaticResource TabButton}" Content="Antworten" Checked="Tab_Checked"/>
+            <RadioButton x:Name="TabSettings" Style="{StaticResource TabButton}" Content="Einstellungen" Checked="Tab_Checked"/>
+        </StackPanel>
+
+        <!-- ============================ Mails ============================ -->
+        <ScrollViewer x:Name="MailsPanel" Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="8,0,4,8">
+            <StackPanel>
+                <TextBlock x:Name="NoCards" Style="{StaticResource Small}" Margin="8,16" FontSize="12.5"
+                           Text="Noch keine Mail-Karten. Der Wächter sieht alle 30 Minuten in Outlook nach, oder „Jetzt abrufen“."/>
+                <ItemsControl x:Name="CardList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource Card}" CornerRadius="8" Padding="12,10" Margin="0,0,4,10">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Subject}" Foreground="{StaticResource Text}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Time}" Foreground="{StaticResource Muted}" Margin="10,0,0,0"/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding From}" Style="{StaticResource Small}" Margin="0,2,0,6"/>
+                                    <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                               Visibility="{Binding HasStatus, Converter={StaticResource BoolVis}}"/>
+
+                                    <!-- Ampel SAP -->
+                                    <Border CornerRadius="6" Padding="10,5" Margin="0,0,0,8" Background="{Binding SapBrush}"
+                                            Visibility="{Binding HasAnalysis, Converter={StaticResource BoolVis}}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding SapTitle}" Foreground="#15161A" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding SapReason}" Foreground="#15161A" TextWrapping="Wrap" FontSize="11.5">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="{Binding Summary}" Style="{StaticResource Opt}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="Nächste Schritte" Style="{StaticResource Head}" Margin="0,4,0,2" Visibility="{Binding HasSteps, Converter={StaticResource BoolVis}}"/>
+                                    <TextBlock Text="{Binding Steps}" Style="{StaticResource Opt}"/>
+                                    <TextBlock Text="Doku-Treffer" Style="{StaticResource Head}" Margin="0,6,0,2" Visibility="{Binding HasDocs, Converter={StaticResource BoolVis}}"/>
+                                    <TextBlock Text="{Binding Docs}" Style="{StaticResource Opt}" Foreground="{StaticResource Muted}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"/>
+                                    <TextBlock Text="Offene Fragen" Style="{StaticResource Head}" Margin="0,6,0,2" Visibility="{Binding HasQuestions, Converter={StaticResource BoolVis}}"/>
+                                    <TextBlock Text="{Binding Questions}" Style="{StaticResource Opt}"/>
+
+                                    <StackPanel Visibility="{Binding HasDraft, Converter={StaticResource BoolVis}}">
+                                        <TextBlock Text="Antwortvorschlag" Style="{StaticResource Head}" Margin="0,6,0,2"/>
+                                        <TextBox Text="{Binding Draft, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="220" VerticalScrollBarVisibility="Auto"/>
+                                    </StackPanel>
+
+                                    <WrapPanel Margin="0,10,0,0">
+                                        <Button Content="Antwort kopieren" Click="CopyDraft_Click" Margin="0,0,8,6" Visibility="{Binding HasDraft, Converter={StaticResource BoolVis}}"/>
+                                        <Button Content="Claude-Sitzung starten" Click="StartSession_Click" Margin="0,0,8,6"
+                                                ToolTip="Öffnet ein Terminal mit claude im eingestellten Arbeitsordner; der Startauftrag verweist nur auf den Mailordner"/>
+                                        <Button Content="Mailordner öffnen" Click="OpenFolder_Click" Margin="0,0,8,6"/>
+                                        <Button Content="{Binding RetryText}" Click="Retry_Click" Margin="0,0,8,6" Visibility="{Binding CanRetry, Converter={StaticResource BoolVis}}"/>
+                                        <Button Content="Erledigt / Ignorieren" Click="Dismiss_Click" Margin="0,0,8,6"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ============================ Antworten ============================ -->
+        <Grid x:Name="RepliesPanel" Grid.Row="2" Margin="8,0,8,8" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Style="{StaticResource Small}" Margin="4,0,4,6"
+                       Text="Der Monitor sendet nie. Vorschläge der Analyse (nur wenn „Antworttext sofort erstellen“ an ist) speicherst du angehakt als ungesendete Mail (.eml); sie kommen dann ins Register „Agenten-Entwürfe“. Empfänger ist nur der Originalabsender."/>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Vorschläge" Style="{StaticResource Head}" Margin="4,4,0,4"/>
+                    <TextBlock x:Name="NoReplies" Style="{StaticResource Small}" Margin="8,4,8,8" FontSize="12.5" Text="Keine offenen Vorschläge."/>
+                    <ItemsControl x:Name="ReplyList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource Card}" CornerRadius="8" Padding="12,10" Margin="0,0,4,10">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
+                                                      Content="als Entwurf" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Subject}" Foreground="{StaticResource Text}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding ToText}" Style="{StaticResource Small}" Margin="0,4,0,4"/>
+                                        <TextBox Text="{Binding Body, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" TextWrapping="Wrap"
+                                                 MinHeight="90" MaxHeight="320" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0"/>
+                                        <TextBlock Text="{Binding Error}" Foreground="{StaticResource Failed}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                   Visibility="{Binding HasError, Converter={StaticResource BoolVis}}"/>
+                                        <WrapPanel Margin="0,8,0,0">
+                                            <Button Content="Mailordner öffnen" Click="OpenReplyFolder_Click" Margin="0,0,8,0"/>
+                                            <Button Content="Entfernen" Click="RemoveReply_Click" Margin="0,0,8,0"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Register aller Agenten-Entwuerfe ueber alle Tage (mail\entwuerfe\register.json) -->
+                    <StackPanel Orientation="Horizontal" Margin="4,10,0,4">
+                        <TextBlock Text="Agenten-Entwürfe" Style="{StaticResource Head}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                        <RadioButton x:Name="DraftFilterOpen" Style="{StaticResource TabButton}" Content="offen" IsChecked="True" Checked="DraftFilter_Checked"/>
+                        <RadioButton x:Name="DraftFilterAll" Style="{StaticResource TabButton}" Content="alle" Checked="DraftFilter_Checked"/>
+                    </StackPanel>
+                    <TextBlock x:Name="RegisterError" Foreground="{StaticResource Failed}" TextWrapping="Wrap" Margin="4,0,4,6" Visibility="Collapsed"/>
+                    <TextBlock x:Name="NoDrafts" Style="{StaticResource Small}" Margin="8,4,8,8" FontSize="12.5" Text="Keine Agenten-Entwürfe."/>
+                    <ItemsControl x:Name="DraftList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource CardInner}" CornerRadius="8" Padding="12,8" Margin="0,0,4,8">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Subject}" Foreground="{StaticResource Text}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding StateText}" Foreground="{Binding StateBrush}" Margin="10,0,0,0" TextWrapping="Wrap" MaxWidth="300"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Info}" Style="{StaticResource Small}" Margin="0,3,0,0"/>
+                                        <WrapPanel Margin="0,6,0,0">
+                                            <Button Content="In Outlook öffnen" Click="OpenDraft_Click" Margin="0,0,8,0" IsEnabled="{Binding IsOpen}"
+                                                    ToolTip="Öffnet die .eml in Outlook; das neue Outlook legt dabei sofort einen Entwurf an. Senden tust du dort selbst."/>
+                                            <Button Content="Erledigt" Click="DraftDone_Click" Margin="0,0,8,0" IsEnabled="{Binding IsOpen}"
+                                                    ToolTip="Von Hand setzen, wenn du gesendet oder verworfen hast"/>
+                                            <Button Content="Ordner öffnen" Click="OpenDraftFolder_Click" Margin="0,0,8,0"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="2" Margin="4,8,0,0">
+                <Button x:Name="SaveDraftsButton" Content="Angehakte als Entwurf speichern" Click="SaveDrafts_Click" Background="#1D4ED8" Margin="0,0,8,6"/>
+                <Button x:Name="PrepareOwaButton" Content="Alle Entwürfe in Outlook Web vorbereiten" Click="PrepareOwa_Click" Margin="0,0,8,6"
+                        ToolTip="Nimmt alle Einträge mit „eml gespeichert“ (über alle Tage, nie „geöffnet“ oder „vorbereitet“), öffnet ein sichtbares Terminal mit claude; es legt die Antworten mit Claude in Chrome in Outlook im Web als Entwurf mit Kategorie „Agent-Entwurf“ an und klickt nie auf Senden"/>
+                <TextBlock x:Name="DraftStatus" Style="{StaticResource Small}" VerticalAlignment="Center"/>
+            </WrapPanel>
+        </Grid>
+
+        <!-- ============================ Einstellungen ============================ -->
+        <ScrollViewer x:Name="SettingsPanel" Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="8,0,4,8" Visibility="Collapsed">
+            <Border Background="{StaticResource Card}" CornerRadius="8" Padding="14,10" Margin="0,0,4,0">
+                <StackPanel>
+                    <CheckBox x:Name="SetEnabled" Content="Mail-Wächter eingeschaltet" Margin="0,4,0,8"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Text="Abruf alle" Foreground="{StaticResource Text}" VerticalAlignment="Center"/>
+                        <TextBox x:Name="SetInterval" Width="60" Margin="8,0" TextAlignment="Right"/>
+                        <TextBlock Text="Minuten" Foreground="{StaticResource Text}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Text="Zeitlimit je Analyse" Foreground="{StaticResource Text}" VerticalAlignment="Center"/>
+                        <TextBox x:Name="SetTimeout" Width="60" Margin="8,0" TextAlignment="Right"/>
+                        <TextBlock Text="Minuten" Foreground="{StaticResource Text}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Absender" Style="{StaticResource Head}"/>
+                    <TextBlock Style="{StaticResource Small}" Margin="0,0,0,6"
+                               Text="Mails dieser Absender werden abgelegt und still analysiert. Vergleich ohne Gross-/Kleinschreibung; interne Exchange-Absender werden auf ihre SMTP-Adresse aufgelöst. Die Analyse spricht die Person mit dem Namen aus dieser Liste an."/>
+                    <ItemsControl x:Name="SenderList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="3*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox IsChecked="{Binding Enabled}" Content="aktiv" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBox Grid.Column="1" Text="{Binding Name}" Margin="0,0,6,0" ToolTip="Name (für Anrede und Karte)"/>
+                                    <TextBox Grid.Column="2" Text="{Binding Address}" Margin="0,0,6,0" ToolTip="Mailadresse (SMTP)"/>
+                                    <Button Grid.Column="3" Content="Entfernen" Click="RemoveSender_Click" Margin="0"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="Absender hinzufügen" Click="AddSender_Click" HorizontalAlignment="Left" Margin="0,2,0,0"/>
+
+                    <TextBlock Text="Rechte der stillen Analyse" Style="{StaticResource Head}"/>
+                    <CheckBox x:Name="SetT76" Content="SAP T76 lesen ohne Frage (RunSapProbe table-read / abap-read)" Margin="0,2,0,4"/>
+                    <CheckBox x:Name="SetP76" Content="SAP P76 lesen ohne Frage (eigene Lesesitzung: P76Lesen, P76Se16Export, P76SitzungSchliessen)" Margin="0,2,0,4"/>
+                    <CheckBox x:Name="SetDraft" Content="Antworttext sofort erstellen (füllt die Liste „Antworten“; der Monitor sendet nie)" Margin="0,2,0,4"/>
+                    <TextBlock Style="{StaticResource Small}" Margin="0,4,0,0"
+                               Text="Immer gesperrt, nicht einstellbar: SAP schreiben, Transporte, Deploy, Mail senden, Dateien im Repo ändern, Commits. Die Analyse läuft mit claude --restricted --permission-mode dontAsk; erlaubt sind Read, Grep, Glob, die Doku-Suche und die nur lesende Mail-/Teams-Suche, dazu die SAP-Lesebefehle der angehakten Schalter. Achtung: Ist ein SAP-Schalter an, gibt Claude Code reine Lesebefehle (cat, ls, git status) auch ausserhalb des Repos von selbst frei; Schreiben bleibt gesperrt. Der Monitor sendet nie; Antworten werden nur als Entwurf gespeichert. Ohne vorhandenen Arbeitsordner ruft der Wächter nicht von selbst ab."/>
+
+                    <TextBlock Text="Arbeitsordner der Analyse" Style="{StaticResource Head}"/>
+                    <TextBox x:Name="SetRepo"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,4">
+                        <Button Content="Speichern" Click="SaveSettings_Click" Background="#1D4ED8"/>
+                        <Button Content="Vorlage des Prompts öffnen" Click="OpenTemplate_Click"/>
+                        <TextBlock x:Name="SettingsStatus" Style="{StaticResource Small}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</Window>

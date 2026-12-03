@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pflegewerkzeug fuer die Ampel (seit 03.12.2026): ampel.exe setze/entferne/liste.
+       Eigene kleine Konsolen-App, weil der Monitor ein WinExe mit Einzelinstanz ist und die Statuszeile
+       nach jeder Antwort schnell starten muss. Die ganze Logik steht in AgentMonitor.Core (Ampel). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>ampel</AssemblyName>
+    <RootNamespace>AgentMonitor.Ampel</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AgentMonitor.Core\AgentMonitor.Core.csproj" />
+  </ItemGroup>
+
+</Project>

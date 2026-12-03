@@ -28,7 +28,32 @@ public static class SoundEvents
         new(MonitorSignal.TaskDone, "AgentMonitorAufgabe", "Aufgabe erledigt", null),
     ];
 
+    /// <summary>Mail-Wächter: neue Karte (seit 26.11.2026). Eigenes Ereignis, kein MonitorSignal.</summary>
+    private const string MailEvent = "AgentMonitorMail";
+
     private static readonly Dictionary<MonitorSignal, DateTime> LastPlayed = new();
+    private static DateTime _lastMail;
+
+    /// <summary>Klang fuer eine neue Mail-Karte, hoechstens einmal je 2 s.</summary>
+    public static void PlayMail()
+    {
+        var now = DateTime.UtcNow;
+        if (now - _lastMail < TimeSpan.FromSeconds(2)) return;
+        _lastMail = now;
+        PlaySound(MailEvent, IntPtr.Zero, SND_ALIAS | SND_APPLICATION | SND_ASYNC | SND_NODEFAULT);
+    }
+
+    private static void RegisterMail(string media)
+    {
+        using (var label = Registry.CurrentUser.CreateSubKey($@"AppEvents\EventLabels\{MailEvent}"))
+            label.SetValue("", "Neue Mail-Karte (Mail-Wächter)");
+        var wav = Path.Combine(media, "Windows Notify Email.wav");
+        if (!File.Exists(wav)) wav = "";
+        using var ev = Registry.CurrentUser.CreateSubKey($@"AppEvents\Schemes\Apps\{AppKey}\{MailEvent}");
+        using (var def = ev.CreateSubKey(".Default")) def.SetValue("", wav);
+        using var cur = ev.CreateSubKey(".Current");
+        if (cur.GetValue("") is null) cur.SetValue("", wav);
+    }
 
     /// <summary>Traegt Programm und Ereignisse in der Registry ein, falls sie fehlen.</summary>
     public static void Register()
@@ -53,6 +78,7 @@ public static class SoundEvents
                 // Nur setzen, wenn noch nie etwas eingetragen wurde (Wahl des Benutzers bleibt).
                 if (cur.GetValue("") is null) cur.SetValue("", wav);
             }
+            RegisterMail(media);
         }
         catch (Exception)
         {

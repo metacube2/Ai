@@ -107,7 +107,7 @@ public sealed class MonitorState
     public TimeSpan DoneAgentRetention { get; init; } = TimeSpan.FromMinutes(10);
     /// <summary>
     /// Fertige Aktionen verschwinden so lange nach ihrem Ende von selbst (beim naechsten Prune); null = nie.
-    /// Einstellbar im Tray, Standard 2 Minuten (Wunsch Ingo 20.11.).
+    /// Einstellbar im Tray, Standard 2 Minuten (Wunsch des Auftraggebers 20.11.).
     /// </summary>
     public TimeSpan? FinishedRetention { get; set; } = TimeSpan.FromMinutes(2);
 
@@ -443,6 +443,17 @@ public sealed class MonitorState
                 }
             }
             if (changed) Interlocked.Increment(ref _version);
+        }
+    }
+
+    /// <summary>
+    /// Arbeitet-Zustand aller Sitzungen, auch der ausgeblendeten (Auto-Update seit 03.12.2026: Neustart nur, wenn keine arbeitet).
+    /// </summary>
+    public IReadOnlyList<Update.SessionActivity> Activity()
+    {
+        lock (_lock)
+        {
+            return _sessions.Values.Select(s => new Update.SessionActivity(s.Id, s.IsBusy, s.LastEvent)).ToList();
         }
     }
 

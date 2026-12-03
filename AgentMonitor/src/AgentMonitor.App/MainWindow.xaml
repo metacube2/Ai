@@ -8,7 +8,7 @@
         FontFamily="Segoe UI" FontSize="12.5" TextOptions.TextFormattingMode="Ideal"
         PreviewMouseWheel="Window_PreviewMouseWheel" PreviewKeyDown="Window_PreviewKeyDown">
 
-    <!-- Rahmenloses Fenster: unsichtbare Ziehraender an allen Seiten und Ecken (Wunsch Ingo: verkleinern) -->
+    <!-- Rahmenloses Fenster: unsichtbare Ziehraender an allen Seiten und Ecken (Wunsch des Auftraggebers: verkleinern) -->
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0" ResizeBorderThickness="8" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
@@ -27,7 +27,7 @@
         <SolidColorBrush x:Key="Failed" Color="#F87171"/>
         <SolidColorBrush x:Key="Idle" Color="#6B7080"/>
 
-        <!-- Balkenfuellungen dunkler als die Phasenfarben, damit die weisse Prozentzahl lesbar ist (Wunsch Ingo 17.11.) -->
+        <!-- Balkenfuellungen dunkler als die Phasenfarben, damit die weisse Prozentzahl lesbar ist (Wunsch des Auftraggebers 17.11.) -->
         <SolidColorBrush x:Key="BarBlue" Color="#1D4ED8"/>
         <SolidColorBrush x:Key="BarGreen" Color="#047857"/>
         <SolidColorBrush x:Key="BarOrange" Color="#B45309"/>
@@ -255,12 +255,41 @@
 
             <!-- Kopfzeile, zum Verschieben -->
             <Grid Grid.Row="0" Margin="12,8,8,6" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse x:Name="ActivityDot" Width="9" Height="9" Fill="{StaticResource Idle}" Margin="0,0,8,0"/>
-                    <TextBlock Text="Agenten-Monitor" Foreground="{StaticResource Text}" FontWeight="SemiBold" FontSize="13.5"/>
-                    <TextBlock x:Name="HeaderInfo" Foreground="{StaticResource Muted}" Margin="10,1,0,0"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <!-- Zwei Spalten, damit die Kurzinfo links kuerzt statt unter die Knoepfe zu laufen (Ampelknopf seit 03.12.) -->
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <DockPanel VerticalAlignment="Center" LastChildFill="True">
+                    <Ellipse x:Name="ActivityDot" DockPanel.Dock="Left" Width="9" Height="9" Fill="{StaticResource Idle}" Margin="0,0,8,0"/>
+                    <TextBlock DockPanel.Dock="Left" Text="Agenten-Monitor" Foreground="{StaticResource Text}" FontWeight="SemiBold" FontSize="13.5"/>
+                    <TextBlock x:Name="HeaderInfo" Foreground="{StaticResource Muted}" Margin="10,1,6,0" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <!-- Ampel (seit 03.12.2026): Summen je Farbe, live aus ampel.json; oeffnet das Fenster „Ampel“ -->
+                    <Button x:Name="AmpelButton" Style="{StaticResource HeaderButton}" Width="Auto" Click="AmpelButton_Click"
+                            ToolTip="Ampel: Stand der Themen">
+                        <StackPanel Orientation="Horizontal" Margin="6,0,6,0" VerticalAlignment="Center">
+                            <TextBlock Text="&#x1F6A6;" FontFamily="Segoe UI Emoji" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock x:Name="AmpelEmpty" Text="Ampel" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                            <StackPanel x:Name="AmpelCounts" Orientation="Horizontal" Visibility="Collapsed">
+                                <TextBlock x:Name="AmpelRot" Foreground="{StaticResource Text}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <Ellipse Width="12" Height="12" Fill="#EF4444" Margin="3,0,7,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="AmpelGelb" Foreground="{StaticResource Text}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <Ellipse Width="12" Height="12" Fill="#FACC15" Margin="3,0,7,0" VerticalAlignment="Center"/>
+                                <StackPanel x:Name="AmpelGrauPanel" Orientation="Horizontal">
+                                    <TextBlock x:Name="AmpelGrau" Foreground="{StaticResource Text}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <Ellipse Width="12" Height="12" Fill="#8B909C" Margin="3,0,7,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock x:Name="AmpelGruen" Foreground="{StaticResource Text}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <Ellipse Width="12" Height="12" Fill="#22C55E" Margin="3,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock x:Name="AmpelError" Text="&#x26A0;" FontFamily="Segoe UI Symbol" Foreground="{StaticResource Failed}"
+                                       FontWeight="Bold" Margin="6,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="MailButton" Style="{StaticResource HeaderButton}" Click="MailButton_Click" Content="&#x2709;"
+                            FontFamily="Segoe UI Symbol" ToolTip="Mail-Wächter: Karten, Antworten, Einstellungen"/>
                     <Button x:Name="CleanButton" Style="{StaticResource HeaderButton}" Click="CleanButton_Click" Content="&#x1F9F9;"
                             FontFamily="Segoe UI Emoji"
                             ToolTip="Aufräumen: fertige Aktionen, fertige Unteragenten und untätige Sitzungen ausblenden (laufende bleiben)"/>
@@ -284,7 +313,7 @@
                             <DataTemplate>
                                 <Grid Margin="0,0,4,8">
                                 <Border Background="{StaticResource Card}" CornerRadius="8" Padding="10,8">
-                                    <!-- Rechtsklick auf die Sitzung (Wunsch Ingo 20.11.) -->
+                                    <!-- Rechtsklick auf die Sitzung (Wunsch des Auftraggebers 20.11.) -->
                                     <Border.ContextMenu>
                                         <ContextMenu FontSize="15">
                                             <MenuItem Header="Sitzung ausblenden (bis sie wieder arbeitet)" Click="HideSession_Click"/>
@@ -345,7 +374,7 @@
                                                                 </Grid.ColumnDefinitions>
                                                                 <ProgressBar local:BarAnimation.Value="{Binding Progress, Mode=OneWay}" VerticalAlignment="Center" ToolTip="{Binding ProgressTip}">
                                                                     <ProgressBar.Style>
-                                                                        <!-- Bei Fable dunkleres Gruen (Wunsch Ingo) -->
+                                                                        <!-- Bei Fable dunkleres Gruen (Wunsch des Auftraggebers) -->
                                                                         <Style TargetType="ProgressBar" BasedOn="{StaticResource PercentBar}">
                                                                             <Style.Triggers>
                                                                                 <DataTrigger Binding="{Binding IsFable}" Value="True">
@@ -368,7 +397,7 @@
                                                                                     <MenuItem Header="Ganzen Befehl kopieren" Click="CopyAction_Click"/>
                                                                                 </ContextMenu>
                                                                             </StackPanel.ContextMenu>
-                                                                            <!-- Klick klappt den ganzen Befehl auf (Wunsch Ingo 20.11.) -->
+                                                                            <!-- Klick klappt den ganzen Befehl auf (Wunsch des Auftraggebers 20.11.) -->
                                                                             <Grid Background="Transparent" Cursor="Hand" MouseLeftButtonUp="ActionHeader_MouseLeftButtonUp"
                                                                                   ToolTip="Klicken: ganzen Befehl zeigen · Rechtsklick: kopieren">
                                                                                 <Grid.ColumnDefinitions>

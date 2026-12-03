@@ -36,10 +36,19 @@ public sealed class MonitorSettings
     /// <summary>Fertige Aktionen einzeln, zusammengefasst (Standard) oder nur laufende anzeigen.</summary>
     public AgentMonitor.Core.FinishedDisplay FinishedDisplay { get; set; } = AgentMonitor.Core.FinishedDisplay.Compact;
 
-    /// <summary>Fertige Aktionen verschwinden so viele Minuten nach ihrem Ende; 0 = nie. Standard 2 (Wunsch Ingo 20.11.).</summary>
+    /// <summary>Fertige Aktionen verschwinden so viele Minuten nach ihrem Ende; 0 = nie. Standard 2 (Wunsch des Auftraggebers 20.11.).</summary>
     public int FinishedRetentionMinutes { get; set; } = 2;
 
     public TimeSpan? FinishedRetention => FinishedRetentionMinutes > 0 ? TimeSpan.FromMinutes(FinishedRetentionMinutes) : null;
+
+    /// <summary>Mail-Wächter (seit 26.11.2026): Absenderliste, Intervall, Rechte der stillen Analyse (alle aus).</summary>
+    public AgentMonitor.Core.Mail.MailWatchSettings Mail { get; set; } = new();
+
+    /// <summary>Vorlesen der Antwort-Zusammenfassung ueber tts.ingok.ch (seit 27.11.2026).</summary>
+    public AgentMonitor.Core.Speech.SpeechSettings Speech { get; set; } = new();
+
+    /// <summary>Auto-Update ueber GitHub Releases (seit 03.12.2026): pruefen und automatisch installieren, beides Standard an.</summary>
+    public AgentMonitor.Core.Update.UpdateSettings Update { get; set; } = new();
 
     /// <summary>Beim ersten Start einmal den Autostart einrichten; danach gilt, was im Tray-Menue gewaehlt ist.</summary>
     public bool AutostartInitialized { get; set; }
@@ -49,6 +58,10 @@ public sealed class MonitorSettings
     /// Rohdaten Befehle und Pfade enthalten.
     /// </summary>
     public bool DebugLog { get; set; }
+
+    /// <summary>Felder einer neueren Version bleiben beim Speichern erhalten (seit 1.4.1).</summary>
+    [System.Text.Json.Serialization.JsonExtensionData]
+    public System.Collections.Generic.Dictionary<string, JsonElement>? Extra { get; set; }
 
     public static string Folder =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AgentMonitor");
@@ -66,7 +79,10 @@ public sealed class MonitorSettings
         }
         catch (Exception)
         {
-            // Kaputte Datei: mit Standardwerten weiter, beim naechsten Speichern wird sie ersetzt.
+            // Kaputte Datei: mit Standardwerten weiter, beim naechsten Speichern wird sie ersetzt. Vorher beiseite legen,
+            // weil Absenderliste und Arbeitsordner des Mail-Waechters seit 03.12.2026 nur noch hier stehen (keine Vorgabe im Code).
+            try { File.Copy(FilePath, FilePath + $".kaputt-{DateTime.Now:yyyyMMdd-HHmmss}", overwrite: true); }
+            catch (Exception) { }
         }
         return new();
     }

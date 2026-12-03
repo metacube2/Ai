@@ -42,6 +42,20 @@ if (Test-Path $SettingsPath) {
     Write-Host "Hooks entfernt: $removed. Sicherung: $backup"
 }
 
+# Anweisung zum Vorlesen aus ~/.claude/CLAUDE.md nehmen (nur der markierte Block, Sicherung vorher)
+$claudeMd = Join-Path (Split-Path $SettingsPath -Parent) 'CLAUDE.md'
+if (Test-Path $claudeMd) {
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    $text = [System.IO.File]::ReadAllText($claudeMd, [System.Text.Encoding]::UTF8)
+    $pattern = '(?s)\r?\n?<!-- agentmonitor-vorlesen:start.*?<!-- agentmonitor-vorlesen:end -->\r?\n?'
+    if ([regex]::IsMatch($text, $pattern)) {
+        [System.IO.File]::WriteAllText("$claudeMd.before-agentmonitor-entfernen-$(Get-Date -Format 'yyyyMMdd-HHmmss').bak", $text, $utf8)
+        $rest = [regex]::Replace($text, $pattern, "`n").Trim()
+        if ($rest.Length -eq 0) { Remove-Item $claudeMd -Force; Write-Host 'CLAUDE.md enthielt nur den Vorlese-Block, entfernt' }
+        else { [System.IO.File]::WriteAllText($claudeMd, $rest + "`n", $utf8); Write-Host 'Vorlese-Block aus CLAUDE.md entfernt' }
+    }
+}
+
 if (-not $NoRegistry) {
     Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'AgentMonitor' -ErrorAction SilentlyContinue
     Write-Host 'Autostart entfernt'
@@ -49,6 +63,8 @@ if (-not $NoRegistry) {
 if (-not $KeepFiles -and (Test-Path $InstallDir)) {
     Remove-Item -Recurse -Force (Join-Path $InstallDir 'app') -ErrorAction SilentlyContinue
     Write-Host "Programm geloescht: $(Join-Path $InstallDir 'app')"
+    # Auto-Update (seit 03.12.2026): Downloads und Protokoll; Sicherungen app_vorher_* bleiben
+    Remove-Item -Recurse -Force (Join-Path $InstallDir 'update') -ErrorAction SilentlyContinue
 }
-Write-Host "Einstellungen und gelernte Dauern bleiben unter $env:APPDATA\AgentMonitor (bei Bedarf von Hand loeschen)."
+Write-Host "Einstellungen, gelernte Dauern und der verschluesselte Sprachschluessel bleiben unter $env:APPDATA\AgentMonitor (bei Bedarf von Hand loeschen)."
 Write-Host 'Claude-Sitzungen neu starten.'

@@ -4,6 +4,8 @@
     <ProjectReference Include="..\AgentMonitor.Core\AgentMonitor.Core.csproj" />
     <!-- Kestrel fuer den lokalen Hook-Empfang auf 127.0.0.1 (ohne Adminrechte, ohne URL-ACL). -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- Schluessel fuer den Sprachdienst verschluesselt je Windows-Benutzer (Vorlesen, seit 27.11.2026). -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="9.0.0" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -16,7 +18,6 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>AgentMonitor</AssemblyName>
     <RootNamespace>AgentMonitor.App</RootNamespace>
-    <Version>1.0.0</Version>
   </PropertyGroup>
 
 </Project>

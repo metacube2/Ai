@@ -18,6 +18,9 @@ public abstract class Observable : INotifyPropertyChanged
         field = value;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
+
+    /// <summary>Meldet eine abgeleitete Eigenschaft als geaendert (Mail-Wächter).</summary>
+    protected void RaiseChanged(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
 
 public static class Format
@@ -174,7 +177,7 @@ public sealed class AgentVm : Observable
         LastMessage = a.LastMessage is { } m && a.Phase is AgentPhase.Idle or AgentPhase.Done ? $"Ergebnis: {m}" : null;
 
         // Echte Aufgaben gehen vor. Ohne Aufgabenliste zeigt jeder arbeitende Agent eine geschaetzte Rundendauer
-        // (gelernt wie bei den Aktionen), damit auch der Hauptagent einen Prozentbalken hat (Wunsch Ingo 17.11.).
+        // (gelernt wie bei den Aktionen), damit auch der Hauptagent einen Prozentbalken hat (Wunsch des Auftraggebers 17.11.).
         if (a.TasksTotal > 0)
         {
             HasProgress = true;

@@ -1,0 +1,8 @@
+<Project>
+  <!-- Eine Versionsnummer fuer alle Programme (Monitor, Statuszeile, ampel.exe, Update-Helfer) und fuer das Release
+       (Tag agentmonitor-v<Version>, Zip AgentMonitor_win-x64_<Version>.zip). Vor jedem Release erhoehen.
+       Seit 03.12.2026 (Auto-Update ueber GitHub Releases). -->
+  <PropertyGroup>
+    <Version>1.4.1</Version>
+  </PropertyGroup>
+</Project>

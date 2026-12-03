@@ -2,6 +2,7 @@
 #
 #   1. kopiert das Programm nach %LOCALAPPDATA%\AgentMonitor\app
 #   2. traegt in ~/.claude/settings.json die HTTP-Hooks und die Statuszeile ein (bestehende Eintraege bleiben)
+#      und in ~/.claude/CLAUDE.md die Anweisung zum Vorlesen (markierter Block, Sicherung vorher)
 #   3. startet den Monitor (er traegt sich beim ersten Start selbst in den Autostart ein)
 #
 # Aufruf: Setup-AgentMonitor.cmd (Doppelklick) oder
@@ -12,7 +13,8 @@ param(
     [string]$SettingsPath = (Join-Path $env:USERPROFILE '.claude\settings.json'),
     [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'AgentMonitor'),
     [switch]$NoStart,   # fuer Tests: Monitor nicht starten
-    [switch]$Force      # eine fremde statusLine ueberschreiben
+    [switch]$Force,     # eine fremde statusLine ueberschreiben
+    [switch]$NoClaudeMd # Anweisung zum Vorlesen nicht in ~/.claude/CLAUDE.md eintragen
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,6 +39,46 @@ Copy-Item -Path (Join-Path $source '*') -Destination $appDir -Recurse -Force
 # Aus dem Internet geladenes ZIP: Dateien freigeben, sonst fragt Windows beim Start nach
 Get-ChildItem -Path $appDir -Recurse -File | Unblock-File -ErrorAction SilentlyContinue
 Write-Host "Programm kopiert nach $appDir"
+
+# 1a. Auto-Update (seit 03.12.2026): Der Monitor fragt 2 Minuten nach dem Start und dann alle 6 Stunden bei GitHub nach
+#     einem neuen Release (metacube2/Ai, Tags agentmonitor-v*) und installiert es mit AgentMonitorUpdater.exe, sobald keine
+#     Claude-Sitzung arbeitet. Beide Schalter sind ab Werk an (Tray > Update); eine bestehende Wahl in settings.json bleibt.
+if (Test-Path (Join-Path $appDir 'AgentMonitorUpdater.exe')) {
+    Write-Host 'Auto-Update eingerichtet (Tray > Update; ab Werk: pruefen und automatisch installieren).'
+} else {
+    Write-Warning 'AgentMonitorUpdater.exe fehlt im Paket: kein Auto-Update. Paket mit aktuellem Baue-Paket.ps1 neu bauen.'
+}
+
+# 1b. Vorlesen (seit 27.11.2026): Schluessel fuer tts.ingok.ch und Anweisung fuer Claude
+#     - tts_schluessel.txt neben diesem Skript wird nach %APPDATA%\AgentMonitor kopiert; der Monitor verschluesselt
+#       ihn beim Start fuer diesen Windows-Benutzer (DPAPI) und loescht die Textdatei.
+#     - In ~/.claude/CLAUDE.md kommt ein markierter Block: Claude schreibt am Ende jeder Antwort eine Zeile zum Vorlesen.
+$dataDir = Join-Path $env:APPDATA 'AgentMonitor'
+$keySrc = Join-Path $PSScriptRoot 'tts_schluessel.txt'
+if (Test-Path $keySrc) {
+    New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+    Copy-Item $keySrc (Join-Path $dataDir 'tts_schluessel.txt') -Force
+    Write-Host 'Sprachschluessel uebernommen (wird beim Start verschluesselt).'
+} else {
+    Write-Host 'Kein Sprachschluessel im Paket: Vorlesen mit der Windows-Stimme (Schluessel spaeter im Tray-Menue eintragen).'
+}
+$blockSrc = Join-Path $PSScriptRoot 'vorlesen_claude_md.txt'
+if ((Test-Path $blockSrc) -and -not $NoClaudeMd) {
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    $block = [System.IO.File]::ReadAllText($blockSrc, [System.Text.Encoding]::UTF8).Trim()
+    $claudeMd = Join-Path (Split-Path $SettingsPath -Parent) 'CLAUDE.md'
+    $text = ''
+    if (Test-Path $claudeMd) {
+        $text = [System.IO.File]::ReadAllText($claudeMd, [System.Text.Encoding]::UTF8)
+        [System.IO.File]::WriteAllText("$claudeMd.before-agentmonitor-$(Get-Date -Format 'yyyyMMdd-HHmmss').bak", $text, $utf8)
+    }
+    $pattern = '(?s)\r?\n?<!-- agentmonitor-vorlesen:start.*?<!-- agentmonitor-vorlesen:end -->\r?\n?'
+    $text = [regex]::Replace($text, $pattern, "`n").TrimEnd()
+    $text = if ($text.Length -gt 0) { $text + "`n`n" + $block + "`n" } else { $block + "`n" }
+    New-Item -ItemType Directory -Force -Path (Split-Path $claudeMd -Parent) | Out-Null
+    [System.IO.File]::WriteAllText($claudeMd, $text, $utf8)
+    Write-Host "Anweisung zum Vorlesen in $claudeMd eingetragen"
+}
 
 # 2. settings.json zusammenfuehren
 $statusExe = (Join-Path $appDir 'AgentMonitorStatus.exe') -replace '\\', '/'   # Git-Bash verschluckt Backslashes

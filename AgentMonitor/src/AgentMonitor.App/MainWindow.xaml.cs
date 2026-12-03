@@ -265,7 +265,7 @@ public partial class MainWindow : Window
         }
         bar.Visibility = Visibility.Visible;
         bar.Value = w.UsedPercent;
-        // Gruen unter 70 %, orange ab 70 %, rot ab 90 % (Wunsch Ingo).
+        // Gruen unter 70 %, orange ab 70 %, rot ab 90 % (Wunsch des Auftraggebers).
         bar.Foreground = (Brush)FindResource(w.UsedPercent >= 90 ? "BarRed" : w.UsedPercent >= 70 ? "BarOrange" : "BarGreen");
         reset.Text = w.ResetsAt is { } r ? "erneuert " + ResetText(r, now) : "";
     }
@@ -298,8 +298,13 @@ public partial class MainWindow : Window
             return $"Empfang gestört (Port {_settings.Port}): {err}";
         var last = _server.LastEvent is { } t ? $"letztes Ereignis vor {Format.Duration(now - t)}" : "noch kein Ereignis";
         var mode = _settings.Mode == DisplayMode.Popup ? "Aufpoppen" : "Immer offen";
-        return $"127.0.0.1:{_settings.Port} · {_server.EventCount} Ereignisse · {last} · {mode}";
+        // Version und Update-Hinweis vorne, damit sie beim Kuerzen sichtbar bleiben (seit 03.12.2026)
+        var version = UpdateInfo?.Invoke() is { Length: > 0 } v ? v + " · " : "";
+        return $"{version}127.0.0.1:{_settings.Port} · {_server.EventCount} Ereignisse · {last} · {mode}";
     }
+
+    /// <summary>Version und Update-Stand fuer die Fusszeile, z. B. „v1.4.0 · Update 1.4.1 bereit“.</summary>
+    public Func<string>? UpdateInfo { get; set; }
 
     // ------------------------------------------------------------------ Bedienung
 
