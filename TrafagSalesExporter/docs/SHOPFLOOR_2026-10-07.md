@@ -1,4 +1,4 @@
-# Operations (Shopfloor), Grundstand 2026-10-07, nachgefuehrt bis 2026-12-03 08:24 (Abschnitt 33 Nachtrag 4: `48510441` deployed, `SapKdTerminEnabled` und `SapNennerEnabled` ein); davor 2026-12-03 08:13 (Abschnitt 33 Nachtrag 3: P76 liefert ShopVerrSet, B1 wirksam, 978 in P76); davor 2026-12-02 15:50 (Abschnitt 33 Nachtrag 2: `T76K912974` in P76, Caches offen, B2 SAP `T76K912978` in T76); davor 2026-12-02 14:32 (Abschnitt 33 Nachtrag: B1 ueberfaellige Auftraege deployed `8d9e0d75`, B2 Board-Teil `48510441`); davor 2026-12-02 14:22 (Abschnitt 33: Fabio Punkte 7 und 8 vorbereitet, Schalter aus, deployed `b367914c`, SAP `T76K912974` nicht freigegeben); davor 2026-12-02 09:50 (Abschnitt 32: Mail Fabio 02.12., ZD05 abgenommen, Mailversand bestaetigt, Wuensche 1–6 deployed `f308280e`); davor 2026-12-01 09:04 (Abschnitt 31: Antworten Fabio 01.12., TRCZ = CZ deployed `450c532b`, ZD05 1:1 wartet auf Ingo); davor 2026-11-30 14:50 (Abschnitt 30: Punkt 13 Radar je Stichtag deployed, `d79eac7a`); davor 2026-11-30 14:39 (Abschnitt 30: Mailversand vorbereitet, `3120c8ea`, Modus aus); davor 2026-11-30 14:12 (Abschnitt 30: Punkte 14 bis 20 aus der Mail Fabio 27.11. deployed, `2016d4a0`, `3e899154`, `c15ce9d4`); davor 2026-11-30 14:00 (Abschnitt 30: 14, 15, 16, 19, 20 deployed, 17 und 18 in Arbeit); davor 2026-11-27 16:00 (Abschnitt 29: ZD05 Disponenten 001–006 und FA als Zugang produktiv, deployed `76615393`); davor 2026-11-27 (Abschnitt 8: `ShopZd05Set` ist nicht die Logik von ZD05, Befund `saptasks/shopfloor_sap/ZD05_ANALYSE_2026-11-27.md`); davor bis 2026-11-26 (Abschnitt 28.10: Mail Fabio 26.11., TV MTS entfernt, Meeting-Modus nur Abweichungen, Mailversand mit Schalter aus, Welle 2 und Punkt 9 in T76 in Arbeit); davor bis 2026-11-25 12:30 (Abschnitt 28.9: Antwort Fabio 25.11. mit Entscheiden E1 bis E3 und Freigabe Meeting-Modus; davor 06:50, Abschnitt 28: Paket Fabio 24.11., Welle 1 deployed `d8e74d2`: Kommunikation Einkauf und Offene K-Auf entfernt, Materialverfuegbarkeit je KW, Radar Verzug Einkauf/GFS); davor bis 2026-11-20 12:55 (27.6: Patch 10 Forecast Suche/Filter deployed `e3248a4`); davor bis 2026-11-19 10:12 (Abschnitt 27: Paket Fabio 19.11., deployed `591c96c`; 27.5 Fabios Antwort und Entscheide); davor bis 2026-11-17 abends (Abschnitt 26: Entscheide Fabio 17.11., AE TX = SAP, Rueckstandslisten Excel gegen Board gemessen, Plan Paket B/C; Abschnitt 25: Ergaenzung Fabio 17.11., Schnittstellen-Seite, TX-Mengen aus dem MES, Rueckstandslisten geprueft; Abschnitt 24: CO-PA und Arbeitsplatzfilter M* ein; Abschnitt 23: Layoutfilter eingeschaltet; Abschnitt 22: Paket Fabio 13.11.)
+# Operations (Shopfloor), Grundstand 2026-10-07, nachgefuehrt bis 2026-12-03 15:31 (Abschnitt 34: Mails Fabio 03.12., Rueckstands-Schnappschuss (nur zaehlen, Schalter ein), ZD05 neu bis bewertet, Freitag Gaeste zuerst, deployed 15:27 79cb7f71; Plan Disponent wartet auf Freigabe); davor 2026-12-03 08:24 (Abschnitt 33 Nachtrag 4: `48510441` deployed, `SapKdTerminEnabled` und `SapNennerEnabled` ein); davor 2026-12-03 08:13 (Abschnitt 33 Nachtrag 3: P76 liefert ShopVerrSet, B1 wirksam, 978 in P76); davor 2026-12-02 15:50 (Abschnitt 33 Nachtrag 2: `T76K912974` in P76, Caches offen, B2 SAP `T76K912978` in T76); davor 2026-12-02 14:32 (Abschnitt 33 Nachtrag: B1 ueberfaellige Auftraege deployed `8d9e0d75`, B2 Board-Teil `48510441`); davor 2026-12-02 14:22 (Abschnitt 33: Fabio Punkte 7 und 8 vorbereitet, Schalter aus, deployed `b367914c`, SAP `T76K912974` nicht freigegeben); davor 2026-12-02 09:50 (Abschnitt 32: Mail Fabio 02.12., ZD05 abgenommen, Mailversand bestaetigt, Wuensche 1–6 deployed `f308280e`); davor 2026-12-01 09:04 (Abschnitt 31: Antworten Fabio 01.12., TRCZ = CZ deployed `450c532b`, ZD05 1:1 wartet auf Ingo); davor 2026-11-30 14:50 (Abschnitt 30: Punkt 13 Radar je Stichtag deployed, `d79eac7a`); davor 2026-11-30 14:39 (Abschnitt 30: Mailversand vorbereitet, `3120c8ea`, Modus aus); davor 2026-11-30 14:12 (Abschnitt 30: Punkte 14 bis 20 aus der Mail Fabio 27.11. deployed, `2016d4a0`, `3e899154`, `c15ce9d4`); davor 2026-11-30 14:00 (Abschnitt 30: 14, 15, 16, 19, 20 deployed, 17 und 18 in Arbeit); davor 2026-11-27 16:00 (Abschnitt 29: ZD05 Disponenten 001–006 und FA als Zugang produktiv, deployed `76615393`); davor 2026-11-27 (Abschnitt 8: `ShopZd05Set` ist nicht die Logik von ZD05, Befund `saptasks/shopfloor_sap/ZD05_ANALYSE_2026-11-27.md`); davor bis 2026-11-26 (Abschnitt 28.10: Mail Fabio 26.11., TV MTS entfernt, Meeting-Modus nur Abweichungen, Mailversand mit Schalter aus, Welle 2 und Punkt 9 in T76 in Arbeit); davor bis 2026-11-25 12:30 (Abschnitt 28.9: Antwort Fabio 25.11. mit Entscheiden E1 bis E3 und Freigabe Meeting-Modus; davor 06:50, Abschnitt 28: Paket Fabio 24.11., Welle 1 deployed `d8e74d2`: Kommunikation Einkauf und Offene K-Auf entfernt, Materialverfuegbarkeit je KW, Radar Verzug Einkauf/GFS); davor bis 2026-11-20 12:55 (27.6: Patch 10 Forecast Suche/Filter deployed `e3248a4`); davor bis 2026-11-19 10:12 (Abschnitt 27: Paket Fabio 19.11., deployed `591c96c`; 27.5 Fabios Antwort und Entscheide); davor bis 2026-11-17 abends (Abschnitt 26: Entscheide Fabio 17.11., AE TX = SAP, Rueckstandslisten Excel gegen Board gemessen, Plan Paket B/C; Abschnitt 25: Ergaenzung Fabio 17.11., Schnittstellen-Seite, TX-Mengen aus dem MES, Rueckstandslisten geprueft; Abschnitt 24: CO-PA und Arbeitsplatzfilter M* ein; Abschnitt 23: Layoutfilter eingeschaltet; Abschnitt 22: Paket Fabio 13.11.)
 
 *Titel am 2026-11-12 (Doku-Pruefung) ergaenzt; bis dahin „Operations (Shopfloor), Stand 2026-10-07“. Die Stand-Zeilen unten
 stehen nicht in zeitlicher Folge; die juengste ist die vom 2026-11-17.*
@@ -1792,3 +1792,51 @@ Anlegen erst nach Fabios P76-Test; B3 TVAV/Angebote = schon gebaut in `T76K91295
   ueber `ApplyPush`/`SaveRecord` ohne `ShopfloorMail.OnRecordSaved`; er loest also keine Mails aus (geprueft im Code).
 - **Bleiben aus (brauchen Fabio oder Zugang):** `SapVerrechnungEnabled` (Abgleich mit Fabio zum selben Zeitpunkt), `Unterhalt:Stoerungen`
   (ICT-Leserecht), `Unterhalt:Operations1` (Token, API-Doku).
+
+## 34. Mails Fabio 03.12.: Rueckstands-Schnappschuss, ZD05 „neu“, Freitag Gaeste (deployed 2026-12-03 15:27 `79cb7f71`)
+
+**Mail 13:29 (Punkt 3 „Rueckstaende automatisch anlegen“):** Fabio hat in P76 VBAP, VBEP und MARC gelesen (4'068 offene,
+lieferrelevante Positionen Werk 1100, Linie ueber den Disponenten). „Ueberfaellig nach bestaetigtem Termin“ trifft nur 1 Position
+(mit Teilmengen 19), weil die Verfuegbarkeitspruefung die Bestaetigung laufend nach hinten schiebt; „bestaetigt spaeter als
+gewuenscht“ trifft 1'097 und ist zu breit. Im Board waren 34 Rueckstaende offen (TR5 24, TX 6, DW 4). **Entscheid: keine
+Rueckstaende automatisch anlegen** (*ueberholt fuer Abschnitt 33 Nachtrag 2026-12-02 14:32 B2 „automatisches Anlegen erst nach
+Fabios P76-Test“: der Test ist gemacht, angelegt wird nicht*).
+
+**Mail 14:45 (Antworten auf Ingos vier Fragen, Anhang `Entscheide_Rueckstand_Schnappschuss_2026-12-03.txt`):**
+1. Je Position ein Wert: spaetestes VBEP-EDATU mit BMENG > 0, dazu die Summe BMENG (mehrere bestaetigte Termine: 37 von 3'714).
+2. Verschiebungen vor dem Starttag werden nicht nachgeholt; die Handeintraege bleiben.
+3. Jede Verschiebung speichern, auch um einen Tag, mit Differenz in Tagen; Schwelle erst nach der Zaehlphase.
+4. Nur TR5 (EK*), TX (EL*), DW (D*); SEH bleibt draussen.
+Dazu zwei Wuensche: ZD05 „neu“ (Marco Widmer sah nur C17525 statt 7, weil der Import 02.12. 16:43 die 7 schon in den Tagesstand
+geschrieben hatte) und Freitag Gaeste als erste Seite.
+
+**Umgesetzt (Auftrag Ingo „leg los, wenn handfeld bewertet ist es bewertet, 3. ja einverstanden“), Zweig
+`shopfloor-schnappschuss-0312` auf `48510441`, Commits `42dae5cc`, `79cb7f71`, Tests 2'030/2'030:**
+- **Schnappschuss** (`ShopfloorRueckstandSnap`, Tabellen `rs_snap`, `rs_snap_ereignis` in `shopfloor.db`): laeuft im Lauf der
+  Kundenauftragstermine (Werksabruf `ShopKdTerminSet`, 04:00 und 12:45). Neue Position merkt den aktuellen bestaetigten Termin
+  als ersten; unbestaetigte merken ihn bei der ersten Bestaetigung (ohne Ereignis). Jede Abweichung wird Ereignis `spaeter`,
+  `frueher`, `menge` (gleicher Termin, andere Menge) oder `unbestaetigt`, mit Differenz zum letzten und zum ersten Termin.
+  „Verschoben“ = aktueller bestaetigter Termin spaeter als der gemerkte. Fehlende Positionen gelten als weg, ausser SAP liefert
+  weniger als die Haelfte der bisher offenen (Schutz). Legt nichts an, loest keine Mail aus. Schalter
+  `Shopfloor:SapRueckstandSnapEnabled` (wirkt nur mit `SapKdTerminEnabled`), **auf dem Server ein seit 03.12. 15:28**
+  (Sicherung `appsettings.Production.json.vor-schalter-20261203-152800.bak`). Vorschau `GET shopfloor/api/sap/rueckstand-snap`
+  (je Linie offen, bestaetigt, verschoben, Ereignisse; Liste der verschobenen TR5/TX/DW; `?alle=1` alle Linien) und
+  `.../rueckstand-snap/ereignisse`. **Erster Schnappschuss = Starttag mit dem Lauf 04.12. 04:00.**
+- **Linie:** Disponent aus dem Set (Eigenschaft `Dispo`, sobald SAP sie liefert), sonst Uebergang ueber den Disponenten der
+  juengsten Vorrats-Auftragsliste (nur Materialien mit offenem FA/PA). Ereignisse lesen die Linie beim Auswerten aus der
+  Position, werden also nachtraeglich zugeordnet. Bis zum Import des Disponenten sind die Zahlen je Linie unvollstaendig; mit
+  Fabio vorerst nur die Gesamtzahl der bestaetigten Positionen gegen seine 3'714 vergleichen (Entscheid Ingo, Frage 3).
+- **Plan SAP-Teil** `saptasks/shopfloor_sap/PLAN_DISPO_KDTERM_2026-12-03.md` (MARC-DISPO in `ZSTR_SHOP_KDTERM`, MPC_EXT DEFINE,
+  DPC_EXT GET_ENTITYSET; Ist-Stand T76 = Dateien `_kunde_neu` vom 02.12., keine offenen Auftraege). **Wartet auf Freigabe Ingo**,
+  dann Agent sap-t76, dann Freigabe/Import P76 durch Ingo. Das Board liest `Dispo` ohne neuen Deploy.
+- **Werksabruf 12:45 (vor dem Deploy, produktiv gelesen):** `ok`, 9'354 Zeilen, 4'422 Positionen (Fabio: 4'068 offen und
+  lieferrelevant; unser Abruf nimmt Positionen mit offenem Bedarf aus VBBE).
+- **ZD05 „neu“** (`ShopfloorZd05.ImportRows`): neu = am Vortag nicht auf der Liste, **oder** am Vortag neu und noch nicht
+  bewertet (kein Handfeld Bemerkung, Liefertermin, Code gefuellt; Entscheid Ingo). Import meldet `neu` (alle markierten) und
+  `neu_erstmals`. Wirkt ab dem naechsten Import (04.12. 06:45). **Die 7 Materialien vom 02.12. kommen nicht von selbst zurueck:**
+  im Tagesstand 03.12. traegt nur C17525 das Kennzeichen, und morgen wird damit verglichen. Zurueck kaemen sie nur mit einem
+  erneuten ZD05-Import des 03.12. (vergleicht dann mit dem 02.12.); das ist ein Schreibschritt auf Produktiv und wartet auf Ingo.
+- **Freitag Gaeste zuerst:** Ablauf „Shop-Floor starten“, Liste auf der Startseite und (am echten Freitag) Navigation stellen
+  freitags die Freitagsseiten an den Anfang (`agendaItems`, `buildNav`). Produktiv geprueft: Ablauf Freitag gaeste, pendenzen,
+  seh; uebrige Tage pendenzen, seh. Cache-Version `77c5b45d`.
+- **Handbuch** Kapitel 10 (Ablauf, ZD05 neu, Gaeste) nachgefuehrt in `31b07616`, **nicht deployed**, geht mit dem naechsten Deploy.

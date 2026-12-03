@@ -1,5 +1,11 @@
 # Last Change
 
+## 2026-12-03 15:32: Shopfloor Mails Fabio 03.12.: Rueckstands-Schnappschuss, ZD05 neu, Freitag Gaeste
+
+- Rueckstands-Schnappschuss (nur zaehlen, TR5/TX/DW, nichts angelegt), Schalter SapRueckstandSnapEnabled ein, erster Lauf 04.12. 04:00; api/sap/rueckstand-snap
+- ZD05 neu bleibt bis ein Handfeld bewertet ist (Entscheid Ingo); Freitag Gaeste zuerst in Ablauf, Startseite, Navigation
+- Deploy 15:27 79cb7f71 (Tests 2030/2030, bitgleich); Handbuch 31b07616 nicht deployed; Plan Disponent saptasks/shopfloor_sap/PLAN_DISPO_KDTERM_2026-12-03.md wartet auf Freigabe
+
 ## 2026-12-03 14:09: Skills aus den md-Dateien: 18 Skills, Werkzeug Tools/Ablauf, Koordinationsdatei aufgeraeumt
 
 - Elf Skills unter .claude/skills, sieben private; Uhrzeiten setzt Tools/Ablauf; Koordination 175 KB -> 36 KB; P76-Regel Freigabe je Schritt.

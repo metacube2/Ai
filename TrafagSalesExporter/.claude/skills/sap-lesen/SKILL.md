@@ -75,8 +75,9 @@ Feldnamen nie raten, sondern einmal aus `DD03L` ziehen:
 powershell -NoProfile -ExecutionPolicy Bypass -File .tmp_sap_probe/RunSapProbe.ps1 table-read DD03L --where "TABNAME = '<TABELLE>' AND AS4LOCAL = 'A'" --fields "FIELDNAME,POSITION" --rowcount 500 --format csv --quiet > <scratchpad>/dd03l.txt 2>&1
 ```
 
-Quelltext mit `abap-read <programm> --out <scratchpad>/<name>.abap --quiet`; mit `--out` landen keine Werkzeugzeilen in
-der Datei. Für Klassen wird der Name mit `=` auf 30 Zeichen aufgefüllt: `<KLASSE>==CP` für den Klassenpool, `CU`, `CO`,
+Quelltext mit `abap-read <programm> --quiet > <scratchpad>/<name>.txt 2>&1`, danach die zwei Werkzeugzeilen wie in Abschnitt 3
+entfernen. *`--out <datei>` geht über `RunSapProbe.ps1` nicht: PowerShell deutet `--out` als gemeinsamen Parameter und bricht
+mit `AmbiguousParameter` ab, ohne SAP aufzurufen (LEARNINGS 03.12.2026).* Für Klassen wird der Name mit `=` auf 30 Zeichen aufgefüllt: `<KLASSE>==CP` für den Klassenpool, `CU`, `CO`,
 `CI` für die Deklarationen, `CMxxx` für Methoden. Den Methodenindex liefert `TMDIR` (Felder `CLASSNAME`, `METHODINDX`);
 der Index ist dezimal, das Suffix zur Basis 36 (Index 68 ergibt `CM01W`). Vergleiche zweier Stände mit `diff`, nicht
 durch Lesen beider Fassungen.
