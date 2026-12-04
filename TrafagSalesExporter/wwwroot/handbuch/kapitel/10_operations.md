@@ -405,7 +405,16 @@ Die Seite zeigt, wie viel Zeit der Unterhalt für Störungen und wie viel für v
 
 ### Was man sieht
 
-Anzahl Störungen und Einsätze, Störungsdauer in Stunden, Anzahl und Aufwand vorbeugender Instandhaltungen, offene Instandhaltungen, Personal und die Anteile Störungsdauer und vorbeugende Instandhaltung an der Anwesenheit.
+Anzahl Störungen und Einsätze, Störungsdauer in Stunden, Anzahl und Aufwand vorbeugender Instandhaltungen, offene Instandhaltungen, Personal und die Anteile Störungsdauer und vorbeugende Instandhaltung an der Anwesenheit. Die Felder entsprechen dem Excel des Unterhalts. Seit dem 04.12.2026 gibt es zwei Zusatzfelder, die standardmässig ausgeblendet sind: vorbeugende Instandhaltungen CZ und archivierte offene Instandhaltungen. Das Häkchen **Zusatzfelder** in der Leiste über der Tabelle blendet sie ein; die Wahl gilt je Seite und bleibt im Browser gespeichert.
+
+### Woher die Zahlen kommen
+
+Seit dem 04.12.2026 füllt das Dashboard zwei Felder aus Operations1:
+
+- **Anzahl vorbeugende Instandhaltungen:** abgeschlossene Wartungsberichte mit Auftrag, gezählt am Schweizer Tag des Abschlusses; Berichte des Testbenutzers zählen nicht, tschechische Berichte stehen separat im Zusatzfeld CZ (Regel Fabio Palma vom 04.12.2026). Die letzten 14 Tage werden bei jedem Lauf neu geschrieben.
+- **Anzahl offene Instandhaltungen:** offene Aufträge, die heute fällig sind (Entscheid vom 04.12.2026). Ältere, nie abgeschlossene Aufträge zählen nicht. Operations1 kennt nur den heutigen Stand, frühere Tage lassen sich nicht nachtragen.
+
+Die Läufe sind um 06:50 und 12:50. Aus Operations1 gelieferte Werte ersetzen die von Hand erfassten Werte desselben Tages. Störungen kommen später aus SharePoint, sobald das Leserecht da ist. Aufwand, Personal und Bemerkungen bleiben Handeingaben.
 
 ### Wie gerechnet wird
 
@@ -417,7 +426,7 @@ Die Anteile sind Stunden geteilt durch die Anwesenheit (Mitarbeitende Schicht 1 
 
 ### Grenzen und Fallstricke
 
-Alle Werte sind von Hand erfasst. Die 8 Stunden je Person sind eine feste Annahme.
+Ausser den zwei Feldern aus Operations1 sind alle Werte von Hand erfasst. Die 8 Stunden je Person sind eine feste Annahme.
 
 ## Shopfloor: Einkauf, Fehlteile (ZD05)
 
