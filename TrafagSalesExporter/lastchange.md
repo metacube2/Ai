@@ -1,5 +1,11 @@
 # Last Change
 
+## 2026-12-04 08:09: SAP-Werkzeug-Paket fuer Fabio neu aufgelegt
+
+- Zip auf dem Desktop: aktuelle Skripte mit Pruefung der eigenen Sitzung, P76-Exporthilfen, Gateway-GET in T76, drei SAP-Skills als Paketfassung
+- Paketregeln: P76 nur lesen und nur mit Freigabe je Schritt; 72 SAP-Learnings seit 11.11., Nachtrag in der Bedienung; Fabios eigene Ergaenzungen bleiben im alten Ordner
+- Doku: saptasks/SAP_ARBEITSWEISE_UND_WERKZEUGE.md Abschnitt 7, LEARNINGS
+
 ## 2026-12-03 15:32: Shopfloor Mails Fabio 03.12.: Rueckstands-Schnappschuss, ZD05 neu, Freitag Gaeste
 
 - Rueckstands-Schnappschuss (nur zaehlen, TR5/TX/DW, nichts angelegt), Schalter SapRueckstandSnapEnabled ein, erster Lauf 04.12. 04:00; api/sap/rueckstand-snap

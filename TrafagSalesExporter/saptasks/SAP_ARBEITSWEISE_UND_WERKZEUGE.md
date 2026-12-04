@@ -1,6 +1,6 @@
 # SAP: Arbeitsweise und Werkzeuge
 
-Stand: 2026-12-03 14:08 (zitierte P76-Fassung nie schreiben als ueberholt markiert, Entscheid Freigabe je Schritt); davor 2026-11-19 (Fabios Paket `sap-werkzeug.zip` verglichen: vier korrigierte GUI-Skripte und drei P76-Exporthilfen uebernommen, Abschnitt 6 und 7; Token-Regel in Abschnitt 6 „Auswerten“); davor 2026-11-12 (Doku-Pruefung: ueberholte Stellen im Grundtext markiert, vor allem Passworteingabe, Sitzungsindex 0, Reihenfolge der Gateway-Caches, Quelltext lesen; neuer Unterabschnitt „Gateway-Caches“ in Abschnitt 3, nur aus vorhandenen Quellen zusammengetragen. Der Grundtext stammt vom 2026-09-03 und ist nicht durchgehend nachgezogen; wo er einem juengeren datierten Nachtrag, `docs/rag/LEARNINGS.md` oder `.claude/agents/sap-t76.md` widerspricht, steht das an der Stelle als Vermerk); davor 2026-09-03, Abschnitt 7 ergaenzt 2026-11-11 („Erst Plan, dann genau den Plan ausfuehren“), Nachträge bis 2026-11-06 am Ende (zuletzt SE09: Auftraege verschmelzen, Objekte von Hand aufnehmen, `SapGuiT76Hilfe.vbs`), Abschnitt 3 berichtigt 2026-11-02 (Aktivieren trotz Syntaxfehler), dazu eingeschobene Nachträge bis 2026-10-16 in den Abschnitten 0, 3 und 6
+Stand: 2026-12-04 08:09 (Abschnitt 7: Neuauflage des SAP-Werkzeug-Pakets fuer Fabio (Desktop, Skripte mit Id-Pruefung, drei Skills, P76 Freigabe je Schritt, 72 Learnings)); davor 2026-12-03 14:08 (zitierte P76-Fassung nie schreiben als ueberholt markiert, Entscheid Freigabe je Schritt); davor 2026-11-19 (Fabios Paket `sap-werkzeug.zip` verglichen: vier korrigierte GUI-Skripte und drei P76-Exporthilfen uebernommen, Abschnitt 6 und 7; Token-Regel in Abschnitt 6 „Auswerten“); davor 2026-11-12 (Doku-Pruefung: ueberholte Stellen im Grundtext markiert, vor allem Passworteingabe, Sitzungsindex 0, Reihenfolge der Gateway-Caches, Quelltext lesen; neuer Unterabschnitt „Gateway-Caches“ in Abschnitt 3, nur aus vorhandenen Quellen zusammengetragen. Der Grundtext stammt vom 2026-09-03 und ist nicht durchgehend nachgezogen; wo er einem juengeren datierten Nachtrag, `docs/rag/LEARNINGS.md` oder `.claude/agents/sap-t76.md` widerspricht, steht das an der Stelle als Vermerk); davor 2026-09-03, Abschnitt 7 ergaenzt 2026-11-11 („Erst Plan, dann genau den Plan ausfuehren“), Nachträge bis 2026-11-06 am Ende (zuletzt SE09: Auftraege verschmelzen, Objekte von Hand aufnehmen, `SapGuiT76Hilfe.vbs`), Abschnitt 3 berichtigt 2026-11-02 (Aktivieren trotz Syntaxfehler), dazu eingeschobene Nachträge bis 2026-10-16 in den Abschnitten 0, 3 und 6
 
 Diese Datei beantwortet eine einzige Frage: **Wie kommt eine neue Sitzung schnell zu
 belastbaren SAP-Ergebnissen, ohne dieselben Sackgassen noch einmal zu durchlaufen?**
@@ -1189,6 +1189,23 @@ ungesicherten Aenderungen bis 19.11.), verglichen am 2026-11-19 per `diff`:**
 - *Wissen:* Fabios `wissen\SAP_LEARNINGS.md` hat gegenueber dem 11.11. 66 neue Zeilen (11.11. bis 19.11.); die
   fuer uns wichtigen stehen in `docs/rag/LEARNINGS.md` 2026-11-19. Eine Token-Regel enthaelt das Paket nicht;
   Textvorschlag fuer Fabios `CLAUDE.md` ging am 19.11. im Chat an Ingo.
+
+**Paket fuer Fabio, Neuauflage (2026-12-04, Auftrag Ingo „bringe auf neusten Stand, Zip auf Desktop“):**
+`Desktop\SAP-Werkzeug_2026-12-04.zip` (38 Dateien), gebaut im Scratchpad aus dem Paket vom 11.11.; `.tmp_sap_probe/` und
+die Skills im Repo unveraendert. Neu darin: die Repo-Fassungen von `P76Lesen.vbs`, `P76SitzungSchliessen.vbs`,
+`SapGuiP76Hilfe.vbs`, `SapGuiT76Hilfe.vbs` (Id-Vergleich, `gridcols`), dazu `P76Se16Export.vbs`, `P76Se16nExport.vbs`,
+`P76SitzungAufraeumen.vbs` und `SapGuiT76GatewayGet.vbs` (alle mit Pruefung der eigenen Sitzung). Nicht aufgenommen:
+`SapGuiGatewayStatusP76.vbs` (Sitzungsindex ohne Id-Pruefung) und alle Skripte fuer Auftraege, Klassen und Caches.
+Die Skills `sap-gui-sitzung`, `sap-lesen` und `sap-plan-zwei-phasen` liegen als Paketfassung unter `.claude\skills\`
+(Pfade umgeschrieben, Kopfnotiz „Ingo meint den Benutzer des Pakets“); `gateway-set-aendern` und `sap-transportauftrag`
+fehlen bewusst, ihre Skripte sind nicht im Paket. `CLAUDE.md` des Pakets: P76 nur lesen **und nur mit Freigabe des
+Menschen je Schritt** (wie Ingos Regel vom 03.12.), keine Wegwerfskripte, SAP-GUI-Sicherheit nur der Mensch,
+`MSYS_NO_PATHCONV=1`. `wissen\SAP_LEARNINGS.md` um 72 SAP-Zeilen aus `docs/rag/LEARNINGS.md` seit 11.11. ergaenzt
+(ohne Spalte Detail, zwei Finanzzeilen mit Personennamen weggelassen), `SAP_BEDIENUNG.md` mit Nachtrag oben,
+`LIESMICH.md` mit Abschnitt „Neu seit 11.11.“. Fabios eigene Ergaenzungen (IC-Wochenlauf-Skripte, eigene Learnings,
+Git-Repo, siehe oben) kennt das Paket nicht; das LIESMICH sagt deshalb: alten Ordner behalten, Eigenes von Hand
+uebernehmen. `RunSapProbe.ps1` des Pakets hat dieselbe `--out`-Falle wie unseres (Skill `sap-lesen` nennt sie).
+Verteilung an Fabio macht Ingo.
 
 **RFC-Rechte von FPA in T76 (gelesen 2026-11-11, AGR_USERS/AGR_1251/TFDIR):** FPA hat `Z_RFC_ALLES_RW` (seit 2010), dieselbe
 RFC-Rolle wie KOI. Damit gehen `system-info` (SRFC) und `table-read` (SDTX; S_TABU_DIS 03 fuer &NC&, AA-OZ, QA-ZZ, ohne P*).
