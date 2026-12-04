@@ -284,9 +284,12 @@ public static class ShopfloorEndpoints
         try
         {
             var sync = c.RequestServices.GetRequiredService<ShopfloorUnterhaltSync>();
-            var result = quelle == "stoerungen"
-                ? await sync.StoerungenAsync(write, c.RequestAborted)
-                : await sync.Operations1Async(write, c.RequestAborted);
+            var result = quelle switch
+            {
+                "stoerungen" => await sync.StoerungenAsync(write, c.RequestAborted),
+                "wartungen" => await sync.WartungenAsync(write, c.RequestAborted),
+                _ => await sync.Operations1Async(write, c.RequestAborted)
+            };
             return J(c, result);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -549,7 +552,10 @@ public static class ShopfloorEndpoints
         g.MapPost("/unterhalt/stoerungen", async Task<IResult> (HttpContext c) => await Unterhalt(c, "stoerungen", true));
         g.MapGet("/unterhalt/operations1", async Task<IResult> (HttpContext c) => await Unterhalt(c, "operations1", false));
         g.MapPost("/unterhalt/operations1", async Task<IResult> (HttpContext c) => await Unterhalt(c, "operations1", true));
-        // Wartungen (Reports) nur lesend auswerten, Regel Fabio 04.12.2026; ?monat=JJJJ-MM (Vorgabe Vormonat)
+        // Wartungen (Regel Fabio 04.12.2026): GET = Vorschau je Tag mit Monatssummen, POST = schreiben
+        g.MapGet("/unterhalt/wartungen", async Task<IResult> (HttpContext c) => await Unterhalt(c, "wartungen", false));
+        g.MapPost("/unterhalt/wartungen", async Task<IResult> (HttpContext c) => await Unterhalt(c, "wartungen", true));
+        // Reports nur lesend auswerten (Felder, Verteilungen, Monatszaehlung je Datumsfeld); ?monat=JJJJ-MM (Vorgabe Vormonat)
         g.MapGet("/unterhalt/operations1/reports", async Task<IResult> (HttpContext c) =>
         {
             try

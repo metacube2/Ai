@@ -4708,6 +4708,12 @@
      "group": "Störungen & Instandhaltung"
     },
     {
+     "key": "vih_anz_cz",
+     "label": "Anzahl vorbeugende Instandhaltungen CZ (separat)",
+     "type": "num",
+     "group": "Störungen & Instandhaltung"
+    },
+    {
      "key": "vih_h",
      "label": "Aufwand vorbeugende Instandhaltungen",
      "type": "num",

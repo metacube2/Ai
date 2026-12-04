@@ -86,8 +86,25 @@ public sealed class ShopfloorOperations1Options
     /// <c>ih_offen</c>, sondern stehen separat in <c>ih_offen_arch</c>.</summary>
     public string ArchivFeld { get; set; } = "archived";
 
-    /// <summary>Pfad der ausgefuehrten Wartungen (Reports), Regel Fabio 04.12. Nur Vorschau, bis die Zaehlung abgeglichen ist.</summary>
+    /// <summary>Pfad der ausgefuehrten Wartungen (Reports), Regel Fabio 04.12.</summary>
     public string ReportsPfad { get; set; } = "reports";
+
+    /// <summary>Wartungen (vih_anz, vih_anz_cz) automatisch schreiben, Zeiten wie <see cref="ShopfloorUnterhaltOptions.Zeiten"/>.
+    /// Eigener Schalter, damit die offenen Instandhaltungen die Handwerte der Wartungen nie beruehren.</summary>
+    public bool WartungenEnabled { get; set; }
+
+    /// <summary>Abschlusstag eines Reports. Die API hat kein Abschlussfeld; bei done ist die letzte Aenderung der Abschluss
+    /// (November 2026: updatedAt und createdAt ergeben beide Fabios Kontrollwert 63).</summary>
+    public string ReportsDatumFeld { get; set; } = "updatedAt";
+
+    /// <summary>Sprache der tschechischen Reports; diese zaehlen separat als CZ (Regel Fabio: CZ nicht mit CH zusammenzaehlen).</summary>
+    public string CzLocale { get; set; } = "cs";
+
+    /// <summary>Testbenutzer, dessen Reports nicht zaehlen (Ersteller oder letzter Bearbeiter, Teiltext, Gross/Klein egal).</summary>
+    public string DummyName { get; set; } = "dummy";
+
+    /// <summary>So viele Kalendertage zurueck neu schreiben (nachtraeglich abgeschlossene Reports).</summary>
+    public int WartungenTageZurueck { get; set; } = 14;
 
     /// <summary>Feld mit der Liste in der Antwort; leer = Antwort ist eine Liste oder das erste Feld data/items/results/orders.</summary>
     public string ListenFeld { get; set; } = string.Empty;
@@ -269,6 +286,42 @@ public static class ShopfloorUnterhalt
     }
 
     /// <summary>
+    /// Wartungen je Schweizer Tag nach Regel Fabio 04.12.2026: Reports im Zustand done, die an einem Order haengen, ohne Testbenutzer
+    /// „Dummy“, am Tag des Abschlusses (<see cref="ShopfloorOperations1Options.ReportsDatumFeld"/>); tschechische Reports separat.
+    /// Arbeitstage von <paramref name="von"/> bis <paramref name="bis"/> mit 0, andere Tage nur mit Wartung.
+    /// </summary>
+    public static List<JsonObject> Wartungen(IEnumerable<JsonObject> reports, ShopfloorOperations1Options o, DateOnly von, DateOnly bis)
+    {
+        var je = new SortedDictionary<DateOnly, (int Ch, int Cz)>();
+        foreach (var r in reports)
+        {
+            if (Norm(Status(r, o.StatusFeld)) != "done" || Text(r, "orderId").Length == 0)
+                continue;
+            if (o.DummyName.Length > 0 && new[] { "createdByUserName", "updatedByUserName" }
+                    .Any(f => Text(r, f).Contains(o.DummyName, StringComparison.OrdinalIgnoreCase)))
+                continue;
+            if (TagSchweiz(Text(r, o.ReportsDatumFeld)) is not { } tag || tag < von || tag > bis)
+                continue;
+            var alt = je.GetValueOrDefault(tag);
+            je[tag] = string.Equals(Text(r, "localeCode"), o.CzLocale, StringComparison.OrdinalIgnoreCase)
+                ? (alt.Ch, alt.Cz + 1) : (alt.Ch + 1, alt.Cz);
+        }
+        var tage = new List<JsonObject>();
+        for (var d = von; d <= bis; d = d.AddDays(1))
+        {
+            var (ch, cz) = je.GetValueOrDefault(d);
+            if (!ShopfloorKalender.IstArbeitstag(d) && ch + cz == 0)
+                continue;
+            tage.Add(new JsonObject
+            {
+                ["day"] = d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                ["werte"] = new JsonObject { [Modul] = new JsonObject { ["vih_anz"] = ch, ["vih_anz_cz"] = cz } }
+            });
+        }
+        return tage;
+    }
+
+    /// <summary>
     /// Auswertung der Reports ohne Personendaten (Wartungen, Regel Fabio 04.12.): je Zustand, Sprache, mit/ohne Order, archiviert,
     /// Treffer „Dummy“ je Namensfeld, cycleTime (Kennzahlen), Schluessel von assignment/classCharacteristics, dazu je Datumsfeld die
     /// Reports im Monat <paramref name="monat"/> (Schweizer Tag) ueber alle Zustaende und nur done mit Order (Kontrollwert Fabio: 63).
@@ -402,7 +455,7 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
             try
             {
                 var u = _options.CurrentValue.Unterhalt;
-                if ((u.Stoerungen.Enabled || u.Operations1.Enabled)
+                if ((u.Stoerungen.Enabled || u.Operations1.Enabled || u.Operations1.WartungenEnabled)
                     && ShopfloorSapSync.DueSlot(u.ZeitenListe(), DateTime.Now, _letzterSlot) is { } slot)
                 {
                     _letzterSlot = slot;
@@ -410,6 +463,8 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
                         await Lauf("stoerungen", () => StoerungenAsync(true, stoppingToken));
                     if (u.Operations1.Enabled)
                         await Lauf("operations1", () => Operations1Async(true, stoppingToken));
+                    if (u.Operations1.WartungenEnabled)
+                        await Lauf("wartungen", () => WartungenAsync(true, stoppingToken));
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -613,6 +668,65 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
                 return (eintraege, seite + 1, false);
         }
         return (eintraege, Math.Max(1, o.MaxSeiten), true);
+    }
+
+    /// <summary>
+    /// Wartungen (Regel Fabio 04.12.): Reports lesen, je Tag zaehlen (CH in vih_anz, CZ in vih_anz_cz), mit <paramref name="write"/> die
+    /// letzten <see cref="ShopfloorOperations1Options.WartungenTageZurueck"/> Tage schreiben (Handwerte bleiben). Dazu die Summe des
+    /// Vormonats und des laufenden Monats fuer den Abgleich mit Samuels Power BI.
+    /// </summary>
+    public async Task<JsonObject> WartungenAsync(bool write, CancellationToken ct)
+    {
+        var o = _options.CurrentValue.Unterhalt.Operations1;
+        if (string.IsNullOrWhiteSpace(o.Token))
+            throw new InvalidOperationException("Shopfloor:Unterhalt:Operations1:Token fehlt (Token des technischen API-Benutzers, nur auf dem Server).");
+        await _gate.WaitAsync(ct);
+        try
+        {
+            using var http = Client(o);
+            var (reports, seiten, gekappt) = await AlleSeitenAsync(http, o, o.ReportsPfad, [], ct);
+            var heute = DateOnly.FromDateTime(DateTime.Today);
+            var ersterDiesMonat = new DateOnly(heute.Year, heute.Month, 1);
+            JsonObject Summe(DateOnly von, DateOnly bis)
+            {
+                var t = ShopfloorUnterhalt.Wartungen(reports, o, von, bis);
+                return new JsonObject
+                {
+                    ["von"] = von.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    ["bis"] = bis.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    ["ch"] = t.Sum(x => x["werte"]![ShopfloorUnterhalt.Modul]!["vih_anz"]!.GetValue<int>()),
+                    ["cz"] = t.Sum(x => x["werte"]![ShopfloorUnterhalt.Modul]!["vih_anz_cz"]!.GetValue<int>())
+                };
+            }
+            var tage = ShopfloorUnterhalt.Wartungen(reports, o, heute.AddDays(-Math.Clamp(o.WartungenTageZurueck, 0, 90)), heute);
+            var result = new JsonObject
+            {
+                ["ok"] = true,
+                ["zeit"] = Jetzt(),
+                ["seiten"] = seiten,
+                ["gekappt"] = gekappt,
+                ["reports"] = reports.Count,
+                ["vormonat"] = Summe(ersterDiesMonat.AddMonths(-1), ersterDiesMonat.AddDays(-1)),
+                ["laufender_monat"] = Summe(ersterDiesMonat, heute),
+                ["tage"] = new JsonArray(tage.Select(t => (JsonNode)new JsonObject
+                {
+                    ["day"] = t["day"]!.GetValue<string>(),
+                    ["vih_anz"] = t["werte"]![ShopfloorUnterhalt.Modul]!["vih_anz"]!.DeepClone(),
+                    ["vih_anz_cz"] = t["werte"]![ShopfloorUnterhalt.Modul]!["vih_anz_cz"]!.DeepClone()
+                }).ToArray()),
+                ["geschrieben"] = false
+            };
+            if (write && !gekappt && reports.Count > 0)
+            {
+                result["ergebnis"] = Schreibe(tage, ShopfloorUnterhalt.QuelleOperations1, out var _);
+                result["geschrieben"] = true;
+            }
+            return result;
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     /// <summary>Wartungen (Reports) nur lesen und ohne Personendaten auswerten; schreibt nichts. Monat: ?monat=JJJJ-MM, Vorgabe Vormonat.</summary>

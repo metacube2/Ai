@@ -48,6 +48,29 @@ public class ShopfloorOperations1Tests
     }
 
     [Fact]
+    public void Wartungen_Nach_Fabios_Regel_04_12()
+    {
+        var r = new List<JsonObject>
+        {
+            new() { ["state"] = "done", ["orderId"] = "o1", ["localeCode"] = "de", ["updatedAt"] = "2026-11-30T23:30:00Z" },   // CH, 01.12. Schweizer Zeit
+            new() { ["state"] = "done", ["orderId"] = "o2", ["localeCode"] = "cs", ["updatedAt"] = "2026-12-01T08:00:00Z" },   // CZ separat
+            new() { ["state"] = "done", ["localeCode"] = "de", ["updatedAt"] = "2026-12-01T08:00:00Z" },                       // ohne Order
+            new() { ["state"] = "paused", ["orderId"] = "o3", ["updatedAt"] = "2026-12-01T08:00:00Z" },                        // nicht erledigt
+            new() { ["state"] = "done", ["orderId"] = "o4", ["updatedAt"] = "2026-12-01T08:00:00Z", ["createdByUserName"] = "Dummy" },
+            new() { ["state"] = "done", ["orderId"] = "o5", ["updatedAt"] = "2026-12-02T08:00:00Z", ["updatedByUserName"] = "dummy test" }
+        };
+        var o = new ShopfloorOperations1Options();
+        Assert.False(o.WartungenEnabled);
+        var tage = ShopfloorUnterhalt.Wartungen(r, o, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 2));
+        Assert.Equal(2, tage.Count);
+        var t1 = tage[0]["werte"]!["unterhalt"]!;
+        Assert.Equal("2026-12-01", tage[0]["day"]!.GetValue<string>());
+        Assert.Equal(1, t1["vih_anz"]!.GetValue<int>());
+        Assert.Equal(1, t1["vih_anz_cz"]!.GetValue<int>());
+        Assert.Equal(0, tage[1]["werte"]!["unterhalt"]!["vih_anz"]!.GetValue<int>());
+    }
+
+    [Fact]
     public void Reports_Auswertung_Ohne_Namen_Mit_Monatszaehlung()
     {
         var r = new List<JsonObject>
