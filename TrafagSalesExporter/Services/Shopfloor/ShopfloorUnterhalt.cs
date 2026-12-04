@@ -81,6 +81,12 @@ public sealed class ShopfloorOperations1Options
 
     public string OffenStatus { get; set; } = "not-started,in-progress,paused,problem";
 
+    /// <summary>Header <c>accept-version</c>, den die API verlangt (Mail zum API-Benutzer API_User_Shopfloor, 04.12.2026). Leer = ohne Header.</summary>
+    public string AcceptVersion { get; set; } = "2026-10-19";
+
+    /// <summary>Pause zwischen zwei Seiten in Millisekunden; die API erlaubt hoechstens 100 Anfragen pro Minute.</summary>
+    public int PauseMs { get; set; } = 700;
+
     public string? Proxy { get; set; }
 }
 
@@ -407,12 +413,16 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
             using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(60) };
             http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", o.Token.Trim());
             http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            if (!string.IsNullOrWhiteSpace(o.AcceptVersion))
+                http.DefaultRequestHeaders.TryAddWithoutValidation("accept-version", o.AcceptVersion.Trim());
             var basis = o.BaseUrl.TrimEnd('/');
             string? url = $"{basis}/{o.OrdersPfad.TrimStart('/')}";
             var eintraege = new List<JsonObject>();
             var seiten = 0;
             for (; url is not null && seiten < 50; seiten++)
             {
+                if (seiten > 0 && o.PauseMs > 0)
+                    await Task.Delay(o.PauseMs, ct);   // Ratenlimit 100 Anfragen pro Minute
                 using var resp = await http.GetAsync(url, ct);
                 var text = await resp.Content.ReadAsStringAsync(ct);
                 if (!resp.IsSuccessStatusCode)
