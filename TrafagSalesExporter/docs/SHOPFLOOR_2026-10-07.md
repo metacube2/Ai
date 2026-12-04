@@ -1929,3 +1929,5 @@ krank)“ und „Forecast, Leistung pro Linie“ (geplante FTE aus denselben Lis
   allen Linien „Leistung fehlt“, bis der Teamleiter den Startwert uebernimmt oder korrigiert.
 - **Personendaten:** Bei der Strukturpruefung sind lokal Namen in die Werkzeugausgabe gelangt (nicht weitergegeben, Kopien
   geloescht, siehe LEARNINGS 04.12.).
+- **Handbuch** Kapitel 10 (Forecast-Leistung, FTE aus Tageswerten, Personal aus den Abwesenheitslisten) in `358c3c17` und `5878d86e` auf
+  `shopfloor-schnappschuss-0312`, **nicht deployed**, geht mit dem naechsten Deploy.
