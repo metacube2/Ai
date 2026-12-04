@@ -1,5 +1,11 @@
 # Last Change
 
+## 2026-12-04 13:47: Shopfloor Abwesenheiten und Forecast Leistung/FTE
+
+- Abwesenheiten aus den Abwesenheitslisten PPA gebaut (MA Schicht 1/2/3, frei, krank, Ausleihe), Schalter aus; wartet auf ICT-Leserecht fuer TRAGVAPP401$
+- Forecast: FTE aus den Tageswerten, Leistung nur gepflegt mit Aenderungsprotokoll, Historie als Startwert
+- Deploy 13:40 9b6f6526
+
 ## 2026-12-04 11:20: Shopfloor B4 Unterhalt aus Operations1, B5 Verrechnung ein
 
 - Operations1: Blaettern, state, archivierte separat, offene Instandhaltungen = heute faellige (dueDate), Wartungen nach Regel Fabio, Handwerte ueberschreiben
