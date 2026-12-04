@@ -107,6 +107,9 @@ public sealed class ShopfloorOptions
     /// <summary>Unterhalt automatisch statt Handeingabe (Fabio Punkt 7, 2026-12-02), Standard aus; siehe <see cref="ShopfloorUnterhaltOptions"/>.</summary>
     public ShopfloorUnterhaltOptions Unterhalt { get; set; } = new();
 
+    /// <summary>Abwesenheiten aus den Abwesenheitslisten PPA (Regel 04.12.2026), Standard aus; siehe <see cref="ShopfloorAbwesenheitOptions"/>.</summary>
+    public ShopfloorAbwesenheitOptions Abwesenheit { get; set; } = new();
+
     /// <summary>Planauftraege mit diesen Beschaffungsarten nicht anzeigen (Entscheid Fabio E2 25.11.2026: nur Eigenfertigung = ohne F).</summary>
     public List<string> PaBeskzAusschluss { get; set; } = ["F"];
 

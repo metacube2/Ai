@@ -115,6 +115,9 @@ public static class ShopfloorEndpoints
         // Unterhalt aus SharePoint und Operations1 (Fabio Punkt 7, 2026-12-02), beide Schalter Standard aus
         services.AddSingleton<ShopfloorUnterhaltSync>();
         services.AddHostedService(sp => sp.GetRequiredService<ShopfloorUnterhaltSync>());
+        // Abwesenheiten aus den Abwesenheitslisten PPA (Regel 04.12.2026), Schalter Standard aus
+        services.AddSingleton<ShopfloorAbwesenheitSync>();
+        services.AddHostedService(sp => sp.GetRequiredService<ShopfloorAbwesenheitSync>());
         // Operations KPI Liefertreue (2026-10-14), Doku docs/OPERATIONS_KPI_2026-10-14.md
         services.AddSingleton<KpiLiefertreueSync>();
         services.AddHostedService(sp => sp.GetRequiredService<KpiLiefertreueSync>());
@@ -271,6 +274,20 @@ public static class ShopfloorEndpoints
         try
         {
             return J(c, await c.RequestServices.GetRequiredService<ShopfloorSapSync>().VerrechnungAsync(write, c.RequestAborted));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return Results.Json(new { ok = false, meldung = ex.GetBaseException().Message }, statusCode: 502);
+        }
+    }
+
+    private static async Task<IResult> Abwesenheit(HttpContext c, bool write)
+    {
+        try
+        {
+            var a = c.Request.Query["ab"].ToString();
+            DateOnly? ab = DateOnly.TryParseExact(a, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
+            return J(c, await c.RequestServices.GetRequiredService<ShopfloorAbwesenheitSync>().LaufAsync(write, c.RequestAborted, ab));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -547,6 +564,10 @@ public static class ShopfloorEndpoints
         // Fabio 02.12.2026 Punkt 8 und 7: Verrechnung bis morgen (SAP), Stoerungen (SharePoint), offene Instandhaltungen (Operations1)
         g.MapGet("/sap/verrechnung", async Task<IResult> (HttpContext c) => await Verrechnung(c, false));
         g.MapPost("/sap/verrechnung", async Task<IResult> (HttpContext c) => await Verrechnung(c, true));
+        // Abwesenheiten (Regel 04.12.2026): GET = Vorschau (Konto, Lesbarkeit, Summen, unbekannte Codes; ?ab=JJJJ-MM-TT), POST = schreiben
+        g.MapGet("/abwesenheit/status", (HttpContext c) => J(c, c.RequestServices.GetRequiredService<ShopfloorAbwesenheitSync>().LastResult.DeepClone()));
+        g.MapGet("/abwesenheit", async Task<IResult> (HttpContext c) => await Abwesenheit(c, false));
+        g.MapPost("/abwesenheit", async Task<IResult> (HttpContext c) => await Abwesenheit(c, true));
         g.MapGet("/unterhalt/status", (HttpContext c) => J(c, c.RequestServices.GetRequiredService<ShopfloorUnterhaltSync>().LastResult.DeepClone()));
         g.MapGet("/unterhalt/stoerungen", async Task<IResult> (HttpContext c) => await Unterhalt(c, "stoerungen", false));
         g.MapPost("/unterhalt/stoerungen", async Task<IResult> (HttpContext c) => await Unterhalt(c, "stoerungen", true));

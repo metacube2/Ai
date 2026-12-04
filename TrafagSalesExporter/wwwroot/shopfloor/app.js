@@ -2040,11 +2040,11 @@ async function zdImportAbc(file) {
 
 /* ================================================================ 7.5 Forecast nächste Woche */
 const FC_DEPTS = [
-  { dept: "SEH", mod: "seh", shifts: ["ma1", "ma2"] }, { dept: "TR5", mod: "tr5", shifts: ["ma1", "ma2"] },
-  { dept: "TX", mod: "tx", shifts: ["ma1", "ma2", "ma3"] }, { dept: "DW", mod: "dw", shifts: ["ma1", "ma2", "ma3"] },
+  { dept: "SEH", mod: "seh", shifts: ["ma1", "ma2", "ma_ein"] }, { dept: "TR5", mod: "tr5", shifts: ["ma1", "ma2", "ma_ein"] },
+  { dept: "TX", mod: "tx", shifts: ["ma1", "ma2", "ma3", "ma_ein"] }, { dept: "DW", mod: "dw", shifts: ["ma1", "ma2", "ma3", "ma_ein"] },
   { dept: "DS", mod: "dw", shifts: [] },   // 2026-10-15: Dichtesensoren separat (Disponenten DS1, DS2, DSN); Leistung Stk/FTE manuell erfassen
   ];
-const SHIFT_LBL = { ma1: "Schicht 1 Früh", ma2: "Schicht 2 Spät", ma3: "Schicht 3 Nacht" };
+const SHIFT_LBL = { ma1: "Schicht 1 Früh", ma2: "Schicht 2 Spät", ma3: "Schicht 3 Nacht", ma_ein: "Aus anderer Linie ausgeliehen" };
 const FC = { sel: "TX", data: null, hist: null, monday: null, showOrders: true, ordF: {}, ordL: {}, all: [] };
 const f1 = v => (v == null || !isFinite(v)) ? "–" : new Intl.NumberFormat("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v);
 const median = a => { const b = a.filter(x => isFinite(x)).sort((x, y) => x - y); if (!b.length) return null; const m = Math.floor(b.length / 2); return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
@@ -2054,10 +2054,13 @@ async function viewForecast() {
   const q = new URLSearchParams(location.hash.split("?")[1] || "");
   FC.monday = q.get("monday") || iso(addDaysD(monday(new Date()), 7));
   const histFrom = iso(addDaysD(parseIso(FC.monday), -63));
-  const [d, h, alle] = await Promise.all([
+  const [d, h, alle, wk] = await Promise.all([
     api("GET", "api/forecast?monday=" + FC.monday),
     api("GET", `api/daily?module=${FC_DEPTS.map(x => x.mod).join(",")}&from=${histFrom}&to=${todayIso()}`),
-    api("GET", "api/forecast/orders").catch(() => ({ orders: [] }))]);
+    api("GET", "api/forecast/orders").catch(() => ({ orders: [] })),
+    /* 2026-12-04 (Regel Forecast): geplante FTE der Woche aus den Tageswerten (Abwesenheitslisten oder Handeingabe im Board) */
+    api("GET", `api/daily?module=${[...new Set(FC_DEPTS.map(x => x.mod))].join(",")}&from=${FC.monday}&to=${iso(addDaysD(parseIso(FC.monday), 5))}`).catch(() => ({}))]);
+  FC.wk = wk || {};
   FC.data = d; FC.hist = h; FC.all = (alle && alle.orders) || [];   // Fabio 02.12. Punkt 3: Auftragsliste ueber alle Termine
   renderForecast();
 }
@@ -2075,7 +2078,8 @@ function fcCompute(def) {
   });
   const recent = samples.slice(-40);
   const leistungHist = median(recent.map(x => x.r));
-  const leistung = set.leistung || leistungHist;
+  // 2026-12-04 (Regel Forecast): nur die vom Teamleiter gepflegte Leistung; die Historie ist nur noch Vorschlag fuer den Startwert
+  const leistung = set.leistung || null;
   const lastRec = Object.keys(hist).sort().reverse().map(k => hist[k].data).find(x => typeof x.vorrat_1m === "number");
   const est = lastRec ? lastRec.vorrat_1m / 20 : median(recent.map(x => x.prod));
   // Tage der Woche
@@ -2093,9 +2097,12 @@ function fcCompute(def) {
     else if (hasOrders) { menge = fromOrders; src = "SAP"; }
     else { menge = wd === 6 ? 0 : Math.round(est || 0); src = "Schätzung"; }
     const hw = (byWd[wd] || []).slice(-4);
+    const tagWert = (((FC.wk || {})[def.mod] || {})[day] || {}).data || {};
     const staff = {}; def.shifts.forEach(k => {
-      const dflt = hw.length ? half(hw.reduce((t, v) => t + (typeof v[k] === "number" ? v[k] : 0), 0) / hw.length) : 0;
-      staff[k] = p[k] != null ? p[k] : dflt; staff[k + "_d"] = dflt; staff[k + "_m"] = p[k] != null;
+      // zuerst der Tageswert (Abwesenheitsliste oder Handeingabe im Board), sonst Ø der letzten 4 gleichen Wochentage
+      const ausTag = typeof tagWert[k] === "number";
+      const dflt = ausTag ? tagWert[k] : k === "ma_ein" ? 0 : hw.length ? half(hw.reduce((t, v) => t + (typeof v[k] === "number" ? v[k] : 0), 0) / hw.length) : 0;
+      staff[k] = p[k] != null ? p[k] : dflt; staff[k + "_d"] = dflt; staff[k + "_m"] = p[k] != null; staff[k + "_q"] = ausTag ? "Tageswert Board" : "Ø 4 Wochentage";
     });
     const fte = def.shifts.reduce((t, k) => t + staff[k], 0);
     const kap = leistung ? fte * leistung : null;
@@ -2107,7 +2114,7 @@ function fcCompute(def) {
   // Empfehlungen pro Tag
   const over = rows.filter(r => r.ausl > 1.05), under = rows.filter(r => r.ausl != null && r.ausl < 0.85 && r.menge > 0 && r.wd !== 6);
   rows.forEach(r => {
-    if (!leistung) { r.tip = "Leistung unbekannt – bitte Stk/FTE eintragen"; r.cls = ""; r.ausl = null; return; }
+    if (!leistung) { r.tip = "Leistung fehlt – bitte Stk/FTE eintragen"; r.cls = ""; r.ausl = null; return; }
     if (r.menge === 0) { r.cls = r.fte > 0 ? "res" : "ok"; r.tip = r.fte > 0 ? `Keine Menge geplant – ${f1(r.fte)} FTE frei für andere Abteilungen oder Schicht streichen` : "Keine Menge geplant"; return; }
     if (r.ausl > 1.05) {
       r.cls = "bad"; const miss = -r.delta; const tips = [];
@@ -2194,7 +2201,7 @@ function fcRenderDetail(c) {
       <p class="muted" style="margin:4px 0 0;font-size:13px">Menge: ${c.hasOrders ? "aus SAP-Aufträgen" : "geschätzt aus Auftragsvorrat 1 Mte ÷ 20"} · Besetzung: Vorschlag aus Ø der letzten 4 gleichen Wochentage, überschreibbar</p></div>
     <label class="fld" style="min-width:250px"><label>Leistung [Stk pro FTE und Tag]</label>
       <input class="field-in" id="fcLeistung" inputmode="decimal" value="${c.set.leistung != null ? fmtNum(c.set.leistung) : ""}" placeholder="${c.leistungHist ? fmtNum(Math.round(c.leistungHist)) + " (Historie)" : "eintragen"}">
-      <div class="sub muted" style="font-size:12px;margin-top:3px">${c.leistungHist ? `Historie: ${fmtNum(Math.round(c.leistungHist))} Stk/FTE (Median aus ${c.nSamples} Tagen)` : "Keine Historie mit Produktion und Personal vorhanden"}</div></label>
+      <div class="sub muted" style="font-size:12px;margin-top:3px">${c.set.leistung == null ? "<b>Leistung fehlt.</b> " : ""}${c.leistungHist ? `Historie: ${fmtNum(Math.round(c.leistungHist))} Stk/FTE (Median aus ${c.nSamples} Tagen)${c.set.leistung == null ? ` <button class="btn small" id="fcStart" type="button">als Startwert übernehmen</button>` : ""}` : "Keine Historie mit Produktion und Personal vorhanden"}${c.set.updated_by ? `<br>zuletzt geändert von ${esc(c.set.updated_by)} am ${esc(fmtDate((c.set.updated_at || "").slice(0, 10)))} ${esc((c.set.updated_at || "").slice(11, 16))}` : ""}</div></label>
   </div>
   <div class="grid-wrap"><table class="grid fcg"><colgroup><col class="lab">${rows.map(() => '<col class="day">').join("")}<col class="day"></colgroup>
   <thead><tr><th>Kennzahl</th>${rows.map(r => `<th>${WD[r.wd]} ${fmtDate(r.day).slice(0, 6)}</th>`).join("")}<th>Woche</th></tr></thead><tbody>
@@ -2202,7 +2209,7 @@ function fcRenderDetail(c) {
   <tr><th class="lab">Menge <span class="u">Stk.</span> <span class="src sap">SAP</span></th>${rows.map(r => cell(r, inp(r, "plan", Math.round(r.menge), r.src === "manuell", r.src === "SAP" ? `${r.nOrders} Aufträge aus SAP – überschreiben für manuelle Planung` : r.src === "Schätzung" ? "Schätzung aus Auftragsvorrat" : "manuell überschrieben"))).join("")}<td><div class="out"><b>${fmtNum(Math.round(c.tot.menge))}</b></div></td></tr>
   <tr class="calc"><th class="lab">Quelle / Anzahl Aufträge</th>${rows.map(r => cell(r, `<div class="out">${r.src === "SAP" ? r.nOrders + " Auftr." : r.src}</div>`)).join("")}<td><div class="out">${c.orders.length || ""}</div></td></tr>
   <tr class="grp"><th colspan="${rows.length + 2}">Geplante Besetzung [FTE]</th></tr>
-  ${def.shifts.map(k => `<tr><th class="lab">${SHIFT_LBL[k]} <span class="u">FTE</span></th>${rows.map(r => cell(r, inp(r, k, r.staff[k], r.staff[k + "_m"], `Vorschlag ${fmtNum(r.staff[k + "_d"])} FTE`))).join("")}<td><div class="out">${f1(rows.reduce((t, r) => t + r.staff[k], 0))}</div></td></tr>`).join("")}
+  ${def.shifts.map(k => `<tr><th class="lab">${SHIFT_LBL[k]} <span class="u">FTE</span></th>${rows.map(r => cell(r, inp(r, k, r.staff[k], r.staff[k + "_m"], `Vorschlag ${fmtNum(r.staff[k + "_d"])} FTE (${r.staff[k + "_q"]})`))).join("")}<td><div class="out">${f1(rows.reduce((t, r) => t + r.staff[k], 0))}</div></td></tr>`).join("")}
   <tr class="calc"><th class="lab">FTE geplant total</th>${rows.map(r => cell(r, `<div class="out">${f1(r.fte)}</div>`)).join("")}<td><div class="out"><b>${f1(c.tot.fte)}</b></div></td></tr>
   <tr class="grp"><th colspan="${rows.length + 2}">Ergebnis</th></tr>
   <tr class="calc"><th class="lab">Kapazität <span class="u">Stk.</span></th>${rows.map(r => cell(r, `<div class="out">${r.kap != null ? fmtNum(Math.round(r.kap)) : "–"}</div>`)).join("")}<td><div class="out"><b>${fmtNum(Math.round(c.tot.kap))}</b></div></td></tr>
@@ -2216,6 +2223,7 @@ function fcRenderDetail(c) {
   ${(al => al.length ? `<details class="hist" open id="fcOrd"><summary>Aufträge ${def.dept}, alle Termine (${al.length})</summary>${fcOrderTable(al, "d_" + def.dept)}</details>` : "")((FC.all || []).filter(o => o.dept === def.dept))}`;
   $("#fcDetail").querySelectorAll("[data-fk]").forEach(el => el.onchange = () => fcSavePlan(def.dept, el.dataset.fday, el.dataset.fk, el.value));
   $("#fcLeistung").onchange = async e => { await api("POST", "api/forecast/settings", { dept: def.dept, changes: { leistung: parseNum(e.target.value) } }); await fcReload(); toast("Leistung gespeichert"); };
+  const st = $("#fcStart"); if (st) st.onclick = async () => { await api("POST", "api/forecast/settings", { dept: def.dept, changes: { leistung: Math.round(c.leistungHist) } }); await fcReload(); toast("Startwert übernommen"); };
   const od = $("#fcOrd"); if (od) od.ontoggle = () => FC.showOrders = od.open;
 }
 /* Patch 10 (2026-11-20): Forecast-Auftragslisten mit Suche und Filtern (Tag, Disponent, Arbeitsplatz, Nächster Vorgang); Filter bleiben beim Neuladen erhalten

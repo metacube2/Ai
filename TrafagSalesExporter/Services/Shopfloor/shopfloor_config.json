@@ -788,6 +788,14 @@
      "unit": "Anz."
     },
     {
+     "key": "ma_ein",
+     "label": "MA aus anderer Linie ausgeliehen",
+     "type": "num",
+     "zusatz": true,
+     "group": "Personal",
+     "unit": "FTE"
+    },
+    {
      "key": "lz_tr5",
      "label": "Lieferzeit BG TR5",
      "type": "num",
@@ -1462,6 +1470,14 @@
      "col": "U",
      "group": "Personal",
      "unit": "Anz."
+    },
+    {
+     "key": "ma_ein",
+     "label": "MA aus anderer Linie ausgeliehen",
+     "type": "num",
+     "zusatz": true,
+     "group": "Personal",
+     "unit": "FTE"
     },
     {
      "key": "lz_cold",
@@ -2236,6 +2252,14 @@
      "unit": "Anz."
     },
     {
+     "key": "ma_ein",
+     "label": "MA aus anderer Linie ausgeliehen",
+     "type": "num",
+     "zusatz": true,
+     "group": "Personal",
+     "unit": "FTE"
+    },
+    {
      "key": "lz_cold",
      "label": "Lieferzeit COLD",
      "type": "num",
@@ -2948,6 +2972,14 @@
      "col": "W",
      "group": "Personal DW",
      "unit": "Anz."
+    },
+    {
+     "key": "ma_ein",
+     "label": "MA aus anderer Linie ausgeliehen",
+     "type": "num",
+     "zusatz": true,
+     "group": "Personal DW",
+     "unit": "FTE"
     },
     {
      "key": "ds_ma1",

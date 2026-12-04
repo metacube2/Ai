@@ -140,7 +140,13 @@ public static class ShopfloorForecast
         }
         var settings = new JsonObject();
         foreach (var r in ShopfloorDb.Query(con, "SELECT * FROM fc_settings"))
-            settings[r.Str("dept") ?? string.Empty] = SfJson.ParseObject(r.Str("data"));
+        {
+            // 2026-12-04 (Regel Forecast): wer die Leistung zuletzt geaendert hat, steht unter dem Feld
+            var s = SfJson.ParseObject(r.Str("data"));
+            s["updated_by"] = r.Str("updated_by");
+            s["updated_at"] = r.Str("updated_at");
+            settings[r.Str("dept") ?? string.Empty] = s;
+        }
 
         var imp = ShopfloorDb.QueryOne(con, "SELECT * FROM fc_imports WHERE bis>=? AND von<=? ORDER BY id DESC LIMIT 1", monday, sunday);
         JsonNode? impNode = null;
@@ -177,7 +183,7 @@ public static class ShopfloorForecast
         var d = SfJson.ParseObject(r?.Str("data"));
         foreach (var kv in changes)
         {
-            if (kv.Key is "ma1" or "ma2" or "ma3" or "plan" or "frei")
+            if (kv.Key is "ma1" or "ma2" or "ma3" or "ma_ein" or "plan" or "frei")
             {
                 var n = Num(kv.Value);
                 if (n is null) d.Remove(kv.Key);
@@ -208,15 +214,23 @@ public static class ShopfloorForecast
     {
         var r = ShopfloorDb.QueryOne(con, "SELECT data FROM fc_settings WHERE dept=?", dept);
         var d = SfJson.ParseObject(r?.Str("data"));
+        var ch = new JsonObject();
         foreach (var kv in changes)
         {
             if (kv.Key is not ("leistung" or "ma_pro_schicht" or "ziel_auslastung")) continue;
+            var alt = d[kv.Key]?.DeepClone();
             var n = Num(kv.Value);
             if (n is null) d.Remove(kv.Key);
             else d[kv.Key] = SfJson.Num(n.Value);
+            ch[kv.Key] = SfJson.Pair(alt, d[kv.Key]?.DeepClone());
         }
+        var ts = ShopfloorDb.Now();
         ShopfloorDb.Exec(con, "INSERT OR REPLACE INTO fc_settings(dept,data,updated_at,updated_by) VALUES(?,?,?,?)",
-            dept, SfJson.Dump(d), ShopfloorDb.Now(), user);
+            dept, SfJson.Dump(d), ts, user);
+        // 2026-12-04 (Regel Forecast): jede Aenderung der Leistung mit Person und Zeit im Aenderungsprotokoll
+        if (ch.Count > 0)
+            ShopfloorDb.Exec(con, "INSERT INTO history(module,ref,ts,user,source,changes) VALUES(?,?,?,?,?,?)",
+                "forecast", $"{dept}/einstellungen", ts, user, "manuell", SfJson.Dump(ch));
         return d;
     }
 }
