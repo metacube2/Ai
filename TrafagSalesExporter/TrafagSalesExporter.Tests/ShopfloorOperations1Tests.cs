@@ -49,6 +49,34 @@ public class ShopfloorOperations1Tests
     }
 
     [Fact]
+    public void Faellig_Feld_Zaehlt_Nur_Bis_Heute_Und_Teilt_Auf()
+    {
+        var e = new List<JsonObject>
+        {
+            new() { ["state"] = "not-started", ["startDate"] = "2026-12-03T07:00:00Z", ["dueDate"] = "2026-12-10" },
+            new() { ["state"] = "in-progress", ["startDate"] = "2026-12-03T23:30:00Z" },                  // Schweiz 04.12. = heute
+            new() { ["state"] = "not-started", ["startDate"] = "2026-12-20T07:00:00Z" },                  // spaeter
+            new() { ["state"] = "not-started" },                                                          // ohne Datum
+            new() { ["state"] = "paused", ["startDate"] = "2026-12-01", ["archived"] = true },            // archiviert separat
+            new() { ["state"] = "done", ["startDate"] = "2026-12-01" }
+        };
+        var heute = new DateOnly(2026, 12, 4);
+        var o = new ShopfloorOperations1Options();
+        Assert.Equal(string.Empty, o.FaelligFeld);
+        Assert.Equal(4, ShopfloorUnterhalt.OffeneInstandhaltungen(e, o, heute).Offen);
+        o.FaelligFeld = "startDate";
+        var (offen, arch, _) = ShopfloorUnterhalt.OffeneInstandhaltungen(e, o, heute);
+        Assert.Equal(2, offen);
+        Assert.Equal(1, arch);
+        var a = ShopfloorUnterhalt.FaelligAufteilung(e, o, heute, "startDate", "dueDate");
+        Assert.Equal(1, a["startDate"]!["vor_heute"]!.GetValue<int>());
+        Assert.Equal(1, a["startDate"]!["heute"]!.GetValue<int>());
+        Assert.Equal(1, a["startDate"]!["spaeter"]!.GetValue<int>());
+        Assert.Equal(1, a["startDate"]!["ohne"]!.GetValue<int>());
+        Assert.Equal(3, a["dueDate"]!["ohne"]!.GetValue<int>());
+    }
+
+    [Fact]
     public void Wartungen_Nach_Fabios_Regel_04_12()
     {
         var r = new List<JsonObject>

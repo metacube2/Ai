@@ -114,6 +114,11 @@ public sealed class ShopfloorOperations1Options
 
     public string OffenStatus { get; set; } = "not-started,in-progress,paused,problem";
 
+    /// <summary>Datumsfeld fuer „faellig“ (z. B. startDate oder dueDate). Gesetzt zaehlt <c>ih_offen</c> nur offene Auftraege, deren
+    /// Datum (Schweizer Tag) heute oder frueher ist; Auftraege ohne Datum zaehlen dann nicht. Leer = alle offenen (Stand bis 04.12.:
+    /// 1'016, davon 1'011 not-started, Fabios Excel 2 bis 7). Der Abruf meldet die Aufteilung je Feld unter <c>faellig</c>.</summary>
+    public string FaelligFeld { get; set; } = string.Empty;
+
     /// <summary>Header <c>accept-version</c>, den die API verlangt (Mail zum API-Benutzer API_User_Shopfloor, 04.12.2026). Leer = ohne Header.</summary>
     public string AcceptVersion { get; set; } = "2026-10-19";
 
@@ -249,16 +254,19 @@ public static class ShopfloorUnterhalt
     /// Anzahl offene Instandhaltungen (nicht archiviert), davon getrennt die archivierten mit offenem Status (Entscheid Fabio 04.12.),
     /// und Zaehlung je Status (Gross/Klein, - und _ gleich).
     /// </summary>
-    public static (int Offen, int Archiviert, JsonObject JeStatus) OffeneInstandhaltungen(IEnumerable<JsonObject> eintraege, ShopfloorOperations1Options o)
+    public static (int Offen, int Archiviert, JsonObject JeStatus) OffeneInstandhaltungen(IEnumerable<JsonObject> eintraege, ShopfloorOperations1Options o, DateOnly? heute = null)
     {
         var offen = Liste(o.OffenStatus).Select(Norm).ToHashSet(StringComparer.Ordinal);
         var je = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var stichtag = heute ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, Schweiz).DateTime);
         int n = 0, arch = 0;
         foreach (var e in eintraege)
         {
             var s = Status(e, o.StatusFeld);
             je[s.Length == 0 ? "(leer)" : s] = je.GetValueOrDefault(s.Length == 0 ? "(leer)" : s) + 1;
             if (!offen.Contains(Norm(s)))
+                continue;
+            if (o.FaelligFeld.Length > 0 && !(TagSchweiz(Text(e, o.FaelligFeld)) is { } d && d <= stichtag))
                 continue;
             if (Wahr(e, o.ArchivFeld)) arch++;
             else n++;
@@ -267,6 +275,28 @@ public static class ShopfloorUnterhalt
         foreach (var (k, v) in je)
             obj[k] = v;
         return (n, arch, obj);
+    }
+
+    /// <summary>Offene, nicht archivierte Auftraege je Datumsfeld aufgeteilt nach Schweizer Tag: vor heute, heute, spaeter, ohne Datum.
+    /// Grundlage fuer die Wahl von <see cref="ShopfloorOperations1Options.FaelligFeld"/> (nur Zaehlungen, keine Namen).</summary>
+    public static JsonObject FaelligAufteilung(IEnumerable<JsonObject> eintraege, ShopfloorOperations1Options o, DateOnly heute, params string[] felder)
+    {
+        var offen = Liste(o.OffenStatus).Select(Norm).ToHashSet(StringComparer.Ordinal);
+        var liste = eintraege.Where(e => offen.Contains(Norm(Status(e, o.StatusFeld))) && !Wahr(e, o.ArchivFeld)).ToList();
+        var obj = new JsonObject();
+        foreach (var feld in felder)
+        {
+            int vor = 0, amTag = 0, spaeter = 0, leer = 0;
+            foreach (var e in liste)
+            {
+                if (TagSchweiz(Text(e, feld)) is not { } d) leer++;
+                else if (d < heute) vor++;
+                else if (d == heute) amTag++;
+                else spaeter++;
+            }
+            obj[feld] = new JsonObject { ["vor_heute"] = vor, ["heute"] = amTag, ["spaeter"] = spaeter, ["ohne"] = leer };
+        }
+        return obj;
     }
 
     /// <summary>Wahrheitswert eines Felds (true, "true", 1); leerer Feldname oder fehlendes Feld = falsch.</summary>
@@ -594,6 +624,8 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
                 ["offen"] = offen,
                 ["offen_archiviert"] = archiviert,
                 ["je_status"] = jeStatus,
+                ["faellig_feld"] = o.FaelligFeld,
+                ["faellig"] = ShopfloorUnterhalt.FaelligAufteilung(eintraege, o, DateOnly.FromDateTime(DateTime.Today), "startDate", "dueDate"),
                 // nur Feldnamen des ersten Eintrags (keine Werte), um Status- und Listenfeld einzustellen
                 ["felder_erster_eintrag"] = new JsonArray(eintraege.FirstOrDefault()?.Select(kv => (JsonNode)kv.Key).ToArray() ?? []),
                 ["geschrieben"] = false

@@ -667,6 +667,10 @@ function cellHtml(f, val, open, today, m) {
 }
 
 /* ---------- Formular (Drawer) */
+/* Zusatzfelder (2026-12-04, Wunsch Fabio): Felder mit "zusatz": true stehen nicht im Excel der Abteilung und sind
+   standardmaessig ausgeblendet; die Auswahl „Zusatzfelder“ im Werkzeugbalken blendet sie je Seite ein (localStorage). */
+function zusatzOn(m) { return LS.getItem("sf-zusatz-" + m.key) === "1"; }
+function sichtFelder(m) { return (m.fields || []).filter(f => !f.zusatz || zusatzOn(m)); }
 function groupFields(fields) {
   const g = []; const idx = {};
   fields.forEach(f => { const k = f.group || ""; if (!(k in idx)) { idx[k] = g.length; g.push({ name: k, fields: [] }); } g[idx[k]].fields.push(f); });
@@ -892,9 +896,11 @@ async function viewDaily(m) {
         <button class="btn small" data-w="0">Diese Woche</button></div>
       <div class="weeknav daypick"><button class="btn small" data-d="-1">‹ Tag</button><b id="dayLbl"></b><button class="btn small" data-d="1">Tag ›</button></div>
       ${m.copy_prev ? '<button class="btn small" id="copyPrev" title="Leere Felder des gewählten Tages mit der letzten Erfassung füllen">Wie letzte Erfassung ausfüllen</button>' : ""}
+      ${(m.fields || []).some(f => f.zusatz) ? `<label class="btn small" style="cursor:pointer" title="Zusätzliche Felder, die nicht im Excel der Abteilung stehen (${esc(m.fields.filter(f => f.zusatz).map(f => f.label).join(", "))})"><input type="checkbox" id="zusatzChk" ${zusatzOn(m) ? "checked" : ""}> Zusatzfelder</label>` : ""}
       <span class="muted" style="font-size:13px"><span class="src sap">SAP</span> <span class="src mes">MES</span> = wird später automatisch geliefert</span>
     </div>
     <div class="grid-wrap" id="gridBox"></div>`;
+  const zc = $("#zusatzChk"); if (zc) zc.onchange = () => { if (zc.checked) LS.setItem("sf-zusatz-" + m.key, "1"); else LS.removeItem("sf-zusatz-" + m.key); renderDailyGrid(m); renderDailyTrend(m); };
   document.querySelectorAll("[data-w]").forEach(b => b.onclick = async () => {
     const n = Number(b.dataset.w); S.week = n === 0 ? monday(new Date()) : addDaysD(S.week, n);
     S.activeDay = n === 0 ? todayIso() : iso(addDaysD(parseIso(S.activeDay), n));
@@ -1303,7 +1309,7 @@ async function renderDailyTrend(m) {
     const save = S.daily; S.daily = Object.assign({}, S.daily, r);
     const rows = days.map(d => computeRecord(m, own[d].data || {}, { module: m.key, day: d }));
     S.daily = save;
-    const cand = m.fields.filter(f => (f.type === "num" || f.type === "calc") && !/personal/i.test(f.group || "") && f.key !== "frei" && f.key !== "krank");
+    const cand = sichtFelder(m).filter(f => (f.type === "num" || f.type === "calc") && !/personal/i.test(f.group || "") && f.key !== "frei" && f.key !== "krank");
     if (m.chart && m.chart.bar) cand.sort((a, b) => (b.key === m.chart.bar) - (a.key === m.chart.bar));
     // 2026-10-15: feste Auswahl/Reihenfolge je Modul über m.trend (shopfloor_config.json), sonst wie bisher max. 4
     const tsel = Array.isArray(m.trend) && m.trend.length ? m.trend : null;
@@ -1358,7 +1364,7 @@ function renderDailyGrid(m, opt) {
   const dl = $("#dayLbl"); if (dl) { const d = parseIso(S.activeDay); dl.textContent = `${WD[d.getDay()]} ${fmtDate(S.activeDay).slice(0, 6)}`; }
   const recs = S.daily[m.key] || {};
   const comp = {}; days.forEach(d => comp[d] = computeRecord(m, (recs[d] || {}).data || {}, { module: m.key, day: d }));
-  const groups = groupFields(m.fields);
+  const groups = groupFields(sichtFelder(m));
   /* Meeting-Modus: Tagesleistung im Ziel grau und eingeklappt (Klick auf die Gruppenzeile klappt auf), Abweichung am Bewertungstag markiert */
   const mr = S.meeting ? mtgRow(S.mtg, m.key) : null;
   const mtgGrp = mr && mr.tag ? ((m.fields.find(f => f.key === "prod") || {}).group || null) : null;

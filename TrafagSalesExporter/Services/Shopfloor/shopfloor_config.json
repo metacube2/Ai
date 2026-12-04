@@ -4711,6 +4711,7 @@
      "key": "vih_anz_cz",
      "label": "Anzahl vorbeugende Instandhaltungen CZ (separat)",
      "type": "num",
+     "zusatz": true,
      "group": "Störungen & Instandhaltung"
     },
     {
@@ -4732,6 +4733,7 @@
      "key": "ih_offen_arch",
      "label": "Offene Instandhaltungen archiviert (separat, nicht gezählt)",
      "type": "num",
+     "zusatz": true,
      "group": "Störungen & Instandhaltung"
     },
     {
