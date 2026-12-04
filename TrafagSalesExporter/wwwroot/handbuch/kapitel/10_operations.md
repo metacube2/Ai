@@ -206,6 +206,7 @@ Die Seiten der vier Produktionsabteilungen sind das Herz des Meetings. SEH ferti
 - Ein Diagramm „Produziert gegen Tagesziel“ über die letzten acht Wochen.
 - Die Wochentabelle mit einer Spalte pro Arbeitstag. Die Gruppen: **Auftragsvorrat** (total, 3, 2 und 1 Monat, Ø Geräte pro Tag, offene Menge der laufenden KW), **Tagesleistung** (Tagesziel, produzierte Menge, Abweichung, erreichte Leistung, Verzug und Terminverschiebungen aus PPD), **Personal** (FTE je Schicht, frei, krank), **Lieferzeiten und Qualität** (Lieferzeit je Produktgruppe in Wochen, Grund lange Lieferzeit, FPY) und Bemerkungen.
 - TX hat zusätzlich die Planmenge der nächsten 5 Arbeitstage, Ziel und Ist je Schicht, den Abgleich-Modus und den Hot-Anteil. DW führt das Personal getrennt für DW und DS/DSM und zeigt neben der produzierten Menge (Arbeitsplatz DL790) die lieferbereite Menge (DLQ72).
+- Das Personal (FTE Schicht 1 und 2, frei, krank) kann das Board seit dem 04.12.2026 aus den Abwesenheitslisten der Produktion füllen. Das ist vorbereitet und bleibt ausgeschaltet, bis der Server die Listen lesen darf. Ein von Hand eingetragener Wert hat immer Vorrang. Wer in eine andere Linie ausgeliehen ist, steht als Bemerkung in der eigenen Linie und zählt in der Ziellinie im Zusatzfeld „MA aus anderer Linie ausgeliehen“.
 
 ### Wie gerechnet wird
 
