@@ -89,6 +89,9 @@ public sealed class ShopfloorOperations1Options
     /// <summary>Pfad der ausgefuehrten Wartungen (Reports), Regel Fabio 04.12.</summary>
     public string ReportsPfad { get; set; } = "reports";
 
+    /// <summary>Handwerte in ih_offen, ih_offen_arch, vih_anz und vih_anz_cz ersetzen (Freigabe Ingo 04.12.2026).</summary>
+    public bool HandwerteUeberschreiben { get; set; }
+
     /// <summary>Wartungen (vih_anz, vih_anz_cz) automatisch schreiben, Zeiten wie <see cref="ShopfloorUnterhaltOptions.Zeiten"/>.
     /// Eigener Schalter, damit die offenen Instandhaltungen die Handwerte der Wartungen nie beruehren.</summary>
     public bool WartungenEnabled { get; set; }
@@ -527,7 +530,7 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
                 ["geschrieben"] = false
             };
             if (write)
-                result["ergebnis"] = Schreibe(tage, ShopfloorUnterhalt.QuelleSharePoint, out var _);
+                result["ergebnis"] = Schreibe(tage, ShopfloorUnterhalt.QuelleSharePoint, false, out var _);
             result["geschrieben"] = write;
             return result;
         }
@@ -609,7 +612,7 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
                         }
                     }
                 };
-                result["ergebnis"] = Schreibe(tage, ShopfloorUnterhalt.QuelleOperations1, out var _);
+                result["ergebnis"] = Schreibe(tage, ShopfloorUnterhalt.QuelleOperations1, o.HandwerteUeberschreiben, out var _);
                 result["geschrieben"] = true;
             }
             return result;
@@ -718,7 +721,7 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
             };
             if (write && !gekappt && reports.Count > 0)
             {
-                result["ergebnis"] = Schreibe(tage, ShopfloorUnterhalt.QuelleOperations1, out var _);
+                result["ergebnis"] = Schreibe(tage, ShopfloorUnterhalt.QuelleOperations1, o.HandwerteUeberschreiben, out var _);
                 result["geschrieben"] = true;
             }
             return result;
@@ -754,7 +757,9 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
         }
     }
 
-    private JsonArray Schreibe(List<JsonObject> tage, string quelle, out JsonArray uebersprungen)
+    /// <param name="ueberschreiben">Handwerte dieser Felder ersetzen (Freigabe Ingo 04.12.2026 fuer Operations1: „das was manuell drin
+    /// ist kann ueberschrieben werden“); sonst bleiben Handwerte stehen.</param>
+    private JsonArray Schreibe(List<JsonObject> tage, string quelle, bool ueberschreiben, out JsonArray uebersprungen)
     {
         var store = _stores.Store;
         var alle = new JsonArray();
@@ -763,7 +768,7 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
         {
             var day = t["day"]!.GetValue<string>();
             var (items, skipped) = ShopfloorSapMengen.BuildItems(t,
-                module => store.GetDaily(module, day, day)[module]?[day] as JsonObject, quelle: quelle);
+                module => store.GetDaily(module, day, day)[module]?[day] as JsonObject, ueberschreiben ? (_, _) => true : null, quelle: quelle);
             foreach (var s in skipped)
                 uebersprungen.Add($"{day} {s}");
             if (items.Count > 0)

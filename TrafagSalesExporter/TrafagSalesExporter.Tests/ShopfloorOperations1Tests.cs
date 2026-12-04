@@ -20,6 +20,7 @@ public class ShopfloorOperations1Tests
         Assert.Equal("state", o.StatusFeld);                                // Vorschau 04.12.: Orders und Reports liefern state
         Assert.Equal(200, o.PageSize);                                      // API-Doku: pageSize 10 bis 200
         Assert.Equal("archived", o.ArchivFeld);
+        Assert.False(o.HandwerteUeberschreiben);                            // nur per Server-Schalter (Freigabe Ingo 04.12.)
     }
 
     [Fact]
