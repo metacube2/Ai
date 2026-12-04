@@ -1,5 +1,9 @@
 # Last Change
 
+## 2026-12-04 14:03: Deploy Handbuch Shopfloor 04.12.
+
+- Deploy 14:01 5878d86e: Handbuch Kapitel 10 mit Forecast-Leistung, FTE aus Tageswerten und Personal aus den Abwesenheitslisten; Tests 2042/2042, bitgleich, produktiv gesehen
+
 ## 2026-12-04 13:47: Shopfloor Abwesenheiten und Forecast Leistung/FTE
 
 - Abwesenheiten aus den Abwesenheitslisten PPA gebaut (MA Schicht 1/2/3, frei, krank, Ausleihe), Schalter aus; wartet auf ICT-Leserecht fuer TRAGVAPP401$
