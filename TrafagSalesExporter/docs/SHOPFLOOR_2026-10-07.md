@@ -1886,3 +1886,5 @@ du drin lassen, aber müssen mit einer Auswahl ausgeschaltet werden können.“
   `ih_offen_arch` 0. Der Abruf meldet die Aufteilung unter `faellig`.
 - **Hinweis Fabio, Push:** Auf Fabios Laptop gibt es nur das GitHub-Konto `fabiopalmatr`; das Repository `metacube2/Ai` erlaubt
   ihm kein Schreiben (403). Loesung liegt bei Ingo (Mitarbeiter einladen oder Patch-Weg wie bisher).
+- **Handbuch** Kapitel 10, Abschnitt Unterhalt (Felder wie Excel, Zusatzfelder, Herkunft aus Operations1) nachgefuehrt in `74ac7d0b`
+  auf `shopfloor-schnappschuss-0312`, **nicht deployed**, geht mit dem naechsten Deploy.
