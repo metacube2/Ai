@@ -1,4 +1,4 @@
-# Operations (Shopfloor), Grundstand 2026-10-07, nachgefuehrt bis 2026-12-03 15:31 (Abschnitt 34: Mails Fabio 03.12., Rueckstands-Schnappschuss (nur zaehlen, Schalter ein), ZD05 neu bis bewertet, Freitag Gaeste zuerst, deployed 15:27 79cb7f71; Plan Disponent wartet auf Freigabe); davor 2026-12-03 08:24 (Abschnitt 33 Nachtrag 4: `48510441` deployed, `SapKdTerminEnabled` und `SapNennerEnabled` ein); davor 2026-12-03 08:13 (Abschnitt 33 Nachtrag 3: P76 liefert ShopVerrSet, B1 wirksam, 978 in P76); davor 2026-12-02 15:50 (Abschnitt 33 Nachtrag 2: `T76K912974` in P76, Caches offen, B2 SAP `T76K912978` in T76); davor 2026-12-02 14:32 (Abschnitt 33 Nachtrag: B1 ueberfaellige Auftraege deployed `8d9e0d75`, B2 Board-Teil `48510441`); davor 2026-12-02 14:22 (Abschnitt 33: Fabio Punkte 7 und 8 vorbereitet, Schalter aus, deployed `b367914c`, SAP `T76K912974` nicht freigegeben); davor 2026-12-02 09:50 (Abschnitt 32: Mail Fabio 02.12., ZD05 abgenommen, Mailversand bestaetigt, Wuensche 1–6 deployed `f308280e`); davor 2026-12-01 09:04 (Abschnitt 31: Antworten Fabio 01.12., TRCZ = CZ deployed `450c532b`, ZD05 1:1 wartet auf Ingo); davor 2026-11-30 14:50 (Abschnitt 30: Punkt 13 Radar je Stichtag deployed, `d79eac7a`); davor 2026-11-30 14:39 (Abschnitt 30: Mailversand vorbereitet, `3120c8ea`, Modus aus); davor 2026-11-30 14:12 (Abschnitt 30: Punkte 14 bis 20 aus der Mail Fabio 27.11. deployed, `2016d4a0`, `3e899154`, `c15ce9d4`); davor 2026-11-30 14:00 (Abschnitt 30: 14, 15, 16, 19, 20 deployed, 17 und 18 in Arbeit); davor 2026-11-27 16:00 (Abschnitt 29: ZD05 Disponenten 001–006 und FA als Zugang produktiv, deployed `76615393`); davor 2026-11-27 (Abschnitt 8: `ShopZd05Set` ist nicht die Logik von ZD05, Befund `saptasks/shopfloor_sap/ZD05_ANALYSE_2026-11-27.md`); davor bis 2026-11-26 (Abschnitt 28.10: Mail Fabio 26.11., TV MTS entfernt, Meeting-Modus nur Abweichungen, Mailversand mit Schalter aus, Welle 2 und Punkt 9 in T76 in Arbeit); davor bis 2026-11-25 12:30 (Abschnitt 28.9: Antwort Fabio 25.11. mit Entscheiden E1 bis E3 und Freigabe Meeting-Modus; davor 06:50, Abschnitt 28: Paket Fabio 24.11., Welle 1 deployed `d8e74d2`: Kommunikation Einkauf und Offene K-Auf entfernt, Materialverfuegbarkeit je KW, Radar Verzug Einkauf/GFS); davor bis 2026-11-20 12:55 (27.6: Patch 10 Forecast Suche/Filter deployed `e3248a4`); davor bis 2026-11-19 10:12 (Abschnitt 27: Paket Fabio 19.11., deployed `591c96c`; 27.5 Fabios Antwort und Entscheide); davor bis 2026-11-17 abends (Abschnitt 26: Entscheide Fabio 17.11., AE TX = SAP, Rueckstandslisten Excel gegen Board gemessen, Plan Paket B/C; Abschnitt 25: Ergaenzung Fabio 17.11., Schnittstellen-Seite, TX-Mengen aus dem MES, Rueckstandslisten geprueft; Abschnitt 24: CO-PA und Arbeitsplatzfilter M* ein; Abschnitt 23: Layoutfilter eingeschaltet; Abschnitt 22: Paket Fabio 13.11.)
+# Operations (Shopfloor), Grundstand 2026-10-07, nachgefuehrt bis 2026-12-04 11:20 (Abschnitt 35.1: nur Excel-Felder, Zusatzfelder per Auswahl, offene IH heute faellig, deployed 11:18 18a538e7); davor 2026-12-04 11:04 (Abschnitt 35: B4 Operations1 offene IH und Wartungen, B5 Verrechnung ein, Handwerte ueberschreiben, deployed 11:01 aa222b46); davor 2026-12-03 15:31 (Abschnitt 34: Mails Fabio 03.12., Rueckstands-Schnappschuss (nur zaehlen, Schalter ein), ZD05 neu bis bewertet, Freitag Gaeste zuerst, deployed 15:27 79cb7f71; Plan Disponent wartet auf Freigabe); davor 2026-12-03 08:24 (Abschnitt 33 Nachtrag 4: `48510441` deployed, `SapKdTerminEnabled` und `SapNennerEnabled` ein); davor 2026-12-03 08:13 (Abschnitt 33 Nachtrag 3: P76 liefert ShopVerrSet, B1 wirksam, 978 in P76); davor 2026-12-02 15:50 (Abschnitt 33 Nachtrag 2: `T76K912974` in P76, Caches offen, B2 SAP `T76K912978` in T76); davor 2026-12-02 14:32 (Abschnitt 33 Nachtrag: B1 ueberfaellige Auftraege deployed `8d9e0d75`, B2 Board-Teil `48510441`); davor 2026-12-02 14:22 (Abschnitt 33: Fabio Punkte 7 und 8 vorbereitet, Schalter aus, deployed `b367914c`, SAP `T76K912974` nicht freigegeben); davor 2026-12-02 09:50 (Abschnitt 32: Mail Fabio 02.12., ZD05 abgenommen, Mailversand bestaetigt, Wuensche 1–6 deployed `f308280e`); davor 2026-12-01 09:04 (Abschnitt 31: Antworten Fabio 01.12., TRCZ = CZ deployed `450c532b`, ZD05 1:1 wartet auf Ingo); davor 2026-11-30 14:50 (Abschnitt 30: Punkt 13 Radar je Stichtag deployed, `d79eac7a`); davor 2026-11-30 14:39 (Abschnitt 30: Mailversand vorbereitet, `3120c8ea`, Modus aus); davor 2026-11-30 14:12 (Abschnitt 30: Punkte 14 bis 20 aus der Mail Fabio 27.11. deployed, `2016d4a0`, `3e899154`, `c15ce9d4`); davor 2026-11-30 14:00 (Abschnitt 30: 14, 15, 16, 19, 20 deployed, 17 und 18 in Arbeit); davor 2026-11-27 16:00 (Abschnitt 29: ZD05 Disponenten 001–006 und FA als Zugang produktiv, deployed `76615393`); davor 2026-11-27 (Abschnitt 8: `ShopZd05Set` ist nicht die Logik von ZD05, Befund `saptasks/shopfloor_sap/ZD05_ANALYSE_2026-11-27.md`); davor bis 2026-11-26 (Abschnitt 28.10: Mail Fabio 26.11., TV MTS entfernt, Meeting-Modus nur Abweichungen, Mailversand mit Schalter aus, Welle 2 und Punkt 9 in T76 in Arbeit); davor bis 2026-11-25 12:30 (Abschnitt 28.9: Antwort Fabio 25.11. mit Entscheiden E1 bis E3 und Freigabe Meeting-Modus; davor 06:50, Abschnitt 28: Paket Fabio 24.11., Welle 1 deployed `d8e74d2`: Kommunikation Einkauf und Offene K-Auf entfernt, Materialverfuegbarkeit je KW, Radar Verzug Einkauf/GFS); davor bis 2026-11-20 12:55 (27.6: Patch 10 Forecast Suche/Filter deployed `e3248a4`); davor bis 2026-11-19 10:12 (Abschnitt 27: Paket Fabio 19.11., deployed `591c96c`; 27.5 Fabios Antwort und Entscheide); davor bis 2026-11-17 abends (Abschnitt 26: Entscheide Fabio 17.11., AE TX = SAP, Rueckstandslisten Excel gegen Board gemessen, Plan Paket B/C; Abschnitt 25: Ergaenzung Fabio 17.11., Schnittstellen-Seite, TX-Mengen aus dem MES, Rueckstandslisten geprueft; Abschnitt 24: CO-PA und Arbeitsplatzfilter M* ein; Abschnitt 23: Layoutfilter eingeschaltet; Abschnitt 22: Paket Fabio 13.11.)
 
 *Titel am 2026-11-12 (Doku-Pruefung) ergaenzt; bis dahin „Operations (Shopfloor), Stand 2026-10-07“. Die Stand-Zeilen unten
 stehen nicht in zeitlicher Folge; die juengste ist die vom 2026-11-17.*
@@ -1840,3 +1840,49 @@ geschrieben hatte) und Freitag Gaeste als erste Seite.
   freitags die Freitagsseiten an den Anfang (`agendaItems`, `buildNav`). Produktiv geprueft: Ablauf Freitag gaeste, pendenzen,
   seh; uebrige Tage pendenzen, seh. Cache-Version `77c5b45d`.
 - **Handbuch** Kapitel 10 (Ablauf, ZD05 neu, Gaeste) nachgefuehrt in `31b07616`, **nicht deployed**, geht mit dem naechsten Deploy.
+
+## 35. B4 Unterhalt aus Operations1, B5 Verrechnung ein (deployed 2026-12-04 11:01 `aa222b46`)
+
+Auftrag Ingo 04.12.: Token eingetragen (08:28), Regeln Fabio „Wartungen (VIH) aus Operations1“ („bitte bauen fabio sagt bauen“),
+Stoerungen-Regel „freigabe erfolgt“, archivierte Auftraege separat, B5 nach Vergleich 10:27 „passt“, und „das was manuell drin
+ist kann überschrieben werden“.
+
+- **Operations1 (Zweig `shopfloor-schnappschuss-0312`, Commits `aaea5d82`, `75adc1d6`, `aa222b46`):** Blaettern mit
+  `pageSize` 200 und `pageIndex` ab 0, Status als wiederholter Parameter `states` (geprueft), Statusfeld `state`. Bricht die
+  Seitenfolge an `MaxSeiten` ab oder wiederholt sich die erste Id, wird nichts geschrieben.
+- **Offene Instandhaltungen:** `ih_offen` zaehlt offene Auftraege ohne archivierte; archivierte offene stehen separat in
+  `ih_offen_arch` (Entscheid: nicht zaehlen, separat zeigen). *(Ueberholt 11:19, siehe Nachtrag unten: 1'016 und 16 waren alle
+  offenen; Fabios Excel hat 2 bis 7.)* Die API liefert nur den aktuellen Stand; fruehere Tage lassen sich nicht nachbilden.
+- **Wartungen (`vih_anz`) nach Regel Fabio:** Reports mit `state` done und Order, ohne Dummy (Erfasser oder Bearbeiter enthaelt
+  „dummy“), Tag = Schweizer Tag von `updatedAt`, Sprache cs separat in `vih_anz_cz`, Arbeitstage ohne Treffer mit 0. Geschrieben
+  werden die letzten 14 Tage. Kontrolle November: 63 Reports ueber alle Zustaende (= Fabios Kontrollwert), davon 60 done mit
+  Order. `cycleTime` ist in Sekunden und unzuverlaessig (Median 91 s, Maximum 13,9 Mio. s), deshalb bleibt **Aufwand vorb.
+  Instandhaltung manuell**. Vergleich November mit Samuels Power BI macht Fabio.
+- **Vorschauen** (lesend): `shopfloor/api/unterhalt/operations1/reports?monat=JJJJ-MM` (Zaehlungen ohne Namen),
+  `shopfloor/api/unterhalt/wartungen` (GET). POST-Ausloeser verlangen die Dashboard-Anmeldung; gelaufen ist alles ueber die
+  Zeitplaene bzw. den Neustart nach dem Deploy.
+- **Handwerte ueberschreiben:** Schalter `HandwerteUeberschreiben` (Freigabe Ingo 04.12.) gilt fuer Operations1 und Wartungen,
+  nicht fuer Stoerungen. Ohne ihn uebersprang der erste Lauf `ih_offen` wegen eines Handwerts 3.
+- **B5 Verrechnung:** Vorschau 10:27 9'299.42 CHF in 9 Lieferungen, Fabio bestaetigt; `SapVerrechnungEnabled` ein, geschrieben
+  beim Neustartlauf 10:55.
+- **Stoerungen aus SharePoint:** Regel freigegeben; Abruf wartet weiter auf das Leserecht der ICT.
+- **Server-Schalter und Sicherungen:** siehe Kurzstand `docs/rag/DEPLOYMENT.md` vom 04.12.
+- **Achtung Neustart:** Jeder Neustart der App loest sofort den SAP-Lauf (Slot 04:00) und die Unterhalt-Abrufe (Slot 06:50) aus,
+  weil die letzten Slots bei `MinValue` beginnen.
+- Noch offen: B2 Disponent (Plan SAP wartet auf Freigabe Ingo, Abgleich mit Fabios 3'714), 7a ICT, FPY DW und TX-Mengen bei Marco
+  (Ticket 79153).
+
+### 35.1 Nachtrag: nur Excel-Felder, offene Instandhaltungen = heute faellig (deployed 11:10 `d3884693`, 11:18 `18a538e7`)
+
+Wunsch Fabio 04.12. (von Ingo weitergegeben): „bitte nur die Felder anzeigen und füllen nach Vorgaben … Die neuen Felder kannst
+du drin lassen, aber müssen mit einer Auswahl ausgeschaltet werden können.“
+
+- **Zusatzfelder:** Felder mit `"zusatz": true` in `shopfloor_config.json` (`ih_offen_arch`, `vih_anz_cz`) sind ausgeblendet; die
+  Auswahl „Zusatzfelder“ im Werkzeugbalken blendet sie je Seite ein (localStorage `sf-zusatz-<modul>`). Produktiv gesehen
+  (`app.js?v=f4c2c8de`): Unterhalt zeigt die Excel-Felder in Excel-Reihenfolge plus die Ampelfelder.
+- **Offene Instandhaltungen:** Aufteilung der 1'016 offenen (1'027 not-started, 5 in-progress) nach `dueDate`: 968 vor heute
+  (alter, nie abgeschlossener Bestand), 2 heute, 46 spaeter. **Entscheid Ingo 04.12.: „Heute fällig“.** Server-Schalter
+  `FaelligFeld` dueDate und `FaelligModus` heute (Sicherung `.vor-schalter-20261204-111633.bak`); Lauf 11:19 schrieb `ih_offen` 2,
+  `ih_offen_arch` 0. Der Abruf meldet die Aufteilung unter `faellig`.
+- **Hinweis Fabio, Push:** Auf Fabios Laptop gibt es nur das GitHub-Konto `fabiopalmatr`; das Repository `metacube2/Ai` erlaubt
+  ihm kein Schreiben (403). Loesung liegt bei Ingo (Mitarbeiter einladen oder Patch-Weg wie bisher).

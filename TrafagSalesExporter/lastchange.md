@@ -1,5 +1,11 @@
 # Last Change
 
+## 2026-12-04 11:20: Shopfloor B4 Unterhalt aus Operations1, B5 Verrechnung ein
+
+- Operations1: Blaettern, state, archivierte separat, offene Instandhaltungen = heute faellige (dueDate), Wartungen nach Regel Fabio, Handwerte ueberschreiben
+- Unterhalt zeigt nur die Excel-Felder; Zusatzfelder per Auswahl einblendbar
+- B5 Verrechnung eingeschaltet (9'299.42 CHF, Fabio bestaetigt); Deploys bis 11:18 18a538e7
+
 ## 2026-12-04 08:09: SAP-Werkzeug-Paket fuer Fabio neu aufgelegt
 
 - Zip auf dem Desktop: aktuelle Skripte mit Pruefung der eigenen Sitzung, P76-Exporthilfen, Gateway-GET in T76, drei SAP-Skills als Paketfassung
