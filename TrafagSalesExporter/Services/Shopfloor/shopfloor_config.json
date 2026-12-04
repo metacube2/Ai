@@ -4723,6 +4723,12 @@
      "group": "Störungen & Instandhaltung"
     },
     {
+     "key": "ih_offen_arch",
+     "label": "Offene Instandhaltungen archiviert (separat, nicht gezählt)",
+     "type": "num",
+     "group": "Störungen & Instandhaltung"
+    },
+    {
      "key": "ma1",
      "label": "MA Schicht 1 Früh",
      "type": "num",

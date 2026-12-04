@@ -137,7 +137,7 @@ public class ShopfloorFabio0212Punkt78Tests
         """);
         var e = ShopfloorUnterhalt.Eintraege(antwort, "");
         Assert.Equal(9, e.Count);
-        var (offen, je) = ShopfloorUnterhalt.OffeneInstandhaltungen(e, new ShopfloorOperations1Options());
+        var (offen, _, je) = ShopfloorUnterhalt.OffeneInstandhaltungen(e, new ShopfloorOperations1Options { StatusFeld = "status" });
         Assert.Equal(5, offen);
         Assert.Equal(1, je["done"]!.GetValue<int>());
         Assert.Equal("https://api.operations1.app/tenants/trafag/orders?page=2",
@@ -149,7 +149,7 @@ public class ShopfloorFabio0212Punkt78Tests
     {
         var antwort = JsonNode.Parse("""[{"state":{"key":"paused"}},{"state":{"name":"done"}}]""");
         var e = ShopfloorUnterhalt.Eintraege(antwort, "");
-        var (offen, _) = ShopfloorUnterhalt.OffeneInstandhaltungen(e, new ShopfloorOperations1Options { StatusFeld = "state" });
+        var (offen, _, _) = ShopfloorUnterhalt.OffeneInstandhaltungen(e, new ShopfloorOperations1Options { StatusFeld = "state" });
         Assert.Equal(1, offen);
         Assert.Null(ShopfloorUnterhalt.NaechsteSeite(antwort, "https://x"));
         var mitFeld = ShopfloorUnterhalt.Eintraege(JsonNode.Parse("""{"result":{"orders":[{"status":"problem"}]}}"""), "result.orders");

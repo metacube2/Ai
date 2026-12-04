@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using TrafagSalesExporter.Services.Shopfloor;
 
 namespace TrafagSalesExporter.Tests;
@@ -16,5 +17,57 @@ public class ShopfloorOperations1Tests
         Assert.True(o.PauseMs * 49 / 1000.0 >= 60.0 * 49 / 100 - 0.001);   // hoechstens 100 Anfragen pro Minute bei 50 Seiten
         Assert.False(o.Enabled);
         Assert.Equal(string.Empty, o.Token);                                // Token nur auf dem Server
+        Assert.Equal("state", o.StatusFeld);                                // Vorschau 04.12.: Orders und Reports liefern state
+        Assert.Equal(200, o.PageSize);                                      // API-Doku: pageSize 10 bis 200
+        Assert.Equal("archived", o.ArchivFeld);
+    }
+
+    [Fact]
+    public void SeitenUrl_Mit_PageIndex_Und_Wiederholtem_States()
+    {
+        var u = ShopfloorUnterhalt.SeitenUrl("https://api.operations1.app/tenants/trafag/", "/orders", 200, 2, ["not-started", "in-progress"]);
+        Assert.Equal("https://api.operations1.app/tenants/trafag/orders?pageSize=200&pageIndex=2&states=not-started&states=in-progress", u);
+        Assert.Equal("https://x/reports?a=1&pageSize=10&pageIndex=0", ShopfloorUnterhalt.SeitenUrl("https://x", "reports?a=1", 10, 0, []));
+    }
+
+    [Fact]
+    public void Archivierte_Offene_Zaehlen_Separat_Nicht_In_Ih_Offen()
+    {
+        var e = new List<JsonObject>
+        {
+            new() { ["state"] = "not-started", ["archived"] = false },
+            new() { ["state"] = "paused" },
+            new() { ["state"] = "problem", ["archived"] = true },
+            new() { ["state"] = "done", ["archived"] = true },          // nicht offen: weder noch
+            new() { ["state"] = "scheduled" }
+        };
+        var (offen, arch, je) = ShopfloorUnterhalt.OffeneInstandhaltungen(e, new ShopfloorOperations1Options());
+        Assert.Equal(2, offen);
+        Assert.Equal(1, arch);
+        Assert.Equal(1, je["scheduled"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public void Reports_Auswertung_Ohne_Namen_Mit_Monatszaehlung()
+    {
+        var r = new List<JsonObject>
+        {
+            new() { ["state"] = "done", ["orderId"] = "o1", ["localeCode"] = "de", ["updatedAt"] = "2026-11-30T23:30:00Z",
+                    ["createdAt"] = "2026-11-10T08:00:00Z", ["cycleTime"] = 3600, ["createdByUserName"] = "Muster" },
+            new() { ["state"] = "done", ["localeCode"] = "cs", ["updatedAt"] = "2026-11-05T08:00:00Z", ["createdByUserName"] = "Dummy" },
+            new() { ["state"] = "in-progress", ["orderId"] = "o2", ["updatedAt"] = "2026-11-06T08:00:00Z", ["archived"] = true }
+        };
+        var a = ShopfloorUnterhalt.ReportsAuswertung(r, new ShopfloorOperations1Options(), new DateOnly(2026, 11, 1));
+        Assert.Equal(3, a["gesamt"]!.GetValue<int>());
+        Assert.Equal(2, a["je_state"]!["done"]!.GetValue<int>());
+        Assert.Equal(2, a["mit_order"]!.GetValue<int>());
+        Assert.Equal(1, a["dummy_treffer"]!["createdByUserName"]!.GetValue<int>());
+        Assert.Equal(1, a["archiviert"]!.GetValue<int>());
+        // 30.11. 23:30Z ist in der Schweiz schon der 01.12.: faellt aus November heraus
+        Assert.Equal(2, a["monat_alle_zustaende"]!["updatedAt"]!.GetValue<int>());
+        Assert.Equal(0, a["monat_done_mit_order"]!["updatedAt"]!.GetValue<int>());
+        Assert.Equal(1, a["monat_done_mit_order"]!["createdAt"]!.GetValue<int>());
+        Assert.DoesNotContain("Muster", a.ToJsonString());               // keine Personennamen in der Ausgabe
+        Assert.DoesNotContain("Dummy", a.ToJsonString());
     }
 }

@@ -73,8 +73,21 @@ public sealed class ShopfloorOperations1Options
 
     public string Token { get; set; } = string.Empty;
 
-    /// <summary>Feld mit dem Status (Punkt fuer verschachtelte Felder, z. B. state.name).</summary>
-    public string StatusFeld { get; set; } = "status";
+    /// <summary>Feld mit dem Status (Punkt fuer verschachtelte Felder). Vorschau 04.12.2026: Orders und Reports liefern <c>state</c>.</summary>
+    public string StatusFeld { get; set; } = "state";
+
+    /// <summary>Seitengroesse (API-Doku: pageSize 10 bis 200, Seite pageIndex ab 0; mit dem Token am 04.12. geprueft).</summary>
+    public int PageSize { get; set; } = 200;
+
+    /// <summary>Hoechstens so viele Seiten je Abruf; wird die Grenze erreicht, meldet die Vorschau <c>gekappt</c>.</summary>
+    public int MaxSeiten { get; set; } = 50;
+
+    /// <summary>Feld, das einen archivierten Auftrag kennzeichnet. Entscheid Fabio 04.12.: archivierte offene Auftraege zaehlen nicht zu
+    /// <c>ih_offen</c>, sondern stehen separat in <c>ih_offen_arch</c>.</summary>
+    public string ArchivFeld { get; set; } = "archived";
+
+    /// <summary>Pfad der ausgefuehrten Wartungen (Reports), Regel Fabio 04.12. Nur Vorschau, bis die Zaehlung abgeglichen ist.</summary>
+    public string ReportsPfad { get; set; } = "reports";
 
     /// <summary>Feld mit der Liste in der Antwort; leer = Antwort ist eine Liste oder das erste Feld data/items/results/orders.</summary>
     public string ListenFeld { get; set; } = string.Empty;
@@ -212,23 +225,126 @@ public static class ShopfloorUnterhalt
             _ => string.Empty
         };
 
-    /// <summary>Anzahl offene Instandhaltungen und Zaehlung je Status (Gross/Klein, - und _ gleich).</summary>
-    public static (int Offen, JsonObject JeStatus) OffeneInstandhaltungen(IEnumerable<JsonObject> eintraege, ShopfloorOperations1Options o)
+    /// <summary>
+    /// Anzahl offene Instandhaltungen (nicht archiviert), davon getrennt die archivierten mit offenem Status (Entscheid Fabio 04.12.),
+    /// und Zaehlung je Status (Gross/Klein, - und _ gleich).
+    /// </summary>
+    public static (int Offen, int Archiviert, JsonObject JeStatus) OffeneInstandhaltungen(IEnumerable<JsonObject> eintraege, ShopfloorOperations1Options o)
     {
         var offen = Liste(o.OffenStatus).Select(Norm).ToHashSet(StringComparer.Ordinal);
         var je = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        var n = 0;
+        int n = 0, arch = 0;
         foreach (var e in eintraege)
         {
             var s = Status(e, o.StatusFeld);
             je[s.Length == 0 ? "(leer)" : s] = je.GetValueOrDefault(s.Length == 0 ? "(leer)" : s) + 1;
-            if (offen.Contains(Norm(s)))
-                n++;
+            if (!offen.Contains(Norm(s)))
+                continue;
+            if (Wahr(e, o.ArchivFeld)) arch++;
+            else n++;
         }
         var obj = new JsonObject();
         foreach (var (k, v) in je)
             obj[k] = v;
-        return (n, obj);
+        return (n, arch, obj);
+    }
+
+    /// <summary>Wahrheitswert eines Felds (true, "true", 1); leerer Feldname oder fehlendes Feld = falsch.</summary>
+    public static bool Wahr(JsonObject e, string feld)
+        => feld.Length > 0 && Pfad(e, feld) is JsonValue v
+           && ((v.TryGetValue<bool>(out var b) && b)
+               || (v.TryGetValue<string>(out var s) && (s.Equals("true", StringComparison.OrdinalIgnoreCase) || s == "1"))
+               || (v.TryGetValue<int>(out var i) && i != 0));
+
+    /// <summary>
+    /// Adresse einer Seite: <paramref name="pfad"/> unter <paramref name="basis"/>, dazu pageSize, pageIndex (ab 0) und je Status ein
+    /// Parameter <c>states</c> (am 04.12. geprueft: wiederholter Parameter filtert serverseitig).
+    /// </summary>
+    public static string SeitenUrl(string basis, string pfad, int pageSize, int pageIndex, IEnumerable<string> states)
+    {
+        var url = $"{basis.TrimEnd('/')}/{pfad.TrimStart('/')}";
+        var teile = new List<string> { $"pageSize={pageSize}", $"pageIndex={pageIndex}" };
+        teile.AddRange(states.Select(s => "states=" + Uri.EscapeDataString(s)));
+        return url + (url.Contains('?') ? "&" : "?") + string.Join("&", teile);
+    }
+
+    /// <summary>
+    /// Auswertung der Reports ohne Personendaten (Wartungen, Regel Fabio 04.12.): je Zustand, Sprache, mit/ohne Order, archiviert,
+    /// Treffer „Dummy“ je Namensfeld, cycleTime (Kennzahlen), Schluessel von assignment/classCharacteristics, dazu je Datumsfeld die
+    /// Reports im Monat <paramref name="monat"/> (Schweizer Tag) ueber alle Zustaende und nur done mit Order (Kontrollwert Fabio: 63).
+    /// </summary>
+    public static JsonObject ReportsAuswertung(IReadOnlyList<JsonObject> reports, ShopfloorOperations1Options o, DateOnly monat)
+    {
+        static void Plus(SortedDictionary<string, int> d, string k) => d[k] = d.GetValueOrDefault(k) + 1;
+        static JsonObject Obj(SortedDictionary<string, int> d) { var x = new JsonObject(); foreach (var (k, v) in d) x[k] = v; return x; }
+        var jeState = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var jeLocale = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var jeLocaleDone = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var dummy = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var schluessel = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        int mitOrder = 0, ohneOrder = 0, archiviert = 0;
+        var zyklus = new List<double>();
+        string[] datumsFelder = ["createdAt", "updatedAt", "firstOpenedAt"];
+        var monatAlle = datumsFelder.ToDictionary(f => f, _ => 0);
+        var monatDone = datumsFelder.ToDictionary(f => f, _ => 0);
+        var formate = new JsonObject();
+        foreach (var r in reports)
+        {
+            var state = Status(r, o.StatusFeld);
+            Plus(jeState, state.Length == 0 ? "(leer)" : state);
+            var loc = Text(r, "localeCode");
+            Plus(jeLocale, loc.Length == 0 ? "(leer)" : loc);
+            var done = Norm(state) == "done";
+            var hatOrder = Text(r, "orderId").Length > 0;
+            if (done && hatOrder) Plus(jeLocaleDone, loc.Length == 0 ? "(leer)" : loc);
+            if (hatOrder) mitOrder++; else ohneOrder++;
+            if (Wahr(r, o.ArchivFeld)) archiviert++;
+            foreach (var f in new[] { "createdByUserName", "updatedByUserName" })
+                if (Text(r, f).Contains("dummy", StringComparison.OrdinalIgnoreCase)) Plus(dummy, f);
+            foreach (var f in new[] { "assignment", "classCharacteristics" })
+                switch (r[f])
+                {
+                    case JsonObject jo: foreach (var kv in jo) Plus(schluessel, $"{f}.{kv.Key}"); break;
+                    case JsonArray ja: foreach (var el in ja.OfType<JsonObject>()) foreach (var kv in el) Plus(schluessel, $"{f}[].{kv.Key}"); break;
+                }
+            if (r["cycleTime"] is JsonValue cv && (cv.TryGetValue<double>(out var c) || double.TryParse(cv.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out c)))
+                zyklus.Add(c);
+            foreach (var f in datumsFelder)
+            {
+                var tag = TagSchweiz(Text(r, f));
+                if (tag is { } t && t.Year == monat.Year && t.Month == monat.Month)
+                {
+                    monatAlle[f]++;
+                    if (done && hatOrder) monatDone[f]++;
+                }
+                if (done && !formate.ContainsKey(f) && Text(r, f).Length > 0)
+                    formate[f] = Text(r, f);   // Zeitstempel als Formatbeispiel, keine Personendaten
+            }
+            if (done && !formate.ContainsKey("cycleTime") && r["cycleTime"] is JsonValue cz)
+                formate["cycleTime"] = cz.ToJsonString();
+        }
+        zyklus.Sort();
+        JsonObject Monat(Dictionary<string, int> d) { var x = new JsonObject(); foreach (var (k, v) in d) x[k] = v; return x; }
+        return new JsonObject
+        {
+            ["gesamt"] = reports.Count,
+            ["je_state"] = Obj(jeState),
+            ["je_localeCode"] = Obj(jeLocale),
+            ["je_localeCode_done_mit_order"] = Obj(jeLocaleDone),
+            ["mit_order"] = mitOrder,
+            ["ohne_order"] = ohneOrder,
+            ["archiviert"] = archiviert,
+            ["dummy_treffer"] = Obj(dummy),
+            ["schluessel_assignment_merkmale"] = Obj(schluessel),
+            ["cycleTime"] = zyklus.Count == 0 ? null : new JsonObject
+            {
+                ["anzahl"] = zyklus.Count, ["min"] = zyklus[0], ["median"] = zyklus[zyklus.Count / 2], ["max"] = zyklus[^1]
+            },
+            ["monat"] = monat.ToString("yyyy-MM", CultureInfo.InvariantCulture),
+            ["monat_alle_zustaende"] = Monat(monatAlle),
+            ["monat_done_mit_order"] = Monat(monatDone),
+            ["formatbeispiel_done"] = formate
+        };
     }
 
     private static string Norm(string s) => s.Trim().Replace('_', '-').Replace(' ', '-').ToLowerInvariant();
@@ -404,37 +520,10 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
         await _gate.WaitAsync(ct);
         try
         {
-            var handler = new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(10) };
-            if (!string.IsNullOrWhiteSpace(o.Proxy))
-            {
-                handler.Proxy = new WebProxy(o.Proxy.Trim()) { UseDefaultCredentials = true };
-                handler.UseProxy = true;
-            }
-            using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(60) };
-            http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", o.Token.Trim());
-            http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            if (!string.IsNullOrWhiteSpace(o.AcceptVersion))
-                http.DefaultRequestHeaders.TryAddWithoutValidation("accept-version", o.AcceptVersion.Trim());
+            using var http = Client(o);
             var basis = o.BaseUrl.TrimEnd('/');
-            string? url = $"{basis}/{o.OrdersPfad.TrimStart('/')}";
-            var eintraege = new List<JsonObject>();
-            var seiten = 0;
-            for (; url is not null && seiten < 50; seiten++)
-            {
-                if (seiten > 0 && o.PauseMs > 0)
-                    await Task.Delay(o.PauseMs, ct);   // Ratenlimit 100 Anfragen pro Minute
-                using var resp = await http.GetAsync(url, ct);
-                var text = await resp.Content.ReadAsStringAsync(ct);
-                if (!resp.IsSuccessStatusCode)
-                    throw new HttpRequestException($"Operations1 HTTP {(int)resp.StatusCode} {resp.ReasonPhrase} bei {Ohne(url)}"
-                        + (resp.StatusCode == HttpStatusCode.Unauthorized ? " (Token ungueltig oder abgelaufen)" : string.Empty));
-                var antwort = JsonNode.Parse(text);
-                var neu = ShopfloorUnterhalt.Eintraege(antwort, o.ListenFeld);
-                eintraege.AddRange(neu);
-                var weiter = ShopfloorUnterhalt.NaechsteSeite(antwort, basis);
-                url = neu.Count == 0 || weiter == url ? null : weiter;
-            }
-            var (offen, jeStatus) = ShopfloorUnterhalt.OffeneInstandhaltungen(eintraege, o);
+            var (eintraege, seiten, gekappt) = await AlleSeitenAsync(http, o, o.OrdersPfad, ShopfloorUnterhalt.Liste(o.OffenStatus), ct);
+            var (offen, archiviert, jeStatus) = ShopfloorUnterhalt.OffeneInstandhaltungen(eintraege, o);
             var tag = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             var result = new JsonObject
             {
@@ -442,18 +531,28 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
                 ["zeit"] = Jetzt(),
                 ["adresse"] = $"{basis}/{o.OrdersPfad.TrimStart('/')}",
                 ["seiten"] = seiten,
+                ["gekappt"] = gekappt,
                 ["eintraege"] = eintraege.Count,
                 ["offen"] = offen,
+                ["offen_archiviert"] = archiviert,
                 ["je_status"] = jeStatus,
                 // nur Feldnamen des ersten Eintrags (keine Werte), um Status- und Listenfeld einzustellen
                 ["felder_erster_eintrag"] = new JsonArray(eintraege.FirstOrDefault()?.Select(kv => (JsonNode)kv.Key).ToArray() ?? []),
                 ["geschrieben"] = false
             };
-            if (write && eintraege.Count > 0)
+            // Nie einen gekappten Stand schreiben: die Zahl waere zu klein.
+            if (write && eintraege.Count > 0 && !gekappt)
             {
                 var tage = new List<JsonObject>
                 {
-                    new() { ["day"] = tag, ["werte"] = new JsonObject { [ShopfloorUnterhalt.Modul] = new JsonObject { ["ih_offen"] = offen } } }
+                    new()
+                    {
+                        ["day"] = tag,
+                        ["werte"] = new JsonObject
+                        {
+                            [ShopfloorUnterhalt.Modul] = new JsonObject { ["ih_offen"] = offen, ["ih_offen_arch"] = archiviert }
+                        }
+                    }
                 };
                 result["ergebnis"] = Schreibe(tage, ShopfloorUnterhalt.QuelleOperations1, out var _);
                 result["geschrieben"] = true;
@@ -467,6 +566,79 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
     }
 
     private static string Ohne(string url) => url.Split('?')[0];
+
+    private static HttpClient Client(ShopfloorOperations1Options o)
+    {
+        var handler = new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(10) };
+        if (!string.IsNullOrWhiteSpace(o.Proxy))
+        {
+            handler.Proxy = new WebProxy(o.Proxy.Trim()) { UseDefaultCredentials = true };
+            handler.UseProxy = true;
+        }
+        var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(60) };
+        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", o.Token.Trim());
+        http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        if (!string.IsNullOrWhiteSpace(o.AcceptVersion))
+            http.DefaultRequestHeaders.TryAddWithoutValidation("accept-version", o.AcceptVersion.Trim());
+        return http;
+    }
+
+    /// <summary>
+    /// Alle Seiten eines Pfads (pageIndex ab 0, pageSize aus den Optionen), bis eine Seite weniger als pageSize liefert. Gekappt, wenn
+    /// MaxSeiten erreicht ist oder die API pageIndex nicht beachtet (zweite Seite beginnt mit derselben id).
+    /// </summary>
+    private static async Task<(List<JsonObject> Eintraege, int Seiten, bool Gekappt)> AlleSeitenAsync(HttpClient http,
+        ShopfloorOperations1Options o, string pfad, IReadOnlyCollection<string> states, CancellationToken ct)
+    {
+        var groesse = Math.Clamp(o.PageSize, 10, 200);
+        var eintraege = new List<JsonObject>();
+        string? ersteId = null;
+        for (var seite = 0; seite < Math.Max(1, o.MaxSeiten); seite++)
+        {
+            if (seite > 0 && o.PauseMs > 0)
+                await Task.Delay(o.PauseMs, ct);   // Ratenlimit 100 Anfragen pro Minute
+            var url = ShopfloorUnterhalt.SeitenUrl(o.BaseUrl, pfad, groesse, seite, states);
+            using var resp = await http.GetAsync(url, ct);
+            var text = await resp.Content.ReadAsStringAsync(ct);
+            if (!resp.IsSuccessStatusCode)
+                throw new HttpRequestException($"Operations1 HTTP {(int)resp.StatusCode} {resp.ReasonPhrase} bei {Ohne(url)}"
+                    + (resp.StatusCode == HttpStatusCode.Unauthorized ? " (Token ungueltig oder abgelaufen)" : string.Empty));
+            var neu = ShopfloorUnterhalt.Eintraege(JsonNode.Parse(text), o.ListenFeld);
+            var id = neu.FirstOrDefault()?["id"]?.ToJsonString();
+            if (seite > 0 && id is not null && id == ersteId)
+                return (eintraege, seite, true);
+            ersteId ??= id;
+            eintraege.AddRange(neu);
+            if (neu.Count < groesse)
+                return (eintraege, seite + 1, false);
+        }
+        return (eintraege, Math.Max(1, o.MaxSeiten), true);
+    }
+
+    /// <summary>Wartungen (Reports) nur lesen und ohne Personendaten auswerten; schreibt nichts. Monat: ?monat=JJJJ-MM, Vorgabe Vormonat.</summary>
+    public async Task<JsonObject> ReportsVorschauAsync(DateOnly monat, CancellationToken ct)
+    {
+        var o = _options.CurrentValue.Unterhalt.Operations1;
+        if (string.IsNullOrWhiteSpace(o.Token))
+            throw new InvalidOperationException("Shopfloor:Unterhalt:Operations1:Token fehlt (Token des technischen API-Benutzers, nur auf dem Server).");
+        await _gate.WaitAsync(ct);
+        try
+        {
+            using var http = Client(o);
+            var (reports, seiten, gekappt) = await AlleSeitenAsync(http, o, o.ReportsPfad, [], ct);
+            var a = ShopfloorUnterhalt.ReportsAuswertung(reports, o, monat);
+            a["ok"] = true;
+            a["zeit"] = Jetzt();
+            a["seiten"] = seiten;
+            a["gekappt"] = gekappt;
+            a["geschrieben"] = false;
+            return a;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
 
     private JsonArray Schreibe(List<JsonObject> tage, string quelle, out JsonArray uebersprungen)
     {

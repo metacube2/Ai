@@ -549,6 +549,21 @@ public static class ShopfloorEndpoints
         g.MapPost("/unterhalt/stoerungen", async Task<IResult> (HttpContext c) => await Unterhalt(c, "stoerungen", true));
         g.MapGet("/unterhalt/operations1", async Task<IResult> (HttpContext c) => await Unterhalt(c, "operations1", false));
         g.MapPost("/unterhalt/operations1", async Task<IResult> (HttpContext c) => await Unterhalt(c, "operations1", true));
+        // Wartungen (Reports) nur lesend auswerten, Regel Fabio 04.12.2026; ?monat=JJJJ-MM (Vorgabe Vormonat)
+        g.MapGet("/unterhalt/operations1/reports", async Task<IResult> (HttpContext c) =>
+        {
+            try
+            {
+                var m = c.Request.Query["monat"].ToString();
+                var monat = DateOnly.TryParseExact(m + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
+                    ? d : DateOnly.FromDateTime(DateTime.Today).AddMonths(-1);
+                return J(c, await c.RequestServices.GetRequiredService<ShopfloorUnterhaltSync>().ReportsVorschauAsync(monat, c.RequestAborted));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return Results.Json(new { ok = false, meldung = ex.GetBaseException().Message }, statusCode: 502);
+            }
+        });
         g.MapPost("/sap/vorrat", async Task<IResult> (HttpContext c) => await Vorrat(c, true));
         g.MapGet("/sap/morgenwerte", (HttpContext c) => Morgenwerte(c, false));
         g.MapPost("/sap/morgenwerte", (HttpContext c) => Morgenwerte(c, true));
