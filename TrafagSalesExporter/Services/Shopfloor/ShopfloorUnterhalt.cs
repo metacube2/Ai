@@ -119,6 +119,10 @@ public sealed class ShopfloorOperations1Options
     /// 1'016, davon 1'011 not-started, Fabios Excel 2 bis 7). Der Abruf meldet die Aufteilung je Feld unter <c>faellig</c>.</summary>
     public string FaelligFeld { get; set; } = string.Empty;
 
+    /// <summary>Mit <see cref="FaelligFeld"/>: <c>bis_heute</c> (Datum heute oder frueher) oder <c>heute</c> (nur Datum heute).
+    /// Entscheid Ingo 04.12.2026: offene Instandhaltungen = heute faellige (dueDate heute, Stand 04.12.: 2).</summary>
+    public string FaelligModus { get; set; } = "bis_heute";
+
     /// <summary>Header <c>accept-version</c>, den die API verlangt (Mail zum API-Benutzer API_User_Shopfloor, 04.12.2026). Leer = ohne Header.</summary>
     public string AcceptVersion { get; set; } = "2026-10-19";
 
@@ -266,7 +270,9 @@ public static class ShopfloorUnterhalt
             je[s.Length == 0 ? "(leer)" : s] = je.GetValueOrDefault(s.Length == 0 ? "(leer)" : s) + 1;
             if (!offen.Contains(Norm(s)))
                 continue;
-            if (o.FaelligFeld.Length > 0 && !(TagSchweiz(Text(e, o.FaelligFeld)) is { } d && d <= stichtag))
+            if (o.FaelligFeld.Length > 0
+                && !(TagSchweiz(Text(e, o.FaelligFeld)) is { } d
+                     && (string.Equals(o.FaelligModus, "heute", StringComparison.OrdinalIgnoreCase) ? d == stichtag : d <= stichtag)))
                 continue;
             if (Wahr(e, o.ArchivFeld)) arch++;
             else n++;
@@ -625,6 +631,7 @@ public sealed class ShopfloorUnterhaltSync : BackgroundService
                 ["offen_archiviert"] = archiviert,
                 ["je_status"] = jeStatus,
                 ["faellig_feld"] = o.FaelligFeld,
+                ["faellig_modus"] = o.FaelligModus,
                 ["faellig"] = ShopfloorUnterhalt.FaelligAufteilung(eintraege, o, DateOnly.FromDateTime(DateTime.Today), "startDate", "dueDate"),
                 // nur Feldnamen des ersten Eintrags (keine Werte), um Status- und Listenfeld einzustellen
                 ["felder_erster_eintrag"] = new JsonArray(eintraege.FirstOrDefault()?.Select(kv => (JsonNode)kv.Key).ToArray() ?? []),

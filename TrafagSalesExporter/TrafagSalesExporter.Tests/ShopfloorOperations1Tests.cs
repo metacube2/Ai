@@ -74,6 +74,9 @@ public class ShopfloorOperations1Tests
         Assert.Equal(1, a["startDate"]!["spaeter"]!.GetValue<int>());
         Assert.Equal(1, a["startDate"]!["ohne"]!.GetValue<int>());
         Assert.Equal(3, a["dueDate"]!["ohne"]!.GetValue<int>());
+        o.FaelligModus = "heute";                                                // Entscheid Ingo 04.12.: nur heute faellige
+        Assert.Equal(1, ShopfloorUnterhalt.OffeneInstandhaltungen(e, o, heute).Offen);
+        Assert.Equal(0, ShopfloorUnterhalt.OffeneInstandhaltungen(e, o, heute).Archiviert);
     }
 
     [Fact]
